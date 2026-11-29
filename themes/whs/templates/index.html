@@ -32,13 +32,13 @@
     {% endif %}
   </div>
   {% if total > 1 %}
-  <aside class="static border-t border-line pt-5 lg:sticky lg:top-[6.3rem] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5" aria-label="Latest">
-    <p class="mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
+  <aside class="latest-rail static lg:sticky" aria-label="Latest">
+    <p class="latest-heading mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
     <ol class="m-0 list-none p-0">
       {% for page in pages %}
       {% if loop.index <= 7 %}
-      <li class="border-t border-line">
-        <a class="flex flex-col gap-1 py-3.5 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="{{ page.permalink | safe }}">
+      <li class="latest-entry">
+        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="{{ page.permalink | safe }}">
           <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="{{ page.extra.category_slug }}">{{ page.extra.category }}</span>
           <strong>{{ page.title }}</strong>
           {% include "partials/stamp.html" %}
@@ -52,15 +52,15 @@
 </div>
 
 {% if total > 1 %}
-<div class="mx-auto mt-11 mb-16 w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
+<div class="site-bands mx-auto mb-16 w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
   {% for cat in config.extra.categories %}
   {% if cat.slug %}
   {% set cat_section = get_section(path=cat.slug ~ "/_index.md") %}
   {% if cat_section.pages %}
-  <section class="border-t border-line pt-6" aria-label="{{ cat.title }}">
-    <header class="mb-4 flex items-baseline justify-between gap-4">
-      <h2 class="m-0 text-[1.35rem] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/{{ cat.slug }}/">{{ cat.title }}</a></h2>
-      <a class="font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/{{ cat.slug }}/">See all</a>
+  <section class="site-band" aria-label="{{ cat.title }}">
+    <header class="site-band-header flex items-baseline justify-between gap-4">
+      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/{{ cat.slug }}/">{{ cat.title }}</a></h2>
+      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/{{ cat.slug }}/">See all →</a>
     </header>
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {% for page in cat_section.pages %}
