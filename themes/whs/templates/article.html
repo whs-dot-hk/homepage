@@ -24,9 +24,12 @@
 
 {% block content %}
 <article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
-  <header class="pt-8 sm:pt-13">
-    <p class="mb-4"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/{{ page.extra.category_slug | default(value='language') }}/">{{ page.extra.category | default(value="Guide") }}</a></p>
-    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em]">{{ page.title }}</h1>
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/{{ page.extra.category_slug | default(value='language') }}/">{{ page.extra.category | default(value="Guide") }}</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">{{ page.title }}</h1>
+    {% if page.description %}
+    <p class="article-deck mt-4 text-[#3c3848]">{{ page.description }}</p>
+    {% endif %}
     <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
       {% include "partials/stamp.html" %}
       <span aria-hidden="true">·</span>
@@ -36,7 +39,7 @@
 
   <div>
     {% if page.toc %}
-    <nav class="mt-7 rounded-2xl bg-soft px-4 pt-4 pb-3" aria-label="On this page">
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
       <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
       <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
         {% for h in page.toc %}
