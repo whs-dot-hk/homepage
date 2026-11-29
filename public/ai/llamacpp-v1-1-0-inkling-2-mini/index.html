@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>Run Inkling 2 Mini locally with llama.cpp v1.1.0 — WHS</title>
+  <meta name="description" content="Step-by-step guide from downloading llama.cpp v1.1.0 (build b12774) on GitHub to downloading and running ggml-org/Inkling-2-Mini-GGUF from Hugging Face.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Run Inkling 2 Mini locally with llama.cpp v1.1.0">
+  <meta property="og:description" content="Step-by-step guide from downloading llama.cpp v1.1.0 (build b12774) on GitHub to downloading and running ggml-org/Inkling-2-Mini-GGUF from Hugging Face.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Run Inkling 2 Mini locally with llama.cpp v1.1.0",
+  "description": "Step-by-step guide from downloading llama.cpp v1.1.0 (build b12774) on GitHub to downloading and running ggml-org/Inkling-2-Mini-GGUF from Hugging Face.",
+  "datePublished": "2026-11-29T02:35:00Z",
+  "dateModified": "2026-11-29T02:35:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-white font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="mx-auto flex min-h-[3.15rem] w-[min(76rem,calc(100%-1.5rem))] items-center gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="flex items-center gap-3 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <span class="flex flex-col leading-none"><strong class="text-base tracking-[-0.03em]">WHS</strong></span>
+      </a>
+    </div>
+    <div class="border-t border-line">
+      <div class="mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
+        <nav class="flex gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/" >Home</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/kpop/" >K-pop</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/kdrama/" >K-drama</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/jdrama/" >J-drama</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/movies/" >Movies</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/technology/" >Technology</a>
+          
+          
+          <a class="shrink-0 border-b-2 border-transparent px-3 py-3 text-[0.92rem] font-[650] tracking-[-0.02em] text-ink no-underline hover:text-accent-dark aria-[current=page]:border-accent aria-[current=page]:text-accent-dark sm:px-4 sm:text-[0.98rem]" href="/ai/" >AI</a>
+          
+        </nav>
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="pt-8 sm:pt-13">
+    <p class="mb-4"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em]">Run Inkling 2 Mini locally with llama.cpp v1.1.0</h1>
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-11-29">Nov 29, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>3 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="mt-7 rounded-2xl bg-soft px-4 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-check-the-llama-cpp-v1-1-0-release-on-github">1. Check the llama.cpp v1.1.0 release on GitHub</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-download-and-verify-llama-cpp-in-the-terminal">2. Download and verify llama.cpp in the terminal</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-pick-a-quantization-of-inkling-2-mini-gguf-on-hugging-face">3. Pick a quantization of Inkling-2-Mini-GGUF on Hugging Face</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-download-and-run-the-model-from-the-terminal">4. Download and run the model from the terminal</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p><code>llama.cpp</code> <strong>v1.1.0</strong> adds native support for the <strong>Inkling 2</strong> family—including <strong>Inkling 2 Mini</strong>, a 26B looped Mixture-of-Experts (MoE) vision-language model (<code>128</code> experts, <code>8</code> active per token, <code>24</code> layers where layers <code>6–17</code> loop 3 times per token).</p>
+<p>This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):</p>
+<ol>
+<li>Locating the <code>llama.cpp</code> <strong>v1.1.0</strong> release and its prebuilt <strong>b12774</strong> binaries on GitHub</li>
+<li>Downloading, extracting, and verifying the <code>llama</code> CLI in your terminal</li>
+<li>Picking a quantization on Hugging Face (<code>ggml-org/Inkling-2-Mini-GGUF</code>)</li>
+<li>Downloading and running the model locally with <code>llama download</code>, <code>llama serve</code>, and <code>llama cli</code></li>
+</ol>
+<h2 id="1-check-the-llama-cpp-v1-1-0-release-on-github">1. Check the llama.cpp v1.1.0 release on GitHub</h2>
+<p>Open the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0">llama.cpp v1.1.0 release page</a>. The release notes highlight Inkling 2 support, <code>ggml</code> v1.1.1, and the redesigned Llama Chat web UI.</p>
+<p><img src="/media/llamacpp-inkling-2-mini/01-llamacpp-v1.1.0-release.png" alt="GitHub release page for ggml-org/llama.cpp v1.1.0" /></p>
+<p>In the <strong>Assets</strong> section of <code>v1.1.0</code>, <code>nightly-tag.txt</code> points to the corresponding prebuilt binary release <strong><code>b12774</code></strong>. Open <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ggml-org/llama.cpp/releases/tag/b12774">the b12774 release page</a> to pick the archive that matches your OS and accelerator (CPU, CUDA, Vulkan, ROCm, or macOS Apple Silicon).</p>
+<p><img src="/media/llamacpp-inkling-2-mini/02-llamacpp-b12774-binaries.png" alt="GitHub b12774 prebuilt binary downloads for macOS, Linux, and Windows" /></p>
+<p>Common binary archives in <code>b12774</code>:</p>
+<ul>
+<li><strong>Linux x64 (CPU)</strong>: <code>llama-b12774-bin-ubuntu-x64.tar.gz</code> (22.4 MB)</li>
+<li><strong>Linux arm64 (CPU)</strong>: <code>llama-b12774-bin-ubuntu-arm64.tar.gz</code> (18.1 MB)</li>
+<li><strong>Linux x64 (CUDA 12.8)</strong>: <code>llama-b12774-bin-ubuntu-cuda-12.8-x64.tar.gz</code> (210.1 MB)</li>
+<li><strong>macOS Apple Silicon</strong>: <code>llama-b12774-bin-macos-arm64.tar.gz</code> (16.1 MB)</li>
+<li><strong>Windows x64 (CPU)</strong>: <code>llama-b12774-bin-win-cpu-x64.zip</code> (24.1 MB)</li>
+</ul>
+<h2 id="2-download-and-verify-llama-cpp-in-the-terminal">2. Download and verify llama.cpp in the terminal</h2>
+<p>Create a working folder, download the archive for your platform (the example below uses <code>ubuntu-arm64</code>; swap the filename for <code>ubuntu-x64</code> or <code>macos-arm64</code> if needed), extract it, and verify the binary version:</p>
+<pre><code data-lang="bash">mkdir -p ~/ai &amp;&amp; cd ~/ai
+
+# Confirm the build tag linked from v1.1.0
+curl -sL https://github.com/ggml-org/llama.cpp/releases/download/v1.1.0/nightly-tag.txt
+
+# Download and extract build b12774
+curl -LO https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-ubuntu-arm64.tar.gz
+tar -xzf llama-b12774-bin-ubuntu-arm64.tar.gz &amp;&amp; cd llama-b12774
+
+# Verify the installation
+./llama version
+./llama --help
+</code></pre>
+<p>Running <code>./llama version</code> prints <code>version: 1.1.0-dev (build 12774, commit 171527522)</code>, and <code>./llama --help</code> lists the unified subcommands (<code>serve</code>, <code>cli</code>, <code>download</code>, <code>version</code>).</p>
+<p><img src="/media/llamacpp-inkling-2-mini/05-terminal-llamacpp-install.png" alt="Terminal screenshot showing curl download, tar extraction, llama version, and llama –help output" /></p>
+<h2 id="3-pick-a-quantization-of-inkling-2-mini-gguf-on-hugging-face">3. Pick a quantization of Inkling-2-Mini-GGUF on Hugging Face</h2>
+<p>Next, open <a rel="noopener noreferrer external" target="_blank" href="https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF">ggml-org/Inkling-2-Mini-GGUF</a> on Hugging Face. The model card shows the architecture (<code>inkling2_loop</code>, 26B parameters), the quick-start command (<code>llama serve -hf ggml-org/Inkling-2-Mini-GGUF:NVFP4</code>), and the available quantizations.</p>
+<p><img src="/media/llamacpp-inkling-2-mini/03-inkling-2-mini-model-card.png" alt="Hugging Face model card for ggml-org/Inkling-2-Mini-GGUF" /></p>
+<p>Switch to the <strong>Files and versions</strong> tab to inspect the individual <code>.gguf</code> files and sizes:</p>
+<table><thead><tr><th>Quant</th><th>File</th><th>Size</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong>NVFP4</strong></td><td><code>Inkling-2-Mini-NVFP4.gguf</code></td><td>17.6 GB</td><td>Preserves original NVFP4 experts in layers 0–19; rest at Q8_0</td></tr>
+<tr><td><strong>IQ4_NL</strong></td><td><code>Inkling-2-Mini-IQ4_NL.gguf</code></td><td>17.6 GB</td><td>imatrix-calibrated 4-bit experts; good general CPU/GPU choice</td></tr>
+<tr><td><strong>Q8_0</strong></td><td><code>Inkling-2-Mini-Q8_0.gguf</code></td><td>27.8 GB</td><td>Near-lossless 8-bit weights</td></tr>
+<tr><td><strong>BF16</strong></td><td><code>Inkling-2-Mini-BF16.gguf</code></td><td>52.2 GB</td><td>Full 16-bit precision</td></tr>
+<tr><td><strong>mmproj</strong></td><td><code>mmproj-Inkling-2-Mini-Q8_0.gguf</code></td><td>346 MB</td><td>Vision encoder (downloaded automatically with <code>--mmproj-auto</code>)</td></tr>
+</tbody></table>
+<p><img src="/media/llamacpp-inkling-2-mini/04-inkling-2-mini-files.png" alt="Hugging Face Files and versions tab listing Inkling-2-Mini GGUF and mmproj files" /></p>
+<h2 id="4-download-and-run-the-model-from-the-terminal">4. Download and run the model from the terminal</h2>
+<p>Use <code>./llama download -hf</code> to pull both the GGUF weights and the matching <code>mmproj</code> vision projector into your local cache, then launch the built-in web UI / OpenAI-compatible API server or run a one-off prompt in the CLI:</p>
+<pre><code data-lang="bash"># Download the IQ4_NL quant (or :NVFP4 / :Q8_0) plus the mmproj vision file
+./llama download -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL
+
+# Start the local HTTP server and Llama Chat web UI on port 8080
+./llama serve -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL --port 8080
+
+# Or run a prompt directly in the terminal
+./llama cli -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL -p &quot;Summarize local GGUF inference in one sentence.&quot;
+</code></pre>
+<blockquote>
+<p>If you only need text generation and want to skip downloading the 346 MB vision projector, pass <code>--no-mmproj</code> to <code>llama download</code>, <code>llama serve</code>, or <code>llama cli</code>.</p>
+</blockquote>
+<p><img src="/media/llamacpp-inkling-2-mini/06-terminal-inkling-download-run.png" alt="Terminal screenshot downloading Inkling-2-Mini-IQ4_NL.gguf and starting llama serve and llama cli" /></p>
+<p>Once <code>llama serve</code> reports <code>Web UI ready at http://127.0.0.1:8080</code>, open that URL in your browser to chat with Inkling 2 Mini locally or point any OpenAI-compatible client at <code>http://127.0.0.1:8080/v1</code>.</p>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="border-t border-line">
+    <div class="mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <p class="m-0 font-bold tracking-[-0.03em] text-ink">WHS</p>
+        <p class="m-0 mt-2 text-[0.95rem]"><a class="font-semibold" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-1.5" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/">Home</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/kpop/">K-pop</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/kdrama/">K-drama</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/jdrama/">J-drama</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/movies/">Movies</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/technology/">Technology</a>
+        
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/ai/">AI</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-1.5" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/about/" >About Us</a>
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="/contact/" >Contact Us</a>
+        <a class="font-semibold text-ink no-underline hover:underline hover:underline-offset-[0.16em]" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

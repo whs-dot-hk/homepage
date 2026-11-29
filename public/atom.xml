@@ -5,8 +5,89 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-28T08:10:00+00:00</updated>
+    <updated>2026-11-29T02:35:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Run Inkling 2 Mini locally with llama.cpp v1.1.0</title>
+        <published>2026-11-29T02:35:00+00:00</published>
+        <updated>2026-11-29T02:35:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/llamacpp-v1-1-0-inkling-2-mini/"/>
+        <id>/ai/llamacpp-v1-1-0-inkling-2-mini/</id>
+        
+        <content type="html" xml:base="/ai/llamacpp-v1-1-0-inkling-2-mini/">&lt;p&gt;&lt;code&gt;llama.cpp&lt;/code&gt; &lt;strong&gt;v1.1.0&lt;/strong&gt; adds native support for the &lt;strong&gt;Inkling 2&lt;/strong&gt; family—including &lt;strong&gt;Inkling 2 Mini&lt;/strong&gt;, a 26B looped Mixture-of-Experts (MoE) vision-language model (&lt;code&gt;128&lt;/code&gt; experts, &lt;code&gt;8&lt;/code&gt; active per token, &lt;code&gt;24&lt;/code&gt; layers where layers &lt;code&gt;6–17&lt;/code&gt; loop 3 times per token).&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Locating the &lt;code&gt;llama.cpp&lt;/code&gt; &lt;strong&gt;v1.1.0&lt;/strong&gt; release and its prebuilt &lt;strong&gt;b12774&lt;/strong&gt; binaries on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying the &lt;code&gt;llama&lt;/code&gt; CLI in your terminal&lt;/li&gt;
+&lt;li&gt;Picking a quantization on Hugging Face (&lt;code&gt;ggml-org/Inkling-2-Mini-GGUF&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Downloading and running the model locally with &lt;code&gt;llama download&lt;/code&gt;, &lt;code&gt;llama serve&lt;/code&gt;, and &lt;code&gt;llama cli&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-check-the-llama-cpp-v1-1-0-release-on-github&quot;&gt;1. Check the llama.cpp v1.1.0 release on GitHub&lt;/h2&gt;
+&lt;p&gt;Open the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0&quot;&gt;llama.cpp v1.1.0 release page&lt;/a&gt;. The release notes highlight Inkling 2 support, &lt;code&gt;ggml&lt;/code&gt; v1.1.1, and the redesigned Llama Chat web UI.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/01-llamacpp-v1.1.0-release.png&quot; alt=&quot;GitHub release page for ggml-org/llama.cpp v1.1.0&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;In the &lt;strong&gt;Assets&lt;/strong&gt; section of &lt;code&gt;v1.1.0&lt;/code&gt;, &lt;code&gt;nightly-tag.txt&lt;/code&gt; points to the corresponding prebuilt binary release &lt;strong&gt;&lt;code&gt;b12774&lt;/code&gt;&lt;/strong&gt;. Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/releases/tag/b12774&quot;&gt;the b12774 release page&lt;/a&gt; to pick the archive that matches your OS and accelerator (CPU, CUDA, Vulkan, ROCm, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/02-llamacpp-b12774-binaries.png&quot; alt=&quot;GitHub b12774 prebuilt binary downloads for macOS, Linux, and Windows&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;b12774&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12774-bin-ubuntu-x64.tar.gz&lt;/code&gt; (22.4 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux arm64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12774-bin-ubuntu-arm64.tar.gz&lt;/code&gt; (18.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CUDA 12.8)&lt;/strong&gt;: &lt;code&gt;llama-b12774-bin-ubuntu-cuda-12.8-x64.tar.gz&lt;/code&gt; (210.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;llama-b12774-bin-macos-arm64.tar.gz&lt;/code&gt; (16.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12774-bin-win-cpu-x64.zip&lt;/code&gt; (24.1 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-llama-cpp-in-the-terminal&quot;&gt;2. Download and verify llama.cpp in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download the archive for your platform (the example below uses &lt;code&gt;ubuntu-arm64&lt;/code&gt;; swap the filename for &lt;code&gt;ubuntu-x64&lt;/code&gt; or &lt;code&gt;macos-arm64&lt;/code&gt; if needed), extract it, and verify the binary version:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai &amp;amp;&amp;amp; cd ~/ai
+
+# Confirm the build tag linked from v1.1.0
+curl -sL https://github.com/ggml-org/llama.cpp/releases/download/v1.1.0/nightly-tag.txt
+
+# Download and extract build b12774
+curl -LO https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-ubuntu-arm64.tar.gz
+tar -xzf llama-b12774-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12774
+
+# Verify the installation
+./llama version
+./llama --help
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Running &lt;code&gt;./llama version&lt;/code&gt; prints &lt;code&gt;version: 1.1.0-dev (build 12774, commit 171527522)&lt;/code&gt;, and &lt;code&gt;./llama --help&lt;/code&gt; lists the unified subcommands (&lt;code&gt;serve&lt;/code&gt;, &lt;code&gt;cli&lt;/code&gt;, &lt;code&gt;download&lt;/code&gt;, &lt;code&gt;version&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/05-terminal-llamacpp-install.png&quot; alt=&quot;Terminal screenshot showing curl download, tar extraction, llama version, and llama –help output&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-pick-a-quantization-of-inkling-2-mini-gguf-on-hugging-face&quot;&gt;3. Pick a quantization of Inkling-2-Mini-GGUF on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Next, open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF&quot;&gt;ggml-org/Inkling-2-Mini-GGUF&lt;/a&gt; on Hugging Face. The model card shows the architecture (&lt;code&gt;inkling2_loop&lt;/code&gt;, 26B parameters), the quick-start command (&lt;code&gt;llama serve -hf ggml-org/Inkling-2-Mini-GGUF:NVFP4&lt;/code&gt;), and the available quantizations.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/03-inkling-2-mini-model-card.png&quot; alt=&quot;Hugging Face model card for ggml-org/Inkling-2-Mini-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to the &lt;strong&gt;Files and versions&lt;/strong&gt; tab to inspect the individual &lt;code&gt;.gguf&lt;/code&gt; files and sizes:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Quant&lt;/th&gt;&lt;th&gt;File&lt;/th&gt;&lt;th&gt;Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;NVFP4&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Inkling-2-Mini-NVFP4.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;17.6 GB&lt;/td&gt;&lt;td&gt;Preserves original NVFP4 experts in layers 0–19; rest at Q8_0&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;IQ4_NL&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Inkling-2-Mini-IQ4_NL.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;17.6 GB&lt;/td&gt;&lt;td&gt;imatrix-calibrated 4-bit experts; good general CPU/GPU choice&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q8_0&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Inkling-2-Mini-Q8_0.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;27.8 GB&lt;/td&gt;&lt;td&gt;Near-lossless 8-bit weights&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;BF16&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Inkling-2-Mini-BF16.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;52.2 GB&lt;/td&gt;&lt;td&gt;Full 16-bit precision&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;mmproj&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;mmproj-Inkling-2-Mini-Q8_0.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;346 MB&lt;/td&gt;&lt;td&gt;Vision encoder (downloaded automatically with &lt;code&gt;--mmproj-auto&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/04-inkling-2-mini-files.png&quot; alt=&quot;Hugging Face Files and versions tab listing Inkling-2-Mini GGUF and mmproj files&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-download-and-run-the-model-from-the-terminal&quot;&gt;4. Download and run the model from the terminal&lt;/h2&gt;
+&lt;p&gt;Use &lt;code&gt;./llama download -hf&lt;/code&gt; to pull both the GGUF weights and the matching &lt;code&gt;mmproj&lt;/code&gt; vision projector into your local cache, then launch the built-in web UI / OpenAI-compatible API server or run a one-off prompt in the CLI:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;# Download the IQ4_NL quant (or :NVFP4 / :Q8_0) plus the mmproj vision file
+./llama download -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL
+
+# Start the local HTTP server and Llama Chat web UI on port 8080
+./llama serve -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL --port 8080
+
+# Or run a prompt directly in the terminal
+./llama cli -hf ggml-org/Inkling-2-Mini-GGUF:IQ4_NL -p &amp;quot;Summarize local GGUF inference in one sentence.&amp;quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote&gt;
+&lt;p&gt;If you only need text generation and want to skip downloading the 346 MB vision projector, pass &lt;code&gt;--no-mmproj&lt;/code&gt; to &lt;code&gt;llama download&lt;/code&gt;, &lt;code&gt;llama serve&lt;/code&gt;, or &lt;code&gt;llama cli&lt;/code&gt;.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-inkling-2-mini/06-terminal-inkling-download-run.png&quot; alt=&quot;Terminal screenshot downloading Inkling-2-Mini-IQ4_NL.gguf and starting llama serve and llama cli&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Once &lt;code&gt;llama serve&lt;/code&gt; reports &lt;code&gt;Web UI ready at http://127.0.0.1:8080&lt;/code&gt;, open that URL in your browser to chat with Inkling 2 Mini locally or point any OpenAI-compatible client at &lt;code&gt;http://127.0.0.1:8080/v1&lt;/code&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Get started with the AWS Local Zone in Istanbul</title>
         <published>2026-11-28T07:50:00+00:00</published>
