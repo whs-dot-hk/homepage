@@ -24,6 +24,7 @@
 
 .brand-link {
   padding: 0.25rem 0;
+  gap: 0.45rem;
 }
 
 .site-nav-link {
@@ -74,12 +75,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.footer-desc {
-  max-width: 28ch;
-  font-size: 0.92rem;
-  line-height: 1.6;
 }
 
 /* Lead story & cards */
