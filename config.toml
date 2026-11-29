@@ -50,3 +50,7 @@ slug = "movies"
 [[extra.categories]]
 title = "Technology"
 slug = "technology"
+
+[[extra.categories]]
+title = "AI"
+slug = "ai"
