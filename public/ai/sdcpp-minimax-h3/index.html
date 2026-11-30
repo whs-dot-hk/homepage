@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>Run MiniMax-H3 locally with stable-diffusion.cpp — WHS</title>
+  <meta name="description" content="Step-by-step guide from downloading stable-diffusion.cpp (master-1158-b3319c0) on GitHub to downloading and running leejet/MiniMax-H3-GGUF from Hugging Face.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Run MiniMax-H3 locally with stable-diffusion.cpp">
+  <meta property="og:description" content="Step-by-step guide from downloading stable-diffusion.cpp (master-1158-b3319c0) on GitHub to downloading and running leejet/MiniMax-H3-GGUF from Hugging Face.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Run MiniMax-H3 locally with stable-diffusion.cpp",
+  "description": "Step-by-step guide from downloading stable-diffusion.cpp (master-1158-b3319c0) on GitHub to downloading and running leejet/MiniMax-H3-GGUF from Hugging Face.",
+  "datePublished": "2026-11-30T03:00:00Z",
+  "dateModified": "2026-11-30T03:00:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" >Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" >AI</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">Run MiniMax-H3 locally with stable-diffusion.cpp</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step guide from downloading stable-diffusion.cpp (master-1158-b3319c0) on GitHub to downloading and running leejet/MiniMax-H3-GGUF from Hugging Face.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-11-30">Nov 30, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>4 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-grab-stable-diffusion-cpp-on-github">1. Grab stable-diffusion.cpp on GitHub</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-download-and-verify-sd-cli-in-the-terminal">2. Download and verify sd-cli in the terminal</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-review-the-minimax-h3-component-layout">3. Review the MiniMax-H3 component layout</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-pick-gguf-weights-on-hugging-face">4. Pick GGUF weights on Hugging Face</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#5-download-weights-and-generate-video-audio">5. Download weights and generate video + audio</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p><strong>MiniMax-H3</strong> (<code>MiniMaxAI/MiniMax-H3</code>) is a packed diffusion transformer that jointly generates video and stereo audio at 24 fps. Through <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/stable-diffusion.cpp"><code>leejet/stable-diffusion.cpp</code></a> and quantized GGUF weights in <a rel="noopener noreferrer external" target="_blank" href="https://huggingface.co/leejet/MiniMax-H3-GGUF"><code>leejet/MiniMax-H3-GGUF</code></a>, you can run text-to-audio-video (T2VA), first/last-frame conditioning (I2VA / FL2VA), and reference-to-audio-video (Ref2VA) locally in pure C/C++ without a Python runtime.</p>
+<p>This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):</p>
+<ol>
+<li>Exploring <code>leejet/stable-diffusion.cpp</code> and picking a prebuilt release (<code>master-1158-b3319c0</code>) on GitHub</li>
+<li>Downloading, extracting, and verifying <code>sd-cli</code> in your terminal</li>
+<li>Checking the MiniMax-H3 component requirements (<code>diffusion-model</code>, <code>llm</code>, <code>vae</code>, and <code>audio-vae</code>)</li>
+<li>Picking a quantization on Hugging Face (<code>leejet/MiniMax-H3-GGUF</code>)</li>
+<li>Downloading the weights and generating video + audio locally with <code>sd-cli</code></li>
+</ol>
+<h2 id="1-grab-stable-diffusion-cpp-on-github">1. Grab stable-diffusion.cpp on GitHub</h2>
+<p>Start at the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/stable-diffusion.cpp"><code>leejet/stable-diffusion.cpp</code></a> repository, which provides pure C/C++ inference built on <code>ggml</code> for image and video diffusion models including MiniMax-H3.</p>
+<p><img src="/media/sdcpp-minimax-h3/01-sdcpp-repo.png" alt="GitHub repository page for leejet/stable-diffusion.cpp" /></p>
+<p>Open <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1158-b3319c0">the <code>master-1158-b3319c0</code> release page</a> (or the latest release) to download the prebuilt archive matching your OS and GPU backend (CPU, Vulkan, CUDA 12, ROCm, or macOS Apple Silicon).</p>
+<p><img src="/media/sdcpp-minimax-h3/02-sdcpp-releases.png" alt="GitHub release page for master-1158-b3319c0 in leejet/stable-diffusion.cpp" /></p>
+<p>Common binary archives in <code>master-1158-b3319c0</code>:</p>
+<ul>
+<li><strong>Linux x64 (CPU)</strong>: <code>sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip</code> (29.5 MB)</li>
+<li><strong>Linux x64 (Vulkan)</strong>: <code>sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip</code> (42.1 MB)</li>
+<li><strong>Linux x64 (ROCm)</strong>: <code>sd-master-b3319c0-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip</code> (317.4 MB)</li>
+<li><strong>macOS Apple Silicon</strong>: <code>sd-master-b3319c0-bin-Darwin-macOS-26.7.2-arm64.zip</code> (38.1 MB)</li>
+<li><strong>Windows x64 (CUDA 12)</strong>: <code>sd-master-b3319c0-bin-win-cuda12-x64.zip</code> (408.3 MB)</li>
+<li><strong>Windows x64 (Vulkan)</strong>: <code>sd-master-b3319c0-bin-win-vulkan-x64.zip</code> (29.7 MB)</li>
+</ul>
+<h2 id="2-download-and-verify-sd-cli-in-the-terminal">2. Download and verify sd-cli in the terminal</h2>
+<p>Create a working folder, download and unzip the archive for your platform (swap the filename for <code>vulkan</code>, <code>cuda12</code>, or <code>arm64</code> as needed), and verify <code>sd-cli</code> and <code>sd-server</code>:</p>
+<pre><code data-lang="bash">mkdir -p ~/ai/sdcpp &amp;&amp; cd ~/ai/sdcpp
+
+# Download and extract build master-1158-b3319c0
+curl -LO https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1158-b3319c0/sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+unzip -q sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+
+# Verify the binaries and CLI options
+ls -lh sd-cli sd-server
+./sd-cli -h | head -n 14
+</code></pre>
+<p><img src="/media/sdcpp-minimax-h3/06-terminal-sdcpp-install.png" alt="Terminal screenshot showing curl download, unzip, and sd-cli -h output" /></p>
+<h2 id="3-review-the-minimax-h3-component-layout">3. Review the MiniMax-H3 component layout</h2>
+<p>Before downloading weights, check <a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3.md">the official MiniMax-H3 documentation</a> in the repository. Unlike single-file text LLMs, MiniMax-H3 expects four separate model files passed to <code>sd-cli</code>:</p>
+<ul>
+<li><code>--diffusion-model</code>: MiniMax-H3 diffusion transformer (<code>fl2va</code> for text/first-last-frame, or <code>ref2va</code> for reference conditioning)</li>
+<li><code>--llm</code>: MiniMax-H3 <code>Qwen3-VL-32B</code> text encoder GGUF (or a 4B/8B encoder with connector)</li>
+<li><code>--vae</code>: MiniMax-H3 video VAE (<code>minimax_h3_video_vae_fp16.safetensors</code>)</li>
+<li><code>--audio-vae</code>: MiniMax-H3 audio VAE (<code>minimax_h3_audio_vae_fp32.safetensors</code>, omit if you only want silent video)</li>
+</ul>
+<p><img src="/media/sdcpp-minimax-h3/03-sdcpp-minimax-h3-docs.png" alt="GitHub documentation page for MiniMax-H3 in leejet/stable-diffusion.cpp" /></p>
+<h2 id="4-pick-gguf-weights-on-hugging-face">4. Pick GGUF weights on Hugging Face</h2>
+<p>Open <a rel="noopener noreferrer external" target="_blank" href="https://huggingface.co/leejet/MiniMax-H3-GGUF"><code>leejet/MiniMax-H3-GGUF</code></a> on Hugging Face. The model card links to the <code>MiniMaxAI/MiniMax-H3</code> license, <code>stable-diffusion.cpp</code> docs, and a ComfyUI workflow (<code>minimax_h3_fl2v_gguf.json</code>) for <code>leejet/ComfyUI-GGUF</code>.</p>
+<p><img src="/media/sdcpp-minimax-h3/04-minimax-h3-model-card.png" alt="Hugging Face model card for leejet/MiniMax-H3-GGUF" /></p>
+<p>Switch to the <strong>Files and versions</strong> tab to pick the diffusion model and text encoder quantizations that fit your VRAM/RAM budget. Pair them with the matching video and audio VAEs from <a rel="noopener noreferrer external" target="_blank" href="https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/vae"><code>Comfy-Org/MiniMax-H3</code></a>.</p>
+<table><thead><tr><th>Component</th><th>File</th><th>Size</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong>FL2VA DiT (Pruned Q4_K_M)</strong></td><td><code>minimax_h3_fl2va_pruned-Q4_K_M.gguf</code></td><td>11.4 GB</td><td>Recommended for text-to-AV and first/last-frame video</td></tr>
+<tr><td><strong>FL2VA DiT (Full Q4_K_M)</strong></td><td><code>minimax_h3_fl2va-Q4_K_M.gguf</code></td><td>18.8 GB</td><td>Unpruned FL2VA transformer</td></tr>
+<tr><td><strong>Ref2VA DiT (Pruned Q2_K_M / Q4_K_M)</strong></td><td><code>minimax_h3_ref2va_pruned-Q2_K_M.gguf</code> / <code>Q4_K_M</code></td><td>6.72 GB / 11.4 GB</td><td>For image, video, and audio reference conditioning</td></tr>
+<tr><td><strong>Text Encoder (Q2_K_M / Q4_K_M)</strong></td><td><code>qwen3vl_32b_minimax_h3-Q2_K_M.gguf</code> / <code>Q4_K_M</code></td><td>13.1 GB / 18.2 GB</td><td>MiniMax-H3 Qwen3-VL-32B text encoder</td></tr>
+</tbody></table>
+<p><img src="/media/sdcpp-minimax-h3/05-minimax-h3-files.png" alt="Hugging Face Files and versions tab listing MiniMax-H3 GGUF files" /></p>
+<h2 id="5-download-weights-and-generate-video-audio">5. Download weights and generate video + audio</h2>
+<p>Use the Hugging Face CLI (<code>hf download</code>) to pull the diffusion model and text encoder from <code>leejet/MiniMax-H3-GGUF</code>, plus the video and audio VAEs from <code>Comfy-Org/MiniMax-H3</code>, then run <code>sd-cli</code> in <code>vid_gen</code> mode:</p>
+<pre><code data-lang="bash">mkdir -p models/diffusion_models models/text_encoders models/vae
+
+# Download the FL2VA pruned Q4_K_M transformer and Qwen3-VL-32B text encoder
+hf download leejet/MiniMax-H3-GGUF \
+  minimax_h3_fl2va_pruned-Q4_K_M.gguf \
+  qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  --local-dir models
+
+# Download the matching video and audio VAEs
+hf download Comfy-Org/MiniMax-H3 \
+  vae/minimax_h3_video_vae_fp16.safetensors \
+  vae/minimax_h3_audio_vae_fp32.safetensors \
+  --local-dir models
+
+# Generate a 56-frame (24 fps) 864x480 clip with synchronized stereo audio
+./sd-cli -M vid_gen \
+  --diffusion-model models/minimax_h3_fl2va_pruned-Q4_K_M.gguf \
+  --vae models/vae/minimax_h3_video_vae_fp16.safetensors \
+  --audio-vae models/vae/minimax_h3_audio_vae_fp32.safetensors \
+  --llm models/qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  -p &quot;A silver tabby kitten surfs on a tropical ocean wave, upbeat surf-rock music&quot; \
+  --cfg-scale 1.0 -W 864 -H 480 --fps 24 --video-frames 56 \
+  --rng cpu --offload-to-cpu -v -o output.avi
+</code></pre>
+<p><img src="/media/sdcpp-minimax-h3/07-terminal-minimax-h3-run.png" alt="Terminal screenshot downloading MiniMax-H3 GGUF weights and running sd-cli vid_gen" /></p>
+<p>Notes for running smoothly:</p>
+<ul>
+<li><strong>Offloading on smaller GPUs</strong>: <code>--offload-to-cpu</code> keeps weights in system RAM and streams active blocks to VRAM; add <code>--vae-tiling</code> if VAE decoding runs short on memory.</li>
+<li><strong>Resolution and frame alignment</strong>: Width and height align upward to multiples of <code>32</code>, frame count aligns to <code>17k + 5</code> (minimum <code>5</code>), and MiniMax-H3 always outputs at <code>24</code> fps.</li>
+<li><strong>First-frame / reference conditioning</strong>: Add <code>-i first_frame.png</code> (and <code>--end-img last_frame.png</code>) with <code>fl2va</code>, or switch to <code>minimax_h3_ref2va_pruned-Q4_K_M.gguf</code> with <code>-r reference.png</code> for Ref2VA.</li>
+</ul>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-flint/">Run Flint locally with llama.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-v1-1-0-inkling-2-mini/">Run Inkling 2 Mini locally with llama.cpp v1.1.0</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
