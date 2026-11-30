@@ -5,8 +5,112 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-30T00:20:00+00:00</updated>
+    <updated>2026-11-30T03:00:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Run MiniMax-H3 locally with stable-diffusion.cpp</title>
+        <published>2026-11-30T03:00:00+00:00</published>
+        <updated>2026-11-30T03:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/sdcpp-minimax-h3/"/>
+        <id>/ai/sdcpp-minimax-h3/</id>
+        
+        <content type="html" xml:base="/ai/sdcpp-minimax-h3/">&lt;p&gt;&lt;strong&gt;MiniMax-H3&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3&lt;/code&gt;) is a packed diffusion transformer that jointly generates video and stereo audio at 24 fps. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; and quantized GGUF weights in &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/MiniMax-H3-GGUF&quot;&gt;&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;&lt;/a&gt;, you can run text-to-audio-video (T2VA), first/last-frame conditioning (I2VA / FL2VA), and reference-to-audio-video (Ref2VA) locally in pure C/C++ without a Python runtime.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Exploring &lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt; and picking a prebuilt release (&lt;code&gt;master-1158-b3319c0&lt;/code&gt;) on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying &lt;code&gt;sd-cli&lt;/code&gt; in your terminal&lt;/li&gt;
+&lt;li&gt;Checking the MiniMax-H3 component requirements (&lt;code&gt;diffusion-model&lt;/code&gt;, &lt;code&gt;llm&lt;/code&gt;, &lt;code&gt;vae&lt;/code&gt;, and &lt;code&gt;audio-vae&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Picking a quantization on Hugging Face (&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Downloading the weights and generating video + audio locally with &lt;code&gt;sd-cli&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-grab-stable-diffusion-cpp-on-github&quot;&gt;1. Grab stable-diffusion.cpp on GitHub&lt;/h2&gt;
+&lt;p&gt;Start at the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; repository, which provides pure C/C++ inference built on &lt;code&gt;ggml&lt;/code&gt; for image and video diffusion models including MiniMax-H3.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/01-sdcpp-repo.png&quot; alt=&quot;GitHub repository page for leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1158-b3319c0&quot;&gt;the &lt;code&gt;master-1158-b3319c0&lt;/code&gt; release page&lt;/a&gt; (or the latest release) to download the prebuilt archive matching your OS and GPU backend (CPU, Vulkan, CUDA 12, ROCm, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/02-sdcpp-releases.png&quot; alt=&quot;GitHub release page for master-1158-b3319c0 in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;master-1158-b3319c0&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip&lt;/code&gt; (29.5 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip&lt;/code&gt; (42.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (ROCm)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip&lt;/code&gt; (317.4 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Darwin-macOS-26.7.2-arm64.zip&lt;/code&gt; (38.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CUDA 12)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-win-cuda12-x64.zip&lt;/code&gt; (408.3 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-win-vulkan-x64.zip&lt;/code&gt; (29.7 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-sd-cli-in-the-terminal&quot;&gt;2. Download and verify sd-cli in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download and unzip the archive for your platform (swap the filename for &lt;code&gt;vulkan&lt;/code&gt;, &lt;code&gt;cuda12&lt;/code&gt;, or &lt;code&gt;arm64&lt;/code&gt; as needed), and verify &lt;code&gt;sd-cli&lt;/code&gt; and &lt;code&gt;sd-server&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai/sdcpp &amp;amp;&amp;amp; cd ~/ai/sdcpp
+
+# Download and extract build master-1158-b3319c0
+curl -LO https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1158-b3319c0/sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+unzip -q sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+
+# Verify the binaries and CLI options
+ls -lh sd-cli sd-server
+./sd-cli -h | head -n 14
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/06-terminal-sdcpp-install.png&quot; alt=&quot;Terminal screenshot showing curl download, unzip, and sd-cli -h output&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-review-the-minimax-h3-component-layout&quot;&gt;3. Review the MiniMax-H3 component layout&lt;/h2&gt;
+&lt;p&gt;Before downloading weights, check &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3.md&quot;&gt;the official MiniMax-H3 documentation&lt;/a&gt; in the repository. Unlike single-file text LLMs, MiniMax-H3 expects four separate model files passed to &lt;code&gt;sd-cli&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;--diffusion-model&lt;/code&gt;: MiniMax-H3 diffusion transformer (&lt;code&gt;fl2va&lt;/code&gt; for text/first-last-frame, or &lt;code&gt;ref2va&lt;/code&gt; for reference conditioning)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--llm&lt;/code&gt;: MiniMax-H3 &lt;code&gt;Qwen3-VL-32B&lt;/code&gt; text encoder GGUF (or a 4B/8B encoder with connector)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--vae&lt;/code&gt;: MiniMax-H3 video VAE (&lt;code&gt;minimax_h3_video_vae_fp16.safetensors&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--audio-vae&lt;/code&gt;: MiniMax-H3 audio VAE (&lt;code&gt;minimax_h3_audio_vae_fp32.safetensors&lt;/code&gt;, omit if you only want silent video)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/03-sdcpp-minimax-h3-docs.png&quot; alt=&quot;GitHub documentation page for MiniMax-H3 in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-pick-gguf-weights-on-hugging-face&quot;&gt;4. Pick GGUF weights on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/MiniMax-H3-GGUF&quot;&gt;&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;&lt;/a&gt; on Hugging Face. The model card links to the &lt;code&gt;MiniMaxAI/MiniMax-H3&lt;/code&gt; license, &lt;code&gt;stable-diffusion.cpp&lt;/code&gt; docs, and a ComfyUI workflow (&lt;code&gt;minimax_h3_fl2v_gguf.json&lt;/code&gt;) for &lt;code&gt;leejet/ComfyUI-GGUF&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/04-minimax-h3-model-card.png&quot; alt=&quot;Hugging Face model card for leejet/MiniMax-H3-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to the &lt;strong&gt;Files and versions&lt;/strong&gt; tab to pick the diffusion model and text encoder quantizations that fit your VRAM/RAM budget. Pair them with the matching video and audio VAEs from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/vae&quot;&gt;&lt;code&gt;Comfy-Org/MiniMax-H3&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Component&lt;/th&gt;&lt;th&gt;File&lt;/th&gt;&lt;th&gt;Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;FL2VA DiT (Pruned Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_fl2va_pruned-Q4_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;11.4 GB&lt;/td&gt;&lt;td&gt;Recommended for text-to-AV and first/last-frame video&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;FL2VA DiT (Full Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_fl2va-Q4_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;18.8 GB&lt;/td&gt;&lt;td&gt;Unpruned FL2VA transformer&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Ref2VA DiT (Pruned Q2_K_M / Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_ref2va_pruned-Q2_K_M.gguf&lt;/code&gt; / &lt;code&gt;Q4_K_M&lt;/code&gt;&lt;/td&gt;&lt;td&gt;6.72 GB / 11.4 GB&lt;/td&gt;&lt;td&gt;For image, video, and audio reference conditioning&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Text Encoder (Q2_K_M / Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;qwen3vl_32b_minimax_h3-Q2_K_M.gguf&lt;/code&gt; / &lt;code&gt;Q4_K_M&lt;/code&gt;&lt;/td&gt;&lt;td&gt;13.1 GB / 18.2 GB&lt;/td&gt;&lt;td&gt;MiniMax-H3 Qwen3-VL-32B text encoder&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/05-minimax-h3-files.png&quot; alt=&quot;Hugging Face Files and versions tab listing MiniMax-H3 GGUF files&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;5-download-weights-and-generate-video-audio&quot;&gt;5. Download weights and generate video + audio&lt;/h2&gt;
+&lt;p&gt;Use the Hugging Face CLI (&lt;code&gt;hf download&lt;/code&gt;) to pull the diffusion model and text encoder from &lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;, plus the video and audio VAEs from &lt;code&gt;Comfy-Org/MiniMax-H3&lt;/code&gt;, then run &lt;code&gt;sd-cli&lt;/code&gt; in &lt;code&gt;vid_gen&lt;/code&gt; mode:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p models/diffusion_models models/text_encoders models/vae
+
+# Download the FL2VA pruned Q4_K_M transformer and Qwen3-VL-32B text encoder
+hf download leejet/MiniMax-H3-GGUF \
+  minimax_h3_fl2va_pruned-Q4_K_M.gguf \
+  qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  --local-dir models
+
+# Download the matching video and audio VAEs
+hf download Comfy-Org/MiniMax-H3 \
+  vae/minimax_h3_video_vae_fp16.safetensors \
+  vae/minimax_h3_audio_vae_fp32.safetensors \
+  --local-dir models
+
+# Generate a 56-frame (24 fps) 864x480 clip with synchronized stereo audio
+./sd-cli -M vid_gen \
+  --diffusion-model models/minimax_h3_fl2va_pruned-Q4_K_M.gguf \
+  --vae models/vae/minimax_h3_video_vae_fp16.safetensors \
+  --audio-vae models/vae/minimax_h3_audio_vae_fp32.safetensors \
+  --llm models/qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  -p &amp;quot;A silver tabby kitten surfs on a tropical ocean wave, upbeat surf-rock music&amp;quot; \
+  --cfg-scale 1.0 -W 864 -H 480 --fps 24 --video-frames 56 \
+  --rng cpu --offload-to-cpu -v -o output.avi
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3/07-terminal-minimax-h3-run.png&quot; alt=&quot;Terminal screenshot downloading MiniMax-H3 GGUF weights and running sd-cli vid_gen&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Notes for running smoothly:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Offloading on smaller GPUs&lt;/strong&gt;: &lt;code&gt;--offload-to-cpu&lt;/code&gt; keeps weights in system RAM and streams active blocks to VRAM; add &lt;code&gt;--vae-tiling&lt;/code&gt; if VAE decoding runs short on memory.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resolution and frame alignment&lt;/strong&gt;: Width and height align upward to multiples of &lt;code&gt;32&lt;/code&gt;, frame count aligns to &lt;code&gt;17k + 5&lt;/code&gt; (minimum &lt;code&gt;5&lt;/code&gt;), and MiniMax-H3 always outputs at &lt;code&gt;24&lt;/code&gt; fps.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;First-frame / reference conditioning&lt;/strong&gt;: Add &lt;code&gt;-i first_frame.png&lt;/code&gt; (and &lt;code&gt;--end-img last_frame.png&lt;/code&gt;) with &lt;code&gt;fl2va&lt;/code&gt;, or switch to &lt;code&gt;minimax_h3_ref2va_pruned-Q4_K_M.gguf&lt;/code&gt; with &lt;code&gt;-r reference.png&lt;/code&gt; for Ref2VA.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Run Flint locally with llama.cpp</title>
         <published>2026-11-30T00:20:00+00:00</published>
