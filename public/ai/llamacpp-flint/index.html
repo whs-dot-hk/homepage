@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>Run Flint locally with llama.cpp — WHS</title>
+  <meta name="description" content="Step-by-step guide from downloading a Flint-compatible llama.cpp build (b12854) on GitHub to downloading and running ggml-org/Flint-GGUF from Hugging Face.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Run Flint locally with llama.cpp">
+  <meta property="og:description" content="Step-by-step guide from downloading a Flint-compatible llama.cpp build (b12854) on GitHub to downloading and running ggml-org/Flint-GGUF from Hugging Face.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Run Flint locally with llama.cpp",
+  "description": "Step-by-step guide from downloading a Flint-compatible llama.cpp build (b12854) on GitHub to downloading and running ggml-org/Flint-GGUF from Hugging Face.",
+  "datePublished": "2026-11-30T00:20:00Z",
+  "dateModified": "2026-11-30T00:20:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" >Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" >AI</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">Run Flint locally with llama.cpp</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step guide from downloading a Flint-compatible llama.cpp build (b12854) on GitHub to downloading and running ggml-org/Flint-GGUF from Hugging Face.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-11-30">Nov 30, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>3 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-check-flint-support-and-download-llama-cpp-on-github">1. Check Flint support and download llama.cpp on GitHub</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-download-and-verify-llama-cpp-in-the-terminal">2. Download and verify llama.cpp in the terminal</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-pick-a-quantization-of-flint-gguf-on-hugging-face">3. Pick a quantization of Flint-GGUF on Hugging Face</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-download-and-run-flint-from-the-terminal">4. Download and run Flint from the terminal</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p><strong>Flint</strong> (<code>RecursiveSI/flint</code>) is an open-weight 39.8B Mixture-of-Experts (MoE) coding model (~2.5B active parameters per token, <code>49</code> layers with <code>2</code> dense + <code>47</code> MoE, <code>256</code> routed experts with <code>6</code> active per token plus a shared expert, and a <code>262K</code> context window) released under the Apache 2.0 license. Support for the <code>flint</code> architecture (<code>FlintForCausalLM</code>) landed in <code>llama.cpp</code> via <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ggml-org/llama.cpp/pull/30928">PR #30928</a>.</p>
+<p>This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):</p>
+<ol>
+<li>Checking Flint support in <code>llama.cpp</code> (PR <code>#30928</code>) and picking a recent prebuilt release (<code>b12854</code>) on GitHub</li>
+<li>Downloading, extracting, and verifying the <code>llama</code> CLI in your terminal</li>
+<li>Picking a quantization on Hugging Face (<code>ggml-org/Flint-GGUF</code>)</li>
+<li>Downloading and running Flint locally with <code>llama download</code>, <code>llama cli</code>, and <code>llama serve</code></li>
+</ol>
+<h2 id="1-check-flint-support-and-download-llama-cpp-on-github">1. Check Flint support and download llama.cpp on GitHub</h2>
+<p>Flint requires a <code>llama.cpp</code> build that includes <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ggml-org/llama.cpp/pull/30928">PR #30928</a>, which added <code>FlintForCausalLM</code> tensor conversion, tokenizer handling, and adaptive expert-activation scaling.</p>
+<p><img src="/media/llamacpp-flint/01-llamacpp-pr-30928.png" alt="GitHub pull request #30928 adding Flint model support to ggml-org/llama.cpp" /></p>
+<p>Open <a rel="noopener noreferrer external" target="_blank" href="https://github.com/ggml-org/llama.cpp/releases/tag/b12854">the b12854 release page</a> (or a newer build) to grab the prebuilt archive matching your OS and accelerator (CPU, CUDA, Vulkan, ROCm, or macOS Apple Silicon).</p>
+<p><img src="/media/llamacpp-flint/02-llamacpp-b12854-binaries.png" alt="GitHub b12854 release page for ggml-org/llama.cpp" /></p>
+<p>Common binary archives in <code>b12854</code>:</p>
+<ul>
+<li><strong>Linux x64 (CPU)</strong>: <code>llama-b12854-bin-ubuntu-x64.tar.gz</code> (22.5 MB)</li>
+<li><strong>Linux arm64 (CPU)</strong>: <code>llama-b12854-bin-ubuntu-arm64.tar.gz</code> (18.3 MB)</li>
+<li><strong>Linux x64 (CUDA 12.8)</strong>: <code>llama-b12854-bin-ubuntu-cuda-12.8-x64.tar.gz</code> (216.9 MB)</li>
+<li><strong>macOS Apple Silicon</strong>: <code>llama-b12854-bin-macos-arm64.tar.gz</code> (16.2 MB)</li>
+<li><strong>Windows x64 (CPU)</strong>: <code>llama-b12854-bin-win-cpu-x64.zip</code> (24.2 MB)</li>
+</ul>
+<h2 id="2-download-and-verify-llama-cpp-in-the-terminal">2. Download and verify llama.cpp in the terminal</h2>
+<p>Create a working folder, download the archive for your platform (the example below uses <code>ubuntu-arm64</code>; swap the filename for <code>ubuntu-x64</code> or <code>macos-arm64</code> if needed), extract it, and verify the binary version:</p>
+<pre><code data-lang="bash">mkdir -p ~/ai &amp;&amp; cd ~/ai
+
+# Download and extract build b12854
+curl -LO https://github.com/ggml-org/llama.cpp/releases/download/b12854/llama-b12854-bin-ubuntu-arm64.tar.gz
+tar -xzf llama-b12854-bin-ubuntu-arm64.tar.gz &amp;&amp; cd llama-b12854
+
+# Verify the installation
+./llama version
+./llama --help
+</code></pre>
+<p>Running <code>./llama version</code> prints <code>version: 1.1.0-dev (build 12854, commit 9fcc40d3d)</code>, and <code>./llama --help</code> lists the unified subcommands (<code>serve</code>, <code>cli</code>, <code>download</code>, <code>version</code>).</p>
+<p><img src="/media/llamacpp-flint/05-terminal-llamacpp-install.png" alt="Terminal screenshot showing curl download, tar extraction, llama version, and llama –help output" /></p>
+<h2 id="3-pick-a-quantization-of-flint-gguf-on-hugging-face">3. Pick a quantization of Flint-GGUF on Hugging Face</h2>
+<p>Next, open <a rel="noopener noreferrer external" target="_blank" href="https://huggingface.co/ggml-org/Flint-GGUF">ggml-org/Flint-GGUF</a> on Hugging Face. The model card shows the architecture (<code>flint</code>, 40B params), hardware compatibility estimates, and the quick-start command (<code>llama serve -hf ggml-org/Flint-GGUF</code>).</p>
+<p><img src="/media/llamacpp-flint/03-flint-model-card.png" alt="Hugging Face model card for ggml-org/Flint-GGUF" /></p>
+<p>Switch to the <strong>Files and versions</strong> tab to inspect the available <code>.gguf</code> files and sizes. Since Flint is a text-only model, there is no <code>mmproj</code> vision sidecar to download.</p>
+<table><thead><tr><th>Quant</th><th>File</th><th>Size</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong>Q4_K_M</strong></td><td><code>Flint-Q4_K_M.gguf</code></td><td>23.4 GB</td><td>4-bit experts with non-expert tensors (embeddings, attention, shared expert) kept at Q8_0</td></tr>
+<tr><td><strong>Q8_0</strong></td><td><code>Flint-Q8_0.gguf</code></td><td>42.4 GB</td><td>Near-lossless 8-bit weights</td></tr>
+<tr><td><strong>BF16</strong></td><td><code>Flint-BF16.gguf</code></td><td>79.6 GB</td><td>Full 16-bit precision</td></tr>
+</tbody></table>
+<p><img src="/media/llamacpp-flint/04-flint-files.png" alt="Hugging Face Files and versions tab listing Flint GGUF files" /></p>
+<h2 id="4-download-and-run-flint-from-the-terminal">4. Download and run Flint from the terminal</h2>
+<p>Use <code>./llama download -hf</code> to pull the <code>Q4_K_M</code> quant into your local cache, then run a prompt in the CLI or start the local OpenAI-compatible API server and web UI. Recursive recommends sampling parameters of <code>temp = 1.0</code>, <code>top_p = 0.95</code>, and <code>top_k = 20</code>:</p>
+<pre><code data-lang="bash"># Download the Q4_K_M quant (or :Q8_0 / :BF16)
+./llama download -hf ggml-org/Flint-GGUF:Q4_K_M
+
+# Run a one-off prompt in the terminal
+./llama cli -hf ggml-org/Flint-GGUF:Q4_K_M --temp 1.0 --top-p 0.95 --top-k 20 \
+  -p &quot;Write a concise Python function to check if a string is a palindrome.&quot;
+
+# Or start the local HTTP server and Llama Chat web UI on port 8080
+./llama serve -hf ggml-org/Flint-GGUF:Q4_K_M --port 8080
+</code></pre>
+<p><img src="/media/llamacpp-flint/06-terminal-flint-download-run.png" alt="Terminal screenshot downloading Flint-Q4_K_M.gguf and running llama cli and llama serve" /></p>
+<p>Once <code>llama serve</code> reports <code>Web UI ready at http://127.0.0.1:8080</code>, open that URL in your browser to chat with Flint locally or point any OpenAI-compatible coding client at <code>http://127.0.0.1:8080/v1</code>.</p>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-v1-1-0-inkling-2-mini/">Run Inkling 2 Mini locally with llama.cpp v1.1.0</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
