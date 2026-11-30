@@ -5,8 +5,82 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-29T02:35:00+00:00</updated>
+    <updated>2026-11-30T00:20:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Run Flint locally with llama.cpp</title>
+        <published>2026-11-30T00:20:00+00:00</published>
+        <updated>2026-11-30T00:20:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/llamacpp-flint/"/>
+        <id>/ai/llamacpp-flint/</id>
+        
+        <content type="html" xml:base="/ai/llamacpp-flint/">&lt;p&gt;&lt;strong&gt;Flint&lt;/strong&gt; (&lt;code&gt;RecursiveSI/flint&lt;/code&gt;) is an open-weight 39.8B Mixture-of-Experts (MoE) coding model (~2.5B active parameters per token, &lt;code&gt;49&lt;/code&gt; layers with &lt;code&gt;2&lt;/code&gt; dense + &lt;code&gt;47&lt;/code&gt; MoE, &lt;code&gt;256&lt;/code&gt; routed experts with &lt;code&gt;6&lt;/code&gt; active per token plus a shared expert, and a &lt;code&gt;262K&lt;/code&gt; context window) released under the Apache 2.0 license. Support for the &lt;code&gt;flint&lt;/code&gt; architecture (&lt;code&gt;FlintForCausalLM&lt;/code&gt;) landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/30928&quot;&gt;PR #30928&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Checking Flint support in &lt;code&gt;llama.cpp&lt;/code&gt; (PR &lt;code&gt;#30928&lt;/code&gt;) and picking a recent prebuilt release (&lt;code&gt;b12854&lt;/code&gt;) on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying the &lt;code&gt;llama&lt;/code&gt; CLI in your terminal&lt;/li&gt;
+&lt;li&gt;Picking a quantization on Hugging Face (&lt;code&gt;ggml-org/Flint-GGUF&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Downloading and running Flint locally with &lt;code&gt;llama download&lt;/code&gt;, &lt;code&gt;llama cli&lt;/code&gt;, and &lt;code&gt;llama serve&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-check-flint-support-and-download-llama-cpp-on-github&quot;&gt;1. Check Flint support and download llama.cpp on GitHub&lt;/h2&gt;
+&lt;p&gt;Flint requires a &lt;code&gt;llama.cpp&lt;/code&gt; build that includes &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/30928&quot;&gt;PR #30928&lt;/a&gt;, which added &lt;code&gt;FlintForCausalLM&lt;/code&gt; tensor conversion, tokenizer handling, and adaptive expert-activation scaling.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/01-llamacpp-pr-30928.png&quot; alt=&quot;GitHub pull request #30928 adding Flint model support to ggml-org/llama.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/releases/tag/b12854&quot;&gt;the b12854 release page&lt;/a&gt; (or a newer build) to grab the prebuilt archive matching your OS and accelerator (CPU, CUDA, Vulkan, ROCm, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/02-llamacpp-b12854-binaries.png&quot; alt=&quot;GitHub b12854 release page for ggml-org/llama.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;b12854&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12854-bin-ubuntu-x64.tar.gz&lt;/code&gt; (22.5 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux arm64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12854-bin-ubuntu-arm64.tar.gz&lt;/code&gt; (18.3 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CUDA 12.8)&lt;/strong&gt;: &lt;code&gt;llama-b12854-bin-ubuntu-cuda-12.8-x64.tar.gz&lt;/code&gt; (216.9 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;llama-b12854-bin-macos-arm64.tar.gz&lt;/code&gt; (16.2 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12854-bin-win-cpu-x64.zip&lt;/code&gt; (24.2 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-llama-cpp-in-the-terminal&quot;&gt;2. Download and verify llama.cpp in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download the archive for your platform (the example below uses &lt;code&gt;ubuntu-arm64&lt;/code&gt;; swap the filename for &lt;code&gt;ubuntu-x64&lt;/code&gt; or &lt;code&gt;macos-arm64&lt;/code&gt; if needed), extract it, and verify the binary version:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai &amp;amp;&amp;amp; cd ~/ai
+
+# Download and extract build b12854
+curl -LO https://github.com/ggml-org/llama.cpp/releases/download/b12854/llama-b12854-bin-ubuntu-arm64.tar.gz
+tar -xzf llama-b12854-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12854
+
+# Verify the installation
+./llama version
+./llama --help
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Running &lt;code&gt;./llama version&lt;/code&gt; prints &lt;code&gt;version: 1.1.0-dev (build 12854, commit 9fcc40d3d)&lt;/code&gt;, and &lt;code&gt;./llama --help&lt;/code&gt; lists the unified subcommands (&lt;code&gt;serve&lt;/code&gt;, &lt;code&gt;cli&lt;/code&gt;, &lt;code&gt;download&lt;/code&gt;, &lt;code&gt;version&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/05-terminal-llamacpp-install.png&quot; alt=&quot;Terminal screenshot showing curl download, tar extraction, llama version, and llama –help output&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-pick-a-quantization-of-flint-gguf-on-hugging-face&quot;&gt;3. Pick a quantization of Flint-GGUF on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Next, open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ggml-org/Flint-GGUF&quot;&gt;ggml-org/Flint-GGUF&lt;/a&gt; on Hugging Face. The model card shows the architecture (&lt;code&gt;flint&lt;/code&gt;, 40B params), hardware compatibility estimates, and the quick-start command (&lt;code&gt;llama serve -hf ggml-org/Flint-GGUF&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/03-flint-model-card.png&quot; alt=&quot;Hugging Face model card for ggml-org/Flint-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to the &lt;strong&gt;Files and versions&lt;/strong&gt; tab to inspect the available &lt;code&gt;.gguf&lt;/code&gt; files and sizes. Since Flint is a text-only model, there is no &lt;code&gt;mmproj&lt;/code&gt; vision sidecar to download.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Quant&lt;/th&gt;&lt;th&gt;File&lt;/th&gt;&lt;th&gt;Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q4_K_M&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Flint-Q4_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;23.4 GB&lt;/td&gt;&lt;td&gt;4-bit experts with non-expert tensors (embeddings, attention, shared expert) kept at Q8_0&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q8_0&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Flint-Q8_0.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;42.4 GB&lt;/td&gt;&lt;td&gt;Near-lossless 8-bit weights&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;BF16&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Flint-BF16.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;79.6 GB&lt;/td&gt;&lt;td&gt;Full 16-bit precision&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/04-flint-files.png&quot; alt=&quot;Hugging Face Files and versions tab listing Flint GGUF files&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-download-and-run-flint-from-the-terminal&quot;&gt;4. Download and run Flint from the terminal&lt;/h2&gt;
+&lt;p&gt;Use &lt;code&gt;./llama download -hf&lt;/code&gt; to pull the &lt;code&gt;Q4_K_M&lt;/code&gt; quant into your local cache, then run a prompt in the CLI or start the local OpenAI-compatible API server and web UI. Recursive recommends sampling parameters of &lt;code&gt;temp = 1.0&lt;/code&gt;, &lt;code&gt;top_p = 0.95&lt;/code&gt;, and &lt;code&gt;top_k = 20&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;# Download the Q4_K_M quant (or :Q8_0 / :BF16)
+./llama download -hf ggml-org/Flint-GGUF:Q4_K_M
+
+# Run a one-off prompt in the terminal
+./llama cli -hf ggml-org/Flint-GGUF:Q4_K_M --temp 1.0 --top-p 0.95 --top-k 20 \
+  -p &amp;quot;Write a concise Python function to check if a string is a palindrome.&amp;quot;
+
+# Or start the local HTTP server and Llama Chat web UI on port 8080
+./llama serve -hf ggml-org/Flint-GGUF:Q4_K_M --port 8080
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-flint/06-terminal-flint-download-run.png&quot; alt=&quot;Terminal screenshot downloading Flint-Q4_K_M.gguf and running llama cli and llama serve&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Once &lt;code&gt;llama serve&lt;/code&gt; reports &lt;code&gt;Web UI ready at http://127.0.0.1:8080&lt;/code&gt;, open that URL in your browser to chat with Flint locally or point any OpenAI-compatible coding client at &lt;code&gt;http://127.0.0.1:8080/v1&lt;/code&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Run Inkling 2 Mini locally with llama.cpp v1.1.0</title>
         <published>2026-11-29T02:35:00+00:00</published>
