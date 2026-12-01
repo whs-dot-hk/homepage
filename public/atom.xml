@@ -102,6 +102,128 @@
         
     </entry>
     <entry xml:lang="en">
+        <title>Run MiniMax-H3-Image locally with stable-diffusion.cpp</title>
+        <published>2026-11-30T06:20:00+00:00</published>
+        <updated>2026-11-30T06:20:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/sdcpp-minimax-h3-image/"/>
+        <id>/ai/sdcpp-minimax-h3-image/</id>
+        
+        <content type="html" xml:base="/ai/sdcpp-minimax-h3-image/">&lt;p&gt;&lt;strong&gt;MiniMax-H3-Image&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3-Image&lt;/code&gt;) is a 6-step distilled diffusion transformer that handles both text-to-image generation and multi-reference image editing (up to 16 reference images) at resolutions up to 4K. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt;, you can run it locally in pure C/C++ without Python using quantized GGUF weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Hearthscale/MiniMax-H3-Image-GGUF&quot;&gt;&lt;code&gt;Hearthscale/MiniMax-H3-Image-GGUF&lt;/code&gt;&lt;/a&gt; or safetensors weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Comfy-Org/MiniMax-H3-Image&quot;&gt;&lt;code&gt;Comfy-Org/MiniMax-H3-Image&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Exploring &lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt; and picking a prebuilt release (&lt;code&gt;master-1158-b3319c0&lt;/code&gt;) on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying &lt;code&gt;sd-cli&lt;/code&gt; in your terminal&lt;/li&gt;
+&lt;li&gt;Checking the MiniMax-H3-Image component requirements (&lt;code&gt;diffusion-model&lt;/code&gt;, &lt;code&gt;llm&lt;/code&gt;, and &lt;code&gt;vae&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Picking GGUF or safetensors weights on Hugging Face&lt;/li&gt;
+&lt;li&gt;Downloading the weights and running text-to-image or reference-image editing locally with &lt;code&gt;sd-cli&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-grab-stable-diffusion-cpp-on-github&quot;&gt;1. Grab stable-diffusion.cpp on GitHub&lt;/h2&gt;
+&lt;p&gt;Start at the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; repository, which provides pure C/C++ inference built on &lt;code&gt;ggml&lt;/code&gt; for image and video diffusion models including MiniMax-H3-Image.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/01-sdcpp-repo.png&quot; alt=&quot;GitHub repository page for leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1158-b3319c0&quot;&gt;the &lt;code&gt;master-1158-b3319c0&lt;/code&gt; release page&lt;/a&gt; (or the latest release) to download the prebuilt archive matching your OS and GPU backend (CPU, Vulkan, CUDA 12, ROCm, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/02-sdcpp-releases.png&quot; alt=&quot;GitHub release page for master-1158-b3319c0 in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;master-1158-b3319c0&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip&lt;/code&gt; (29.5 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64-vulkan.zip&lt;/code&gt; (42.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (ROCm)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip&lt;/code&gt; (317.4 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-Darwin-macOS-26.7.2-arm64.zip&lt;/code&gt; (38.1 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CUDA 12)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-win-cuda12-x64.zip&lt;/code&gt; (408.3 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-b3319c0-bin-win-vulkan-x64.zip&lt;/code&gt; (29.7 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-sd-cli-in-the-terminal&quot;&gt;2. Download and verify sd-cli in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download and unzip the archive for your platform (swap the filename for &lt;code&gt;vulkan&lt;/code&gt;, &lt;code&gt;cuda12&lt;/code&gt;, or &lt;code&gt;arm64&lt;/code&gt; as needed), and verify &lt;code&gt;sd-cli&lt;/code&gt; and &lt;code&gt;sd-server&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai/sdcpp &amp;amp;&amp;amp; cd ~/ai/sdcpp
+
+# Download and extract build master-1158-b3319c0
+curl -LO https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1158-b3319c0/sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+unzip -q sd-master-b3319c0-bin-Linux-Ubuntu-26.04-x86_64.zip
+
+# Verify the binaries and CLI options
+ls -lh sd-cli sd-server
+./sd-cli -h | head -n 14
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/06-terminal-sdcpp-install.png&quot; alt=&quot;Terminal screenshot showing curl download, unzip, and sd-cli -h output&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-review-the-minimax-h3-image-component-layout&quot;&gt;3. Review the MiniMax-H3-Image component layout&lt;/h2&gt;
+&lt;p&gt;Before downloading weights, check &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3_image.md&quot;&gt;the official MiniMax-H3-Image documentation&lt;/a&gt; in the repository. MiniMax-H3-Image expects three separate model files passed to &lt;code&gt;sd-cli&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;--diffusion-model&lt;/code&gt;: MiniMax-H3-Image pruned diffusion transformer (with six-step PDD output heads included)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--llm&lt;/code&gt;: MiniMax-H3 &lt;code&gt;Qwen3-VL-32B&lt;/code&gt; text encoder (&lt;code&gt;qwen3vl_32b_minimax_h3-Q4_K_M.gguf&lt;/code&gt; from &lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;, or a smaller &lt;code&gt;P-H3-Image&lt;/code&gt; / &lt;code&gt;ClipProj&lt;/code&gt; Qwen3-VL-4B/8B encoder)&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--vae&lt;/code&gt;: MiniMax-H3-Image VAE (&lt;code&gt;minimax_h3_image_vae_fp16.safetensors&lt;/code&gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Note: Use the dedicated &lt;strong&gt;MiniMax-H3-Image VAE&lt;/strong&gt;—the MiniMax-H3 video VAE and P-H3-Image VAE are incompatible, and no &lt;code&gt;--audio-vae&lt;/code&gt; is needed.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/03-sdcpp-minimax-h3-image-docs.png&quot; alt=&quot;GitHub documentation page for MiniMax-H3-Image in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-pick-gguf-or-safetensors-weights-on-hugging-face&quot;&gt;4. Pick GGUF or safetensors weights on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Hearthscale/MiniMax-H3-Image-GGUF&quot;&gt;&lt;code&gt;Hearthscale/MiniMax-H3-Image-GGUF&lt;/code&gt;&lt;/a&gt; on Hugging Face for quantized GGUF builds of the pruned MiniMax-H3-Image diffusion transformer (compatible with &lt;code&gt;stable-diffusion.cpp&lt;/code&gt; from &lt;code&gt;master-1088&lt;/code&gt; onward).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/04-minimax-h3-image-model-card.png&quot; alt=&quot;Hugging Face model card for Hearthscale/MiniMax-H3-Image-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to the &lt;strong&gt;Files and versions&lt;/strong&gt; tab to pick the quantization that fits your VRAM/RAM budget, and pair it with the &lt;code&gt;Qwen3-VL-32B&lt;/code&gt; text encoder from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/MiniMax-H3-GGUF&quot;&gt;&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;&lt;/a&gt; and the image VAE from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Comfy-Org/MiniMax-H3-Image/tree/main/vae&quot;&gt;&lt;code&gt;Comfy-Org/MiniMax-H3-Image&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Component&lt;/th&gt;&lt;th&gt;File&lt;/th&gt;&lt;th&gt;Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (Pruned Q3_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_image_pruned-Q3_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;8.77 GB&lt;/td&gt;&lt;td&gt;Smallest GGUF quantization for tight VRAM&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (Pruned Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_image_pruned-Q4_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;11.4 GB&lt;/td&gt;&lt;td&gt;Recommended quality/size balance&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (Pruned Q5_K_M / Q8_0)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;minimax_h3_image_pruned-Q5_K_M.gguf&lt;/code&gt; / &lt;code&gt;Q8_0&lt;/code&gt;&lt;/td&gt;&lt;td&gt;13.9 GB / 21.4 GB&lt;/td&gt;&lt;td&gt;Higher-precision GGUF variants&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Text Encoder (Q2_K_M / Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;qwen3vl_32b_minimax_h3-Q2_K_M.gguf&lt;/code&gt; / &lt;code&gt;Q4_K_M&lt;/code&gt;&lt;/td&gt;&lt;td&gt;13.1 GB / 18.2 GB&lt;/td&gt;&lt;td&gt;Reused MiniMax-H3 Qwen3-VL-32B encoder&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Image VAE (FP16)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;vae/minimax_h3_image_vae_fp16.safetensors&lt;/code&gt;&lt;/td&gt;&lt;td&gt;1.17 GB&lt;/td&gt;&lt;td&gt;Dedicated MiniMax-H3-Image VAE&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/05-minimax-h3-image-files.png&quot; alt=&quot;Hugging Face Files and versions tab listing MiniMax-H3-Image GGUF files&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;5-download-weights-and-generate-images&quot;&gt;5. Download weights and generate images&lt;/h2&gt;
+&lt;p&gt;Use the Hugging Face CLI (&lt;code&gt;hf download&lt;/code&gt;) to pull the diffusion model from &lt;code&gt;Hearthscale/MiniMax-H3-Image-GGUF&lt;/code&gt;, the text encoder from &lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;, and the VAE from &lt;code&gt;Comfy-Org/MiniMax-H3-Image&lt;/code&gt;, then run &lt;code&gt;sd-cli&lt;/code&gt; with &lt;code&gt;--steps 6&lt;/code&gt;, &lt;code&gt;--cfg-scale 1.0&lt;/code&gt;, and &lt;code&gt;--sigmas minimax-h3-image&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p models/diffusion_models models/text_encoders models/vae
+
+# Download the pruned Q4_K_M diffusion transformer
+hf download Hearthscale/MiniMax-H3-Image-GGUF \
+  minimax_h3_image_pruned-Q4_K_M.gguf \
+  --local-dir models/diffusion_models
+
+# Download the MiniMax-H3 Qwen3-VL-32B text encoder
+hf download leejet/MiniMax-H3-GGUF \
+  qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  --local-dir models/text_encoders
+
+# Download the MiniMax-H3-Image VAE
+hf download Comfy-Org/MiniMax-H3-Image \
+  vae/minimax_h3_image_vae_fp16.safetensors \
+  --local-dir models
+
+# Generate a 1024x1024 image in 6 steps
+./sd-cli \
+  --diffusion-model models/diffusion_models/minimax_h3_image_pruned-Q4_K_M.gguf \
+  --vae models/vae/minimax_h3_image_vae_fp16.safetensors \
+  --llm models/text_encoders/qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  -p &amp;quot;A silver tabby kitten holding a sign reading &amp;#39;sd.cpp&amp;#39;, natural daylight&amp;quot; \
+  --cfg-scale 1.0 --steps 6 --sampling-method euler --sigmas minimax-h3-image \
+  -W 1024 -H 1024 --rng cpu --offload-to-cpu --diffusion-fa --vae-tiling \
+  -v -o output.png
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-minimax-h3-image/07-terminal-minimax-h3-image-run.png&quot; alt=&quot;Terminal screenshot downloading MiniMax-H3-Image weights and running sd-cli&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;reference-image-editing-and-memory-tips&quot;&gt;Reference-image editing and memory tips&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Reference-image editing&lt;/strong&gt;: Pass one or more &lt;code&gt;-r&lt;/code&gt; (&lt;code&gt;--ref-image&lt;/code&gt;) flags and reference them in the prompt as &lt;code&gt;&amp;lt;Picture 1&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;Picture 2&amp;gt;&lt;/code&gt;, etc. (up to 16 references):&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;./sd-cli \
+  --diffusion-model models/diffusion_models/minimax_h3_image_pruned-Q4_K_M.gguf \
+  --vae models/vae/minimax_h3_image_vae_fp16.safetensors \
+  --llm models/text_encoders/qwen3vl_32b_minimax_h3-Q4_K_M.gguf \
+  -p &amp;quot;Edit &amp;lt;Picture 1&amp;gt;. Put a red scarf on the cat, preserving its face and the background.&amp;quot; \
+  -r input.png \
+  --cfg-scale 1.0 --steps 6 --sampling-method euler --sigmas minimax-h3-image \
+  -W 1024 -H 1024 --rng cpu --offload-to-cpu --diffusion-fa --vae-tiling \
+  -v -o edited.png
+&lt;/code&gt;&lt;/pre&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Lower-VRAM text encoder&lt;/strong&gt;: If the 32B &lt;code&gt;Qwen3-VL&lt;/code&gt; encoder is too large, you can swap &lt;code&gt;--llm&lt;/code&gt; for the &lt;code&gt;P-H3-Image&lt;/code&gt; Qwen3-VL-4B text encoder from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/PrunaAI/P-H3-Image-Comfy/tree/main/text_encoders&quot;&gt;&lt;code&gt;PrunaAI/P-H3-Image-Comfy&lt;/code&gt;&lt;/a&gt; (~5 GB INT8 ConvRot) or pair a plain Qwen3-VL-4B/8B encoder with &lt;code&gt;--embeddings-connectors&lt;/code&gt; from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/NicoLab28/ClipProj-MiniMax-H3&quot;&gt;&lt;code&gt;NicoLab28/ClipProj-MiniMax-H3&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resolution alignment&lt;/strong&gt;: Width and height align upward to multiples of &lt;code&gt;32&lt;/code&gt;; starting at &lt;code&gt;1024 x 1024&lt;/code&gt; keeps memory usage manageable before scaling up.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
         <title>Run MiniMax-H3 locally with stable-diffusion.cpp</title>
         <published>2026-11-30T03:00:00+00:00</published>
         <updated>2026-11-30T03:00:00+00:00</updated>
