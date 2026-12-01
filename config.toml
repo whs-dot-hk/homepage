@@ -54,3 +54,7 @@ slug = "technology"
 [[extra.categories]]
 title = "AI"
 slug = "ai"
+
+[[extra.categories]]
+title = "Hong Kong"
+slug = "hong-kong"
