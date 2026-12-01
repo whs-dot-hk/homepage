@@ -5,8 +5,105 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-07T04:42:00+00:00</updated>
+    <updated>2026-12-07T05:05:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>How to Pull main or master and Commit to a New Branch in Google Antigravity</title>
+        <published>2026-12-07T05:05:00+00:00</published>
+        <updated>2026-12-07T05:05:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/antigravity-git-pull-branch-commit/"/>
+        <id>/ai/antigravity-git-pull-branch-commit/</id>
+        
+        <content type="html" xml:base="/ai/antigravity-git-pull-branch-commit/">&lt;p&gt;When you build features with an AI coding agent in &lt;strong&gt;Google Antigravity&lt;/strong&gt;, starting from a stale local branch—or letting agent edits land directly on &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt;—quickly leads to merge conflicts and messy history. A clean habit is to &lt;strong&gt;pull the latest default branch before every new feature&lt;/strong&gt;, spin up a dedicated feature branch (or isolated &lt;strong&gt;New Worktree&lt;/strong&gt;), and then review, stage, and commit your changes there.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full workflow in the &lt;strong&gt;Google Antigravity&lt;/strong&gt; desktop app using its &lt;strong&gt;Chat Canvas&lt;/strong&gt;, &lt;strong&gt;Overview / Side Panel&lt;/strong&gt; (&lt;strong&gt;Terminal&lt;/strong&gt; and &lt;strong&gt;Review&lt;/strong&gt;), and built-in &lt;strong&gt;Commit&lt;/strong&gt; dialog (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Checking whether your repository uses &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt; and pulling the latest commits&lt;/li&gt;
+&lt;li&gt;Creating a new feature branch (or &lt;strong&gt;New Worktree&lt;/strong&gt;) from &lt;code&gt;main&lt;/code&gt; / &lt;code&gt;master&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Inspecting and staging diffs in the &lt;strong&gt;Review&lt;/strong&gt; pane&lt;/li&gt;
+&lt;li&gt;Committing to the new branch and pushing to &lt;code&gt;origin&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-switch-to-main-or-master-and-pull-the-latest-changes&quot;&gt;1. Switch to &lt;code&gt;main&lt;/code&gt; (or &lt;code&gt;master&lt;/code&gt;) and pull the latest changes&lt;/h2&gt;
+&lt;p&gt;Before starting a new conversation or writing code, make sure your local default branch is up to date with the remote repository.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Modern repositories&lt;/strong&gt; usually name their default branch &lt;code&gt;main&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Older repositories&lt;/strong&gt; often use &lt;code&gt;master&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;In the Antigravity app, open &lt;strong&gt;Terminal&lt;/strong&gt; from the &lt;strong&gt;Overview&lt;/strong&gt; panel on the right (or from a new side-panel tab):&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-git-pull-branch-commit/02-overview-terminal-panel.png&quot; alt=&quot;Google Antigravity Overview panel showing Review, Files, Terminal, Plugins, and Artifacts&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Check which default branch your repository uses:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;git branch -a
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then switch to it and pull the latest commits:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;# If your default branch is main:
+git checkout main
+git pull origin main
+
+# If your default branch is master:
+git checkout master
+git pull origin master
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also ask the Antigravity agent directly in the &lt;strong&gt;Chat Canvas&lt;/strong&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;“Switch to &lt;code&gt;main&lt;/code&gt; (or &lt;code&gt;master&lt;/code&gt;), run &lt;code&gt;git pull&lt;/code&gt;, and confirm my working tree is clean before we start.”&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Tip:&lt;/strong&gt; If you have uncommitted local work when switching branches, stash it first with &lt;code&gt;git stash&lt;/code&gt; (or commit it to a temporary branch) so &lt;code&gt;git pull&lt;/code&gt; can fast-forward cleanly.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-create-a-new-branch-or-new-worktree-from-main-master&quot;&gt;2. Create a new branch (or New Worktree) from &lt;code&gt;main&lt;/code&gt; / &lt;code&gt;master&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;Once &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt; is synced, isolate your new feature on its own branch. Antigravity gives you two ways to do this:&lt;/p&gt;
+&lt;h3 id=&quot;option-a-use-the-composer-s-worktree-branch-selector&quot;&gt;Option A: Use the composer’s Worktree &amp;amp; Branch selector&lt;/h3&gt;
+&lt;p&gt;In the new-conversation composer, you can switch between &lt;strong&gt;Local&lt;/strong&gt; and &lt;strong&gt;New Worktree&lt;/strong&gt; and pick the base branch (&lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt;) directly from the branch dropdown. Choosing &lt;strong&gt;New Worktree&lt;/strong&gt; gives the agent an isolated Git worktree and branch so parallel tasks never collide.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-git-pull-branch-commit/01-composer-branch-selector.png&quot; alt=&quot;Google Antigravity composer showing Local vs New Worktree and main branch selector&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;option-b-create-a-branch-in-the-terminal-or-via-prompt&quot;&gt;Option B: Create a branch in the Terminal (or via prompt)&lt;/h3&gt;
+&lt;p&gt;If you are working in &lt;strong&gt;Local&lt;/strong&gt; mode, open the &lt;strong&gt;Terminal&lt;/strong&gt; tab in the side panel and run:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;git checkout -b feature/add-get-bookmark
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Or with modern Git syntax (&lt;code&gt;Git 2.23+&lt;/code&gt;):&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;git switch -c feature/add-get-bookmark
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also instruct the agent in the &lt;strong&gt;Chat Canvas&lt;/strong&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;em&gt;“Create a new branch &lt;code&gt;feature/add-get-bookmark&lt;/code&gt; from &lt;code&gt;main&lt;/code&gt; and implement the endpoint.”&lt;/em&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-review-diffs-and-stage-your-changes&quot;&gt;3. Review diffs and stage your changes&lt;/h2&gt;
+&lt;p&gt;As the agent modifies files, the chat canvas displays a summary (for example, &lt;code&gt;2 files changed +24 -0&lt;/code&gt;) with a &lt;strong&gt;Review&lt;/strong&gt; button, and the side panel gives you one-click access to &lt;strong&gt;Review&lt;/strong&gt;, &lt;strong&gt;Open File&lt;/strong&gt;, &lt;strong&gt;Terminal&lt;/strong&gt;, &lt;strong&gt;Browser&lt;/strong&gt;, and &lt;strong&gt;Artifacts&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-git-pull-branch-commit/03-side-panel-review-terminal.png&quot; alt=&quot;Google Antigravity split-pane workspace with Review and Terminal in the side panel&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Click &lt;strong&gt;Review&lt;/strong&gt; to open the &lt;strong&gt;Review&lt;/strong&gt; pane:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Use the filter dropdown (&lt;code&gt;Uncommitted&lt;/code&gt;, &lt;code&gt;Agent Edits&lt;/code&gt;, or &lt;code&gt;Branch&lt;/code&gt;) to focus on the changes you want to inspect.&lt;/li&gt;
+&lt;li&gt;Inspect the inline diff for each modified file.&lt;/li&gt;
+&lt;li&gt;Stage the files you want to include under &lt;strong&gt;Staged Changes&lt;/strong&gt; (keeping any unrelated edits in &lt;strong&gt;Changes&lt;/strong&gt; unstaged).&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-git-pull-branch-commit/04-review-changes-pane.png&quot; alt=&quot;Google Antigravity Review pane showing Uncommitted filter, Staged Changes, and the Commit button&quot; /&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-commit-to-the-new-branch-and-push-to-origin&quot;&gt;4. Commit to the new branch and push to &lt;code&gt;origin&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;Once your staged changes look right, click the blue &lt;strong&gt;Commit&lt;/strong&gt; button in the top-right of the &lt;strong&gt;Review&lt;/strong&gt; pane.&lt;/p&gt;
+&lt;p&gt;Antigravity opens the &lt;strong&gt;Commit&lt;/strong&gt; dialog showing the exact target branch (for example, &lt;code&gt;Commit 1 file change to add-get-bookmark +10 -0&lt;/code&gt;), an optional &lt;strong&gt;Include unstaged changes&lt;/strong&gt; checkbox, and a commit message box where you can write your own message or leave it empty to let Antigravity auto-generate one from the diff:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-git-pull-branch-commit/05-commit-to-new-branch.png&quot; alt=&quot;Google Antigravity Commit dialog committing staged changes to the feature branch&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Click &lt;strong&gt;Commit&lt;/strong&gt; (or press &lt;code&gt;Enter&lt;/code&gt;) to create the commit on your feature branch.&lt;/p&gt;
+&lt;p&gt;Finally, push the new branch to your remote repository from the &lt;strong&gt;Terminal&lt;/strong&gt; tab (or ask the agent to push it):&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;git push -u origin add-get-bookmark
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Using &lt;code&gt;-u&lt;/code&gt; (&lt;code&gt;--set-upstream&lt;/code&gt;) links your local branch to &lt;code&gt;origin/add-get-bookmark&lt;/code&gt;, so subsequent pushes only need &lt;code&gt;git push&lt;/code&gt; and your branch is ready for a Pull Request.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;quick-reference-cheat-sheet&quot;&gt;Quick Reference Cheat Sheet&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;Step&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Terminal Command&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Antigravity UI&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;1. Sync default branch&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;git checkout main &amp;amp;&amp;amp; git pull origin main&lt;/code&gt; &lt;em&gt;(or &lt;code&gt;master&lt;/code&gt;)&lt;/em&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Overview → Terminal&lt;/strong&gt; (or ask the agent to pull &lt;code&gt;main&lt;/code&gt; / &lt;code&gt;master&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;2. Create feature branch&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;git checkout -b &amp;lt;branch&amp;gt;&lt;/code&gt; &lt;em&gt;(or &lt;code&gt;git switch -c &amp;lt;branch&amp;gt;&lt;/code&gt;)&lt;/em&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Composer &lt;strong&gt;Local / New Worktree&lt;/strong&gt; + &lt;strong&gt;main&lt;/strong&gt; branch selector&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;3. Review &amp;amp; stage&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;git status&lt;/code&gt; / &lt;code&gt;git add &amp;lt;file&amp;gt;&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Review&lt;/strong&gt; pane → &lt;strong&gt;Uncommitted&lt;/strong&gt; → stage files under &lt;strong&gt;Staged Changes&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;4. Commit &amp;amp; push&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;git commit -m &quot;...&quot; &amp;amp;&amp;amp; git push -u origin &amp;lt;branch&amp;gt;&lt;/code&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Click &lt;strong&gt;Commit&lt;/strong&gt; → enter message (or auto-generate) → &lt;strong&gt;Commit&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>James Stewart: America&#39;s Everyman, War Hero, and Hollywood Icon</title>
         <published>2026-12-07T04:42:00+00:00</published>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>How to Pull main or master and Commit to a New Branch in Google Antigravity — WHS</title>
+  <meta name="description" content="Step-by-step workflow for syncing your default branch (main or master) before starting each feature, creating an isolated branch or worktree, reviewing diffs, and committing in the Google Antigravity app.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="How to Pull main or master and Commit to a New Branch in Google Antigravity">
+  <meta property="og:description" content="Step-by-step workflow for syncing your default branch (main or master) before starting each feature, creating an isolated branch or worktree, reviewing diffs, and committing in the Google Antigravity app.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Pull main or master and Commit to a New Branch in Google Antigravity",
+  "description": "Step-by-step workflow for syncing your default branch (main or master) before starting each feature, creating an isolated branch or worktree, reviewing diffs, and committing in the Google Antigravity app.",
+  "datePublished": "2026-12-07T05:05:00Z",
+  "dateModified": "2026-12-07T05:05:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" >Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" aria-current="page">AI</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/hong-kong/" >Hong Kong</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/business/" >Business</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/psychology/" >Psychology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/euclids-element/" >Euclid&#39;s Element</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/cangjie-daily/" >Cangjie Daily</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">How to Pull main or master and Commit to a New Branch in Google Antigravity</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step workflow for syncing your default branch (main or master) before starting each feature, creating an isolated branch or worktree, reviewing diffs, and committing in the Google Antigravity app.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-12-07">Dec 07, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>4 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-switch-to-main-or-master-and-pull-the-latest-changes">1. Switch to main (or master) and pull the latest changes</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-create-a-new-branch-or-new-worktree-from-main-master">2. Create a new branch (or New Worktree) from main / master</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-review-diffs-and-stage-your-changes">3. Review diffs and stage your changes</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-commit-to-the-new-branch-and-push-to-origin">4. Commit to the new branch and push to origin</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#quick-reference-cheat-sheet">Quick Reference Cheat Sheet</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p>When you build features with an AI coding agent in <strong>Google Antigravity</strong>, starting from a stale local branch—or letting agent edits land directly on <code>main</code> or <code>master</code>—quickly leads to merge conflicts and messy history. A clean habit is to <strong>pull the latest default branch before every new feature</strong>, spin up a dedicated feature branch (or isolated <strong>New Worktree</strong>), and then review, stage, and commit your changes there.</p>
+<p>This walkthrough covers the full workflow in the <strong>Google Antigravity</strong> desktop app using its <strong>Chat Canvas</strong>, <strong>Overview / Side Panel</strong> (<strong>Terminal</strong> and <strong>Review</strong>), and built-in <strong>Commit</strong> dialog (click any screenshot to zoom in):</p>
+<ol>
+<li>Checking whether your repository uses <code>main</code> or <code>master</code> and pulling the latest commits</li>
+<li>Creating a new feature branch (or <strong>New Worktree</strong>) from <code>main</code> / <code>master</code></li>
+<li>Inspecting and staging diffs in the <strong>Review</strong> pane</li>
+<li>Committing to the new branch and pushing to <code>origin</code></li>
+</ol>
+<hr />
+<h2 id="1-switch-to-main-or-master-and-pull-the-latest-changes">1. Switch to <code>main</code> (or <code>master</code>) and pull the latest changes</h2>
+<p>Before starting a new conversation or writing code, make sure your local default branch is up to date with the remote repository.</p>
+<ul>
+<li><strong>Modern repositories</strong> usually name their default branch <code>main</code>.</li>
+<li><strong>Older repositories</strong> often use <code>master</code>.</li>
+</ul>
+<p>In the Antigravity app, open <strong>Terminal</strong> from the <strong>Overview</strong> panel on the right (or from a new side-panel tab):</p>
+<p><img src="/media/antigravity-git-pull-branch-commit/02-overview-terminal-panel.png" alt="Google Antigravity Overview panel showing Review, Files, Terminal, Plugins, and Artifacts" /></p>
+<p>Check which default branch your repository uses:</p>
+<pre><code data-lang="bash">git branch -a
+</code></pre>
+<p>Then switch to it and pull the latest commits:</p>
+<pre><code data-lang="bash"># If your default branch is main:
+git checkout main
+git pull origin main
+
+# If your default branch is master:
+git checkout master
+git pull origin master
+</code></pre>
+<p>You can also ask the Antigravity agent directly in the <strong>Chat Canvas</strong>:</p>
+<blockquote>
+<p><em>“Switch to <code>main</code> (or <code>master</code>), run <code>git pull</code>, and confirm my working tree is clean before we start.”</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Tip:</strong> If you have uncommitted local work when switching branches, stash it first with <code>git stash</code> (or commit it to a temporary branch) so <code>git pull</code> can fast-forward cleanly.</p>
+</blockquote>
+<hr />
+<h2 id="2-create-a-new-branch-or-new-worktree-from-main-master">2. Create a new branch (or New Worktree) from <code>main</code> / <code>master</code></h2>
+<p>Once <code>main</code> or <code>master</code> is synced, isolate your new feature on its own branch. Antigravity gives you two ways to do this:</p>
+<h3 id="option-a-use-the-composer-s-worktree-branch-selector">Option A: Use the composer’s Worktree &amp; Branch selector</h3>
+<p>In the new-conversation composer, you can switch between <strong>Local</strong> and <strong>New Worktree</strong> and pick the base branch (<code>main</code> or <code>master</code>) directly from the branch dropdown. Choosing <strong>New Worktree</strong> gives the agent an isolated Git worktree and branch so parallel tasks never collide.</p>
+<p><img src="/media/antigravity-git-pull-branch-commit/01-composer-branch-selector.png" alt="Google Antigravity composer showing Local vs New Worktree and main branch selector" /></p>
+<h3 id="option-b-create-a-branch-in-the-terminal-or-via-prompt">Option B: Create a branch in the Terminal (or via prompt)</h3>
+<p>If you are working in <strong>Local</strong> mode, open the <strong>Terminal</strong> tab in the side panel and run:</p>
+<pre><code data-lang="bash">git checkout -b feature/add-get-bookmark
+</code></pre>
+<p>Or with modern Git syntax (<code>Git 2.23+</code>):</p>
+<pre><code data-lang="bash">git switch -c feature/add-get-bookmark
+</code></pre>
+<p>You can also instruct the agent in the <strong>Chat Canvas</strong>:</p>
+<blockquote>
+<p><em>“Create a new branch <code>feature/add-get-bookmark</code> from <code>main</code> and implement the endpoint.”</em></p>
+</blockquote>
+<hr />
+<h2 id="3-review-diffs-and-stage-your-changes">3. Review diffs and stage your changes</h2>
+<p>As the agent modifies files, the chat canvas displays a summary (for example, <code>2 files changed +24 -0</code>) with a <strong>Review</strong> button, and the side panel gives you one-click access to <strong>Review</strong>, <strong>Open File</strong>, <strong>Terminal</strong>, <strong>Browser</strong>, and <strong>Artifacts</strong>.</p>
+<p><img src="/media/antigravity-git-pull-branch-commit/03-side-panel-review-terminal.png" alt="Google Antigravity split-pane workspace with Review and Terminal in the side panel" /></p>
+<p>Click <strong>Review</strong> to open the <strong>Review</strong> pane:</p>
+<ol>
+<li>Use the filter dropdown (<code>Uncommitted</code>, <code>Agent Edits</code>, or <code>Branch</code>) to focus on the changes you want to inspect.</li>
+<li>Inspect the inline diff for each modified file.</li>
+<li>Stage the files you want to include under <strong>Staged Changes</strong> (keeping any unrelated edits in <strong>Changes</strong> unstaged).</li>
+</ol>
+<p><img src="/media/antigravity-git-pull-branch-commit/04-review-changes-pane.png" alt="Google Antigravity Review pane showing Uncommitted filter, Staged Changes, and the Commit button" /></p>
+<hr />
+<h2 id="4-commit-to-the-new-branch-and-push-to-origin">4. Commit to the new branch and push to <code>origin</code></h2>
+<p>Once your staged changes look right, click the blue <strong>Commit</strong> button in the top-right of the <strong>Review</strong> pane.</p>
+<p>Antigravity opens the <strong>Commit</strong> dialog showing the exact target branch (for example, <code>Commit 1 file change to add-get-bookmark +10 -0</code>), an optional <strong>Include unstaged changes</strong> checkbox, and a commit message box where you can write your own message or leave it empty to let Antigravity auto-generate one from the diff:</p>
+<p><img src="/media/antigravity-git-pull-branch-commit/05-commit-to-new-branch.png" alt="Google Antigravity Commit dialog committing staged changes to the feature branch" /></p>
+<p>Click <strong>Commit</strong> (or press <code>Enter</code>) to create the commit on your feature branch.</p>
+<p>Finally, push the new branch to your remote repository from the <strong>Terminal</strong> tab (or ask the agent to push it):</p>
+<pre><code data-lang="bash">git push -u origin add-get-bookmark
+</code></pre>
+<p>Using <code>-u</code> (<code>--set-upstream</code>) links your local branch to <code>origin/add-get-bookmark</code>, so subsequent pushes only need <code>git push</code> and your branch is ready for a Pull Request.</p>
+<hr />
+<h2 id="quick-reference-cheat-sheet">Quick Reference Cheat Sheet</h2>
+<table><thead><tr><th style="text-align: left">Step</th><th style="text-align: left">Terminal Command</th><th style="text-align: left">Antigravity UI</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>1. Sync default branch</strong></td><td style="text-align: left"><code>git checkout main &amp;&amp; git pull origin main</code> <em>(or <code>master</code>)</em></td><td style="text-align: left"><strong>Overview → Terminal</strong> (or ask the agent to pull <code>main</code> / <code>master</code>)</td></tr>
+<tr><td style="text-align: left"><strong>2. Create feature branch</strong></td><td style="text-align: left"><code>git checkout -b &lt;branch&gt;</code> <em>(or <code>git switch -c &lt;branch&gt;</code>)</em></td><td style="text-align: left">Composer <strong>Local / New Worktree</strong> + <strong>main</strong> branch selector</td></tr>
+<tr><td style="text-align: left"><strong>3. Review &amp; stage</strong></td><td style="text-align: left"><code>git status</code> / <code>git add &lt;file&gt;</code></td><td style="text-align: left"><strong>Review</strong> pane → <strong>Uncommitted</strong> → stage files under <strong>Staged Changes</strong></td></tr>
+<tr><td style="text-align: left"><strong>4. Commit &amp; push</strong></td><td style="text-align: left"><code>git commit -m "..." &amp;&amp; git push -u origin &lt;branch&gt;</code></td><td style="text-align: left">Click <strong>Commit</strong> → enter message (or auto-generate) → <strong>Commit</strong></td></tr>
+</tbody></table>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/google-antigravity-hong-kong/">Google Antigravity Now Officially Supports Hong Kong</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3-image/">Run MiniMax-H3-Image locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3/">Run MiniMax-H3 locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-flint/">Run Flint locally with llama.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-v1-1-0-inkling-2-mini/">Run Inkling 2 Mini locally with llama.cpp v1.1.0</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/hong-kong/">Hong Kong</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/business/">Business</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid&#39;s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
