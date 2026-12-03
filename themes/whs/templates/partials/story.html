@@ -3,7 +3,7 @@
   {% if page.extra.poster or page.extra.trailer %}
   <span class="poster block overflow-hidden {% if kind == 'lead' %}absolute inset-0 bg-[#14121c]{% else %}aspect-video w-full bg-soft{% endif %}" aria-hidden="true">
     {% if page.extra.poster %}
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="{{ page.extra.poster }}" alt="" loading="lazy">
+    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="{{ page.extra.poster }}"{% if page.extra.poster_position %} style="object-position: {{ page.extra.poster_position }};"{% endif %} alt="" loading="lazy">
     {% else %}
     <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="https://i.ytimg.com/vi/{{ page.extra.trailer }}/{% if kind == 'lead' %}maxresdefault{% else %}hqdefault{% endif %}.jpg" alt="" loading="lazy">
     {% endif %}
