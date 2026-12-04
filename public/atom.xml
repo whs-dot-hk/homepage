@@ -5,8 +5,51 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-01T04:40:00+00:00</updated>
+    <updated>2026-12-04T05:30:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Google Antigravity Now Officially Supports Hong Kong</title>
+        <published>2026-12-04T05:30:00+00:00</published>
+        <updated>2026-12-04T05:30:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/google-antigravity-hong-kong/"/>
+        <id>/ai/google-antigravity-hong-kong/</id>
+        
+        <content type="html" xml:base="/ai/google-antigravity-hong-kong/">&lt;p&gt;&lt;img src=&quot;/media/google-antigravity-hong-kong/hero-hk-antigravity.png&quot; alt=&quot;Google Antigravity is now officially available in Hong Kong&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;On &lt;strong&gt;December 3, 2026&lt;/strong&gt;, Google updated its official &lt;strong&gt;Google Antigravity&lt;/strong&gt; FAQ and regional availability documentation to formally add &lt;strong&gt;Hong Kong&lt;/strong&gt; and &lt;strong&gt;Macau&lt;/strong&gt; to the platform’s list of supported territories.&lt;/p&gt;
+&lt;p&gt;For developers in Hong Kong, the update removes a long-standing friction point: local users can now connect directly from Hong Kong networks with a Hong Kong Google Account—no region switching or proxy workarounds required.&lt;/p&gt;
+&lt;h2 id=&quot;ending-the-hkd-billing-starter-quota-mismatch&quot;&gt;Ending the HKD Billing &amp;amp; “Starter Quota” Mismatch&lt;/h2&gt;
+&lt;p&gt;Before this update, Hong Kong developers faced an awkward split between Google’s consumer AI subscriptions and its agentic development environment:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Google One AI plans were already sold in Hong Kong&lt;/strong&gt;, billed in Hong Kong dollars (HKD) and working normally on the standard Gemini web interface.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Google Antigravity excluded Hong Kong&lt;/strong&gt; in its own regional eligibility checks. Signing in with a Hong Kong Terms of Service (ToS) country or an HKD Google Payments profile triggered &lt;code&gt;ineligible&lt;/code&gt; errors (&lt;code&gt;loadCodeAssist&lt;/code&gt; failures) or locked paid subscribers onto the &lt;strong&gt;Antigravity Starter Quota&lt;/strong&gt; with higher-tier models greyed out.&lt;/li&gt;
+&lt;li&gt;Users who had prepaid for annual plans in HKD and tried to migrate their account region elsewhere frequently ran into entitlement desyncs between their billing profile and Antigravity.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;With Hong Kong now listed as an officially supported region, both direct local access and HKD-billed Google AI plan entitlements align cleanly.&lt;/p&gt;
+&lt;h2 id=&quot;account-eligibility-requirements&quot;&gt;Account &amp;amp; Eligibility Requirements&lt;/h2&gt;
+&lt;p&gt;Even with regional support live, Antigravity still enforces a few baseline account checks:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Personal Google Account&lt;/strong&gt;: You must sign in with a personal &lt;code&gt;@gmail.com&lt;/code&gt; account; Google Workspace (enterprise or education) accounts are not covered under the consumer tier.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Age Verification (18+)&lt;/strong&gt;: Your Google Account must belong to a user aged 18 or older and have completed age verification where prompted.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Aligned Account Country&lt;/strong&gt;: Both your Google Terms of Service country and your active Google Payments profile must be set to a supported region (which now includes Hong Kong). If your account is still registered to an unsupported region, Google provides the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://policies.google.com/country-association-form&quot;&gt;Country Association Form&lt;/a&gt; to request an update.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;hong-kong-plans-pricing-and-model-access&quot;&gt;Hong Kong Plans, Pricing, and Model Access&lt;/h2&gt;
+&lt;p&gt;While Antigravity can be used for free at entry level, available models and rate limits scale with your &lt;strong&gt;Google AI&lt;/strong&gt; subscription tier in Hong Kong:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;Plan&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;HK Monthly Price&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Cloud Storage&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Antigravity &amp;amp; Model Access&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Free / Starter&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;HK$0&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Standard&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Basic quota with &lt;strong&gt;Gemini 4 Hydrogen&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Google AI Plus&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;HK$38 / mo&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;400 GB&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;2x Gemini limits (&lt;strong&gt;Gemini 4 Hydrogen&lt;/strong&gt;), expanded Google Flow, basic integrations&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Google AI Pro&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;HK$158 / mo&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;5 TB&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;4x Gemini limits, Deep Research, YouTube Premium Lite, 200 Colab compute units/mo, expanded Antigravity rate limits with &lt;strong&gt;Gemini 4 Neon&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Google AI Ultra&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;From HK$799 / mo&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;20 TB–30 TB&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;5x–20x Pro limits, YouTube Premium Family, 2,000 Colab compute units/mo, Project Genie, highest Antigravity rate limits with &lt;strong&gt;Gemini 4 Carbon&lt;/strong&gt; and &lt;strong&gt;Gemini 4 Neon&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;a-note-on-third-party-models&quot;&gt;A Note on Third-Party Models&lt;/h2&gt;
+&lt;p&gt;While Google’s own Gemini 4 model family is governed by Antigravity’s updated regional rollout, &lt;strong&gt;third-party models&lt;/strong&gt; integrated into the ecosystem (such as Anthropic’s &lt;strong&gt;Claude&lt;/strong&gt; series) remain subject to their respective providers’ regional policies. Availability of those models on a Hong Kong account depends on the individual model authorization shown inside your Antigravity settings.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Sir Michael Caine, Screen Legend of British and World Cinema, Dies at 93</title>
         <published>2026-12-01T04:40:00+00:00</published>
