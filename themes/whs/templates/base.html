@@ -40,7 +40,7 @@
       <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
         {% for cat in config.extra.categories %}
         {% set cat_path = "/" ~ cat.slug ~ "/" if cat.slug else "/" %}
-        <a class="site-nav-link shrink-0 text-muted no-underline" href="{{ cat_path }}" {% if current_path and cat_path == current_path %}aria-current="page"{% endif %}>{{ cat.title }}</a>
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="{{ cat_path }}" {% if current_path and ((cat.slug and current_path is starting_with(pat=cat_path)) or (not cat.slug and cat_path == current_path)) %}aria-current="page"{% endif %}>{{ cat.title }}</a>
         {% endfor %}
       </nav>
     </div>

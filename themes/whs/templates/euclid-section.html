@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — Interactive Geometric Proofs — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — Interactive Geometric Proofs{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell">
+  <section class="euclid-hero">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Classical Geometry · Complete Proofs &amp; Plates</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>3</strong> Books</span>
+        <span class="euclid-stat-pill"><strong>64</strong> Propositions</span>
+        <span class="euclid-stat-pill"><strong>33</strong> Definitions, Postulates &amp; Axioms</span>
+      </div>
+      <div class="euclid-hero-actions">
+        <a class="euclid-btn-primary" href="/euclids-element/book-1/proposition-1/">Begin at Book I, Prop. 1 →</a>
+        <a class="euclid-btn-secondary" href="/euclids-element/foundations/">Definitions &amp; Postulates</a>
+        <a class="euclid-btn-secondary" href="/euclids-element/book-1/proposition-47/">I.47 Pythagorean Theorem</a>
+      </div>
+    </div>
+    {% set hero_prop = get_page(path="euclids-element/book-1/proposition-47.md") %}
+    <a class="euclid-hero-plate" href="{{ hero_prop.permalink | safe }}" aria-label="View Book I, Proposition 47: The Pythagorean Theorem">
+      <div class="euclid-hero-plate-inner">
+        {{ hero_prop.extra.thumb_svg | safe }}
+      </div>
+      <span class="euclid-hero-plate-caption">Plate I.47 — The Pythagorean Theorem</span>
+    </a>
+  </section>
+
+  <section class="euclid-section-block" aria-labelledby="euclid-books-heading">
+    <div class="euclid-section-head">
+      <h2 id="euclid-books-heading" class="euclid-section-title">Books of the Elements</h2>
+      <p class="euclid-section-sub">Translated from Heiberg’s Greek text by Richard Fitzpatrick, paired with classical geometric plates and cross-linked citations.</p>
+    </div>
+
+    <div class="euclid-books-grid">
+      {% for sub_path in section.subsections %}
+        {% set book = get_section(path=sub_path) %}
+        {% if not book.extra.is_foundations %}
+        <a class="euclid-book-card" href="{{ book.permalink | safe }}">
+          <div class="euclid-book-triptych" data-count="{{ book.pages | length }}" aria-hidden="true">
+            {% for p in book.pages %}
+            {% if loop.index <= 3 %}
+            <div class="euclid-book-mini">{{ p.extra.thumb_svg | safe }}</div>
+            {% endif %}
+            {% endfor %}
+          </div>
+          <div class="euclid-book-body">
+            <div class="euclid-book-meta">
+              <span class="euclid-eyebrow">Book {{ book.extra.roman }}</span>
+              <span class="euclid-count-badge">{{ book.pages | length }} Propositions</span>
+            </div>
+            <h3 class="euclid-book-heading">{{ book.extra.subtitle }}</h3>
+            <p class="euclid-book-desc">{{ book.description }}</p>
+            <span class="euclid-card-cta">Explore Book {{ book.extra.roman }} →</span>
+          </div>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="euclid-section-block" aria-labelledby="euclid-landmarks-heading">
+    <div class="euclid-section-head">
+      <h2 id="euclid-landmarks-heading" class="euclid-section-title">Landmark Propositions</h2>
+      <p class="euclid-section-sub">Foundational constructions and theorems across Books I–III.</p>
+    </div>
+    {% set landmarks = [
+      "euclids-element/book-1/proposition-1.md",
+      "euclids-element/book-1/proposition-5.md",
+      "euclids-element/book-1/proposition-32.md",
+      "euclids-element/book-1/proposition-47.md",
+      "euclids-element/book-2/proposition-5.md",
+      "euclids-element/book-2/proposition-14.md"
+    ] %}
+    <div class="euclid-prop-grid">
+      {% for path in landmarks %}
+        {% set prop = get_page(path=path) %}
+        <a class="euclid-prop-card" href="{{ prop.permalink | safe }}">
+          <div class="euclid-prop-thumb">
+            {{ prop.extra.thumb_svg | safe }}
+          </div>
+          <div class="euclid-prop-card-body">
+            <div class="euclid-prop-card-meta">
+              <span class="euclid-prop-num">Prop. {{ prop.extra.roman_book }}.{{ prop.extra.prop }}</span>
+              <span class="euclid-kind-pill" data-kind="{{ prop.extra.kind | lower }}">{{ prop.extra.kind }}</span>
+            </div>
+            {% if prop.extra.landmark_name %}
+            <p class="euclid-landmark-title">{{ prop.extra.landmark_name }}</p>
+            {% endif %}
+            <p class="euclid-prop-enun">{{ prop.extra.enunciation }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

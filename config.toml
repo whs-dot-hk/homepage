@@ -62,3 +62,7 @@ slug = "hong-kong"
 [[extra.categories]]
 title = "Business"
 slug = "business"
+
+[[extra.categories]]
+title = "Euclid's Element"
+slug = "euclids-element"
