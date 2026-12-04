@@ -61,10 +61,11 @@ You can download the standalone **Antigravity IDE** from [antigravity.google/dow
 
 - **macOS:** Open `Antigravity.dmg` and drag **Antigravity** into your **Applications** folder. If upgrading, choose **Replace** when prompted.
 - **Windows:** Run the `.exe` installer and follow the setup wizard.
-- **Linux:** Extract the tarball and launch the binary:
+- **Linux:** Extract the tarball (which unpacks to `Antigravity-x64/` or `Antigravity-arm64/` containing the `antigravity` executable, `resources/`, and `locales/`) and launch it:
   ```bash
   tar -xzf Antigravity.tar.gz
-  ./Antigravity
+  cd Antigravity-arm64   # or Antigravity-x64
+  ./antigravity
   ```
 - **CLI (`agy`):** Open a new terminal window and verify the installation:
   ```bash
