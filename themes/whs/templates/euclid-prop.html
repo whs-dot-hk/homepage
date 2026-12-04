@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Euclid’s Element — Book {{ page.extra.roman_book }}, Proposition {{ page.extra.prop }}{% if page.extra.landmark_name %} ({{ page.extra.landmark_name }}){% endif %} — WHS{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block og_title %}Euclid’s Element — Book {{ page.extra.roman_book }}, Proposition {{ page.extra.prop }}{% if page.extra.landmark_name %}: {{ page.extra.landmark_name }}{% endif %}{% endblock %}
+{% block og_description %}{{ page.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ config.extra.site_url | default(value='') }}/" },
+      { "@type": "ListItem", "position": 2, "name": "Euclid's Element", "item": "{{ config.extra.site_url | default(value='') }}/euclids-element/" },
+      { "@type": "ListItem", "position": 3, "name": "Book {{ page.extra.roman_book }}", "item": "{{ config.extra.site_url | default(value='') }}/euclids-element/book-{{ page.extra.book }}/" },
+      { "@type": "ListItem", "position": 4, "name": "Proposition {{ page.extra.prop }}" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "headline": {{ ("Euclid’s Element: Book " ~ page.extra.roman_book ~ ", Proposition " ~ page.extra.prop) | json_encode | safe }},
+    "name": {{ page.title | json_encode | safe }},
+    "description": {{ page.description | json_encode | safe }},
+    "learningResourceType": "Mathematical Proof",
+    "educationalLevel": "Secondary / University",
+    "isPartOf": {
+      "@type": "Book",
+      "name": "Euclid’s Elements, Book {{ page.extra.roman_book }}"
+    },
+    "inLanguage": "en",
+    "author": { "@type": "Person", "name": "Euclid (trans. Richard Fitzpatrick)" },
+    "publisher": { "@type": "Organization", "name": "WHS" }
+  }
+]
+</script>
+{% endblock %}
+
+{% block content %}
+{% set book_section = get_section(path="euclids-element/book-" ~ page.extra.book ~ "/_index.md") %}
+<article class="euclid-shell euclid-article">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/euclids-element/">Euclid’s Element</a>
+      <span aria-hidden="true">/</span>
+      <a href="/euclids-element/book-{{ page.extra.book }}/">Book {{ page.extra.roman_book }}</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">Proposition {{ page.extra.prop }}</span>
+    </nav>
+    <div class="euclid-mini-pager">
+      {% if page.lower %}
+      <a class="euclid-mini-nav" href="{{ page.lower.permalink | safe }}" title="{{ page.lower.extra.enunciation }}">← {{ page.lower.extra.roman_book }}.{{ page.lower.extra.prop }}</a>
+      {% endif %}
+      <a class="euclid-mini-nav" href="/euclids-element/book-{{ page.extra.book }}/">Book {{ page.extra.roman_book }} Index</a>
+      {% if page.higher %}
+      <a class="euclid-mini-nav" href="{{ page.higher.permalink | safe }}" title="{{ page.higher.extra.enunciation }}">{{ page.higher.extra.roman_book }}.{{ page.higher.extra.prop }} →</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <header class="euclid-prop-header">
+    <div class="euclid-prop-badges">
+      <span class="euclid-eyebrow">Book {{ page.extra.roman_book }} · Proposition {{ page.extra.prop }}</span>
+      <span class="euclid-kind-pill" data-kind="{{ page.extra.kind | lower }}">{{ page.extra.kind }}</span>
+      {% if page.extra.landmark_name %}
+      <span class="euclid-landmark-badge">{{ page.extra.landmark_name }}</span>
+      {% endif %}
+    </div>
+    <h1 class="euclid-prop-title">Proposition {{ page.extra.roman_book }}.{{ page.extra.prop }}{% if page.extra.landmark_name %} — {{ page.extra.landmark_name }}{% endif %}</h1>
+    <blockquote class="euclid-enunciation">
+      <p>{{ page.extra.enunciation }}</p>
+    </blockquote>
+  </header>
+
+  <div class="euclid-workspace">
+    <aside class="euclid-stage-col" aria-label="Euclidean geometric figure">
+      <div class="euclid-stage-card">
+        <div class="euclid-stage-head">
+          <span class="euclid-stage-label">Figure {{ page.extra.roman_book }}.{{ page.extra.prop }}</span>
+          <span class="euclid-stage-hint">Hover italic terms in proof to highlight</span>
+        </div>
+        <div class="euclid-plate-wrap" id="euclid-plate">
+          {{ page.extra.plate_html | safe }}
+        </div>
+      </div>
+    </aside>
+
+    <div class="euclid-proof-col">
+      <div class="euclid-proof-head">
+        <h2 class="euclid-proof-heading">{% if page.extra.kind == "Construction" %}Construction &amp; Proof{% else %}Demonstration{% endif %}</h2>
+        <span class="euclid-trans-note">Fitzpatrick translation · {{ page.reading_time }} min read</span>
+      </div>
+      <div class="euclid-proof" id="euclid-proof">
+        {{ page.extra.proof_html | safe }}
+      </div>
+      {% if page.extra.deps_html %}
+      <div class="euclid-deps">
+        {{ page.extra.deps_html | safe }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="euclid-adj-nav" aria-label="Adjacent propositions">
+    {% if page.lower %}
+    <a class="euclid-adj-card" href="{{ page.lower.permalink | safe }}">
+      <div class="euclid-adj-thumb">{{ page.lower.extra.thumb_svg | safe }}</div>
+      <div class="euclid-adj-copy">
+        <span class="euclid-adj-dir">← Previous</span>
+        <strong>Proposition {{ page.lower.extra.roman_book }}.{{ page.lower.extra.prop }}</strong>
+        <p>{{ page.lower.extra.enunciation }}</p>
+      </div>
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+
+    {% if page.higher %}
+    <a class="euclid-adj-card is-next" href="{{ page.higher.permalink | safe }}">
+      <div class="euclid-adj-copy">
+        <span class="euclid-adj-dir">Next →</span>
+        <strong>Proposition {{ page.higher.extra.roman_book }}.{{ page.higher.extra.prop }}</strong>
+        <p>{{ page.higher.extra.enunciation }}</p>
+      </div>
+      <div class="euclid-adj-thumb">{{ page.higher.extra.thumb_svg | safe }}</div>
+    </a>
+    {% endif %}
+  </nav>
+
+  <section class="euclid-index-strip" aria-label="All propositions in Book {{ page.extra.roman_book }}">
+    <div class="euclid-index-strip-head">
+      <p class="euclid-eyebrow">Book {{ page.extra.roman_book }} — {{ book_section.extra.subtitle }}</p>
+      <a href="/euclids-element/">All Books →</a>
+    </div>
+    <div class="euclid-num-pills">
+      {% for p in book_section.pages %}
+      <a class="euclid-num-pill{% if p.permalink == page.permalink %} is-current{% endif %}" href="{{ p.permalink | safe }}" title="Prop. {{ p.extra.roman_book }}.{{ p.extra.prop }}: {{ p.extra.enunciation }}">{{ p.extra.prop }}</a>
+      {% endfor %}
+    </div>
+  </section>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var plate = document.getElementById("euclid-plate");
+  var proof = document.getElementById("euclid-proof");
+  if (!plate || !proof) return;
+
+  var marks = Array.prototype.slice.call(plate.querySelectorAll("[data-id]"));
+
+  function lightParts(partStr) {
+    var parts = partStr ? partStr.split(",").filter(Boolean) : [];
+    if (!parts.length) {
+      plate.classList.remove("is-lighting");
+      marks.forEach(function (el) { el.classList.remove("is-on", "is-dim"); });
+      return;
+    }
+    var set = Object.create(null);
+    parts.forEach(function (id) { set[id] = true; });
+    plate.classList.add("is-lighting");
+    marks.forEach(function (el) {
+      var id = el.getAttribute("data-id");
+      if (set[id]) {
+        el.classList.add("is-on");
+        el.classList.remove("is-dim");
+        if (el.tagName && el.tagName.toLowerCase() === "line" && el.parentNode) {
+          el.parentNode.appendChild(el);
+        }
+      } else {
+        el.classList.remove("is-on");
+        el.classList.add("is-dim");
+      }
+    });
+  }
+
+  proof.querySelectorAll(".euclid-ref[data-parts]").forEach(function (refEl) {
+    refEl.addEventListener("mouseenter", function () {
+      lightParts(refEl.getAttribute("data-parts"));
+    });
+    refEl.addEventListener("mouseleave", function () {
+      lightParts("");
+    });
+  });
+})();
+</script>
+{% endblock %}

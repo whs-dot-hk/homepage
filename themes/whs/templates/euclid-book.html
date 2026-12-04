@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }}: {{ section.extra.subtitle }} — Euclid’s Element — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}Euclid’s Element — {{ section.title }}: {{ section.extra.subtitle }}{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ ("Euclid’s Element — " ~ section.title ~ ": " ~ section.extra.subtitle) | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% set root = get_section(path="euclids-element/_index.md") %}
+<div class="euclid-shell">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/euclids-element/">Euclid’s Element</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">{{ section.title }}</span>
+    </nav>
+    <nav class="euclid-book-tabs" aria-label="Switch Book">
+      <a class="euclid-book-tab" href="/euclids-element/foundations/">Foundations</a>
+      {% for sub_path in root.subsections %}
+        {% set b = get_section(path=sub_path) %}
+        {% if not b.extra.is_foundations %}
+        <a class="euclid-book-tab{% if b.permalink == section.permalink %} is-active{% endif %}" href="{{ b.permalink | safe }}">
+          Book {{ b.extra.roman }} <span>({{ b.pages | length }})</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+
+  <header class="euclid-book-hero">
+    <p class="euclid-eyebrow">Euclid’s Element · {{ section.pages | length }} Propositions</p>
+    <h1 class="euclid-page-title">{{ section.title }} — {{ section.extra.subtitle }}</h1>
+    <p class="euclid-page-deck">{{ section.description }}</p>
+  </header>
+
+  <ol class="euclid-prop-grid euclid-prop-list">
+    {% for page in section.pages %}
+    <li>
+      <a class="euclid-prop-card" href="{{ page.permalink | safe }}">
+        <div class="euclid-prop-thumb">
+          {{ page.extra.thumb_svg | safe }}
+        </div>
+        <div class="euclid-prop-card-body">
+          <div class="euclid-prop-card-meta">
+            <span class="euclid-prop-num">Proposition {{ page.extra.roman_book }}.{{ page.extra.prop }}</span>
+            <span class="euclid-kind-pill" data-kind="{{ page.extra.kind | lower }}">{{ page.extra.kind }}</span>
+          </div>
+          {% if page.extra.landmark_name %}
+          <p class="euclid-landmark-title">{{ page.extra.landmark_name }}</p>
+          {% endif %}
+          <p class="euclid-prop-enun">{{ page.extra.enunciation }}</p>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

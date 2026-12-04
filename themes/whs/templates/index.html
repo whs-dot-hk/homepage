@@ -9,8 +9,9 @@
 {% set articles = get_taxonomy_term(kind="collections", term="Article", required=false) %}
 {% set pages = articles.pages | default(value=[]) %}
 {% set total = pages | length %}
+{% set euclid_p1 = get_page(path="euclids-element/book-1/proposition-1.md", required=false) %}
 
-<div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
+<div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 or euclid_p1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
     <h1 class="sr-only">WHS</h1>
     {% if pages %}
@@ -31,12 +32,40 @@
       <p class="m-0 rounded-2xl border border-dashed border-line px-5 py-5 text-muted">No articles yet.</p>
     {% endif %}
   </div>
-  {% if total > 1 %}
+  {% if total > 1 or euclid_p1 %}
   <aside class="latest-rail static lg:sticky" aria-label="Latest">
+    {% if euclid_p1 %}
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">Plate I.1</span>
+          <span class="euclid-home-plate-count">Books I–III · 64 Props</span>
+        </div>
+        <div class="euclid-home-diagram">
+          {{ euclid_p1.extra.thumb_svg | safe }}
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Interactive Edition</span>
+        <h2 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/euclids-element/">Euclid’s Element</a>
+        </h2>
+        <p class="euclid-home-desc">Classical geometric proofs paired with interactive plates, citations, and postulates.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/euclids-element/book-1/proposition-1/">Prop. I.1</a>
+            <a class="euclid-home-chip" href="/euclids-element/book-1/proposition-47/">I.47</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Explore →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% if total > 1 %}
     <p class="latest-heading mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
     <ol class="m-0 list-none p-0">
       {% for page in pages %}
-      {% if loop.index <= 7 %}
+      {% if loop.index <= 5 %}
       <li class="latest-entry">
         <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="{{ page.permalink | safe }}">
           <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="{{ page.extra.category_slug }}">{{ page.extra.category }}</span>
@@ -47,6 +76,7 @@
       {% endif %}
       {% endfor %}
     </ol>
+    {% endif %}
   </aside>
   {% endif %}
 </div>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — Euclid’s Element — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — Euclid’s Element{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": "en",
+  "author": { "@type": "Person", "name": "Euclid (trans. Richard Fitzpatrick)" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+{% set root = get_section(path="euclids-element/_index.md") %}
+<article class="euclid-shell">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/euclids-element/">Euclid’s Element</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">Foundations</span>
+    </nav>
+    <nav class="euclid-book-tabs" aria-label="Switch Book">
+      <a class="euclid-book-tab is-active" href="/euclids-element/foundations/">Foundations</a>
+      {% for sub_path in root.subsections %}
+        {% set b = get_section(path=sub_path) %}
+        {% if not b.extra.is_foundations %}
+        <a class="euclid-book-tab" href="{{ b.permalink | safe }}">
+          Book {{ b.extra.roman }} <span>({{ b.pages | length }})</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+
+  <header class="euclid-book-hero">
+    <p class="euclid-eyebrow">Euclid’s Element · Axiomatic Basis</p>
+    <h1 class="euclid-page-title">{{ section.title }}</h1>
+    <p class="euclid-page-deck">{{ section.description }}</p>
+  </header>
+
+  <div class="euclid-foundations-wrap">
+    {{ section.extra.foundations_html | safe }}
+  </div>
+</article>
+{% endblock %}
