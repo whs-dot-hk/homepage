@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — Cangjie Daily (倉頡日課) — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — Cangjie Daily (倉頡日課){% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": ["en", "zh-Hant"],
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell cj-shell" id="cj-dict-app">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/cangjie-daily/">Cangjie Daily</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">Code Lookup</span>
+    </nav>
+    <nav class="euclid-book-tabs" aria-label="Cangjie Daily sections">
+      <a class="euclid-book-tab" href="/cangjie-daily/">Daily Practice <span>(10)</span></a>
+      <a class="euclid-book-tab" href="/cangjie-daily/radicals/">Radicals &amp; Rules <span>(26)</span></a>
+      <a class="euclid-book-tab is-active" href="/cangjie-daily/dictionary/">Code Lookup <span>(20,910)</span></a>
+    </nav>
+  </div>
+
+  <header class="euclid-book-hero">
+    <p class="euclid-eyebrow">Rime cangjie5.base · 五倉世紀 · 20,910 Entries</p>
+    <h1 class="euclid-page-title">Cangjie 5 Code Lookup</h1>
+    <p class="euclid-page-deck">Paste any Traditional Chinese character or sentence (e.g. <strong>倉頡日課</strong>) to decompose every character in order, or type a Latin Cangjie 5 prefix (e.g. <code>oiar</code>, <code>vmf</code>, <code>yrbr</code>).</p>
+  </header>
+
+  <section class="cj-dict-panel" aria-label="Search Rime Cangjie 5 dictionary">
+    <div class="cj-dict-search-row">
+      <input
+        id="cj-dict-input"
+        class="cj-dict-input"
+        type="search"
+        placeholder="Type Chinese characters (倉頡日課) or code prefix (oiar, ab, vmf)…"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-label="Search Chinese character or Cangjie 5 code"
+      >
+      <button type="button" class="cj-btn-secondary" id="cj-dict-clear">Clear</button>
+    </div>
+
+    <div class="cj-dict-rad-strip" id="cj-dict-radicals" aria-label="Filter by radical key">
+      <button type="button" class="cj-rad-chip" data-rad-code="a">日 A</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="b">月 B</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="c">金 C</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="d">木 D</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="e">水 E</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="f">火 F</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="g">土 G</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="h">竹 H</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="i">戈 I</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="j">十 J</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="k">大 K</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="l">中 L</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="m">一 M</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="n">弓 N</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="o">人 O</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="p">心 P</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="q">手 Q</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="r">口 R</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="s">尸 S</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="t">廿 T</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="u">山 U</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="v">女 V</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="w">田 W</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="x">難 X</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="y">卜 Y</button>
+      <button type="button" class="cj-rad-chip" data-rad-code="z">重 Z</button>
+    </div>
+
+    <p class="cj-dict-count" id="cj-dict-count">Loading Rime cangjie5.base dictionary…</p>
+    <div class="cj-dict-grid" id="cj-dict-results"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/cangjie/cangjie-daily.js" defer></script>
+{% endblock %}
