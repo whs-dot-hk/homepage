@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Cangjie Daily (倉頡日課) — Daily Cangjie 5 Practice — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}Cangjie Daily (倉頡日課) — Daily Cangjie 5 Practice{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Cangjie Daily (倉頡日課)",
+  "alternateName": "倉頡日課",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": ["en", "zh-Hant"],
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell cj-shell" id="cj-app">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">Cangjie Daily</span>
+    </nav>
+    <nav class="euclid-book-tabs" aria-label="Cangjie Daily sections">
+      <a class="euclid-book-tab is-active" href="/cangjie-daily/">Daily Practice <span>(10)</span></a>
+      <a class="euclid-book-tab" href="/cangjie-daily/radicals/">Radicals &amp; Rules <span>(26)</span></a>
+      <a class="euclid-book-tab" href="/cangjie-daily/dictionary/">Code Lookup <span>(20,910)</span></a>
+    </nav>
+  </div>
+
+  <header class="cj-hero-bar">
+    <div class="cj-hero-main">
+      <div class="cj-eyebrow-row">
+        <span class="cj-seal" aria-hidden="true">日課</span>
+        <p class="euclid-eyebrow">五倉世紀 · Rime Cangjie 5 · Interactive Daily Drill</p>
+      </div>
+      <h1 class="cj-hero-title">
+        Cangjie Daily
+        <span class="cj-hero-zh" lang="zh-Hant">倉頡日課</span>
+      </h1>
+      <p class="cj-hero-deck">Ten Traditional Chinese characters a day elected from Rime’s <code>cangjie5.base</code> table via a deterministic Blake2b lottery. Type the 1–5 radical keys, press <kbd>Space</kbd> or <kbd>Enter</kbd> to check, toggle <kbd>Hint</kbd>, or draw <strong>10 more</strong>.</p>
+    </div>
+
+    <div class="cj-session-card">
+      <div class="cj-date-nav" aria-label="Select daily slate date">
+        <button type="button" class="cj-date-btn" id="cj-prev-day" title="Previous day">← Prev</button>
+        <span class="cj-date-display" id="cj-date-label">Today</span>
+        <button type="button" class="cj-date-btn" id="cj-today-btn">Today</button>
+        <button type="button" class="cj-date-btn" id="cj-next-day" title="Next day">Next →</button>
+      </div>
+      <div class="cj-stat-pills">
+        <span class="cj-stat-pill" id="cj-round-pill">Round <strong>1</strong></span>
+        <span class="cj-stat-pill is-accent" id="cj-solved-pill"><strong>0 / 10</strong> Solved</span>
+        <span class="cj-stat-pill">Pool <strong>1,388</strong></span>
+      </div>
+      <div class="cj-progress-track" aria-hidden="true">
+        <div class="cj-progress-fill" id="cj-progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="cj-workspace">
+    <section class="cj-sheet-card" aria-label="Daily ten character worksheet">
+      <div class="cj-sheet-head">
+        <div class="cj-sheet-head-left">
+          <span class="euclid-stage-label" id="cj-range-label">Characters 1–10</span>
+          <span class="cj-sheet-sub">Click any slot to type · Click character to copy</span>
+        </div>
+        <div class="cj-sheet-shortcuts">
+          <span><kbd>A–Z</kbd> Radical</span>
+          <span><kbd>Space</kbd> Check</span>
+          <span><kbd>?</kbd> Hint</span>
+          <span><kbd>Esc</kbd> Pause</span>
+        </div>
+      </div>
+
+      <div class="cj-sheet-body">
+        <input
+          id="cj-type-input"
+          class="cj-type"
+          type="text"
+          inputmode="text"
+          lang="en"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="done"
+          aria-label="Type Cangjie code letters A through Z"
+        >
+
+        <div class="cj-complete-banner" id="cj-complete-banner" hidden>
+          <div class="cj-complete-copy">
+            <span class="cj-seal-inline">滿貫</span>
+            <div>
+              <strong>Round complete — all 10 characters solved!</strong>
+              <p>Press <kbd>Enter</kbd> or draw another ten from today’s remaining pool.</p>
+            </div>
+          </div>
+          <button type="button" class="cj-btn-primary" id="cj-banner-more">Draw 10 more →</button>
+        </div>
+
+        <ol class="cj-work-list" id="cj-list" start="1">
+          <li class="cj-loading-row">Preparing today’s 10 Cangjie characters…</li>
+        </ol>
+
+        <div class="cj-pause-overlay" id="cj-pause-overlay" hidden>
+          <div class="cj-pause-box">
+            <span class="cj-seal" aria-hidden="true">暫停</span>
+            <p class="cj-pause-title">Session Paused</p>
+            <p class="cj-pause-sub">Press <kbd>Esc</kbd> or click below to resume typing.</p>
+            <button type="button" class="cj-btn-primary" id="cj-resume-btn">Resume Practice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cj-sheet-foot">
+        <div class="cj-sheet-foot-left">
+          <button type="button" class="cj-btn-primary" id="cj-more-btn">10 more →</button>
+          <button type="button" class="cj-btn-secondary" id="cj-reveal-btn">Show All Hints</button>
+          <button type="button" class="cj-btn-ghost" id="cj-reset-btn">Reset Round</button>
+        </div>
+        <a class="cj-source-link" href="https://github.com/swimming-bookstore/cangjie-daily" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a>
+      </div>
+    </section>
+
+    <aside class="cj-rail-col" aria-label="Character study plate and Cangjie radical keyboard">
+      <div class="euclid-stage-card cj-study-card">
+        <div class="euclid-stage-head">
+          <span class="euclid-stage-label">Active Character Plate</span>
+          <a class="cj-stage-link" href="/cangjie-daily/radicals/">Taking Rules →</a>
+        </div>
+        <div class="cj-study-stage">
+          <div class="cj-tianzige" aria-hidden="true">
+            <span id="cj-study-glyph" lang="zh-Hant">倉</span>
+          </div>
+          <div class="cj-study-info">
+            <div class="cj-study-meta" id="cj-study-meta">
+              <span>#1</span>
+              <span>U+5009</span>
+              <span>Everyday</span>
+            </div>
+            <div class="cj-study-code" id="cj-study-code">
+              <p class="cj-study-prompt">Type 1–5 Cangjie keys (A–Z), click keycaps below, or toggle <strong>Hint</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="euclid-stage-card cj-keymap-card">
+        <div class="euclid-stage-head">
+          <span class="euclid-stage-label">Cangjie 5 Radical Keymap</span>
+          <span class="euclid-stage-hint">Click key to input</span>
+        </div>
+        <div class="cj-keymap-wrap" id="cj-keymap">
+          <div class="cj-kb-row">
+            <button type="button" class="cj-key" data-cj-key="q" data-group="body"><kbd>Q</kbd><span>手</span></button>
+            <button type="button" class="cj-key" data-cj-key="w" data-group="shape"><kbd>W</kbd><span>田</span></button>
+            <button type="button" class="cj-key" data-cj-key="e" data-group="phil"><kbd>E</kbd><span>水</span></button>
+            <button type="button" class="cj-key" data-cj-key="r" data-group="body"><kbd>R</kbd><span>口</span></button>
+            <button type="button" class="cj-key" data-cj-key="t" data-group="shape"><kbd>T</kbd><span>廿</span></button>
+            <button type="button" class="cj-key" data-cj-key="y" data-group="shape"><kbd>Y</kbd><span>卜</span></button>
+            <button type="button" class="cj-key" data-cj-key="u" data-group="shape"><kbd>U</kbd><span>山</span></button>
+            <button type="button" class="cj-key" data-cj-key="i" data-group="stroke"><kbd>I</kbd><span>戈</span></button>
+            <button type="button" class="cj-key" data-cj-key="o" data-group="body"><kbd>O</kbd><span>人</span></button>
+            <button type="button" class="cj-key" data-cj-key="p" data-group="body"><kbd>P</kbd><span>心</span></button>
+          </div>
+          <div class="cj-kb-row is-home-row">
+            <button type="button" class="cj-key" data-cj-key="a" data-group="phil"><kbd>A</kbd><span>日</span></button>
+            <button type="button" class="cj-key" data-cj-key="s" data-group="shape"><kbd>S</kbd><span>尸</span></button>
+            <button type="button" class="cj-key" data-cj-key="d" data-group="phil"><kbd>D</kbd><span>木</span></button>
+            <button type="button" class="cj-key" data-cj-key="f" data-group="phil"><kbd>F</kbd><span>火</span></button>
+            <button type="button" class="cj-key" data-cj-key="g" data-group="phil"><kbd>G</kbd><span>土</span></button>
+            <button type="button" class="cj-key" data-cj-key="h" data-group="stroke"><kbd>H</kbd><span>竹</span></button>
+            <button type="button" class="cj-key" data-cj-key="j" data-group="stroke"><kbd>J</kbd><span>十</span></button>
+            <button type="button" class="cj-key" data-cj-key="k" data-group="stroke"><kbd>K</kbd><span>大</span></button>
+            <button type="button" class="cj-key" data-cj-key="l" data-group="stroke"><kbd>L</kbd><span>中</span></button>
+          </div>
+          <div class="cj-kb-row">
+            <button type="button" class="cj-key" data-cj-key="z" data-group="spec"><kbd>Z</kbd><span>重</span></button>
+            <button type="button" class="cj-key" data-cj-key="x" data-group="spec"><kbd>X</kbd><span>難</span></button>
+            <button type="button" class="cj-key" data-cj-key="c" data-group="phil"><kbd>C</kbd><span>金</span></button>
+            <button type="button" class="cj-key" data-cj-key="v" data-group="shape"><kbd>V</kbd><span>女</span></button>
+            <button type="button" class="cj-key" data-cj-key="b" data-group="phil"><kbd>B</kbd><span>月</span></button>
+            <button type="button" class="cj-key" data-cj-key="n" data-group="stroke"><kbd>N</kbd><span>弓</span></button>
+            <button type="button" class="cj-key" data-cj-key="m" data-group="stroke"><kbd>M</kbd><span>一</span></button>
+            <button type="button" class="cj-key is-fn" data-cj-key="backspace" title="Backspace"><span>⌫</span></button>
+            <button type="button" class="cj-key is-fn is-enter" data-cj-key="enter" title="Check row"><span>↵</span></button>
+          </div>
+        </div>
+        <div class="cj-key-detail" id="cj-key-detail">
+          Hover a keycap to inspect auxiliary shapes &amp; stake weight.
+        </div>
+        <div class="cj-legend-row" aria-label="Radical categories">
+          <span class="cj-legend-item" data-group="phil">哲理 A–G</span>
+          <span class="cj-legend-item" data-group="stroke">筆畫 H–N</span>
+          <span class="cj-legend-item" data-group="body">人體 O–R</span>
+          <span class="cj-legend-item" data-group="shape">字形 S–Y</span>
+          <span class="cj-legend-item" data-group="spec">特殊 X·Z</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/cangjie/cangjie-daily.js" defer></script>
+{% endblock %}

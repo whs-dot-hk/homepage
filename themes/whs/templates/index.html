@@ -5,13 +5,18 @@
 {% block og_title %}WHS{% endblock %}
 {% block og_description %}{{ config.description }}{% endblock %}
 
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 {% set articles = get_taxonomy_term(kind="collections", term="Article", required=false) %}
 {% set pages = articles.pages | default(value=[]) %}
 {% set total = pages | length %}
 {% set euclid_p1 = get_page(path="euclids-element/book-1/proposition-1.md", required=false) %}
+{% set cj_root = get_section(path="cangjie-daily/_index.md") %}
 
-<div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 or euclid_p1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
+<div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
     <h1 class="sr-only">WHS</h1>
     {% if pages %}
@@ -32,8 +37,75 @@
       <p class="m-0 rounded-2xl border border-dashed border-line px-5 py-5 text-muted">No articles yet.</p>
     {% endif %}
   </div>
-  {% if total > 1 or euclid_p1 %}
+  {% if total > 1 %}
   <aside class="latest-rail static lg:sticky" aria-label="Latest">
+    <p class="latest-heading mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
+    <ol class="m-0 list-none p-0">
+      {% for page in pages %}
+      {% if loop.index <= 7 %}
+      <li class="latest-entry">
+        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="{{ page.permalink | safe }}">
+          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="{{ page.extra.category_slug }}">{{ page.extra.category }}</span>
+          <strong>{{ page.title }}</strong>
+          {% include "partials/stamp.html" %}
+        </a>
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ol>
+  </aside>
+  {% endif %}
+</div>
+
+{% if cj_root or euclid_p1 %}
+<section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="editions-shelf-heading">
+  <div class="editions-shelf">
+    <div class="editions-shelf-intro">
+      <div>
+        <p class="euclid-eyebrow">Interactive Library</p>
+        <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
+        <p class="editions-shelf-deck">Classical texts and daily drills built for active study — decompose Traditional Chinese characters key by key or trace Euclidean proofs across interactive plates.</p>
+      </div>
+      <p class="editions-shelf-meta">2 Editions · Free in Browser</p>
+    </div>
+
+    {% if cj_root %}
+    <div class="euclid-home-card cj-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">倉頡五代 · Daily 10</span>
+          <span class="euclid-home-plate-count">26 Keys · 20,910 Chars</span>
+        </div>
+        <div class="cj-home-plate">
+          <div class="cj-home-glyph-box">
+            <span class="cj-home-glyph" lang="zh-Hant">倉</span>
+            <span class="cj-home-chop" lang="zh-Hant">日課</span>
+          </div>
+          <div class="cj-home-keys">
+            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">人</span><kbd>O</kbd></span>
+            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">戈</span><kbd>I</kbd></span>
+            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">日</span><kbd>A</kbd></span>
+            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">口</span><kbd>R</kbd></span>
+          </div>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Interactive Daily Drill</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/cangjie-daily/">Cangjie Daily</a>
+        </h3>
+        <p class="euclid-home-desc">Ten Cangjie 5 characters a day from Rime 五倉世紀, with radical hints and full code lookup.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/cangjie-daily/radicals/">Radicals</a>
+            <a class="euclid-home-chip" href="/cangjie-daily/dictionary/">Lookup</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Practice →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
     {% if euclid_p1 %}
     <div class="euclid-home-card">
       <div class="euclid-home-stage" aria-hidden="true">
@@ -47,9 +119,9 @@
       </div>
       <div class="euclid-home-body">
         <span class="euclid-eyebrow">Interactive Edition</span>
-        <h2 class="euclid-home-title">
+        <h3 class="euclid-home-title">
           <a class="euclid-home-main-link" href="/euclids-element/">Euclid’s Element</a>
-        </h2>
+        </h3>
         <p class="euclid-home-desc">Classical geometric proofs paired with interactive plates, citations, and postulates.</p>
         <div class="euclid-home-foot">
           <div class="euclid-home-quick">
@@ -61,25 +133,9 @@
       </div>
     </div>
     {% endif %}
-    {% if total > 1 %}
-    <p class="latest-heading mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
-    <ol class="m-0 list-none p-0">
-      {% for page in pages %}
-      {% if loop.index <= 5 %}
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="{{ page.permalink | safe }}">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="{{ page.extra.category_slug }}">{{ page.extra.category }}</span>
-          <strong>{{ page.title }}</strong>
-          {% include "partials/stamp.html" %}
-        </a>
-      </li>
-      {% endif %}
-      {% endfor %}
-    </ol>
-    {% endif %}
-  </aside>
-  {% endif %}
-</div>
+  </div>
+</section>
+{% endif %}
 
 {% if total > 1 %}
 <div class="site-bands mx-auto mb-16 w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">

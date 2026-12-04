@@ -70,3 +70,7 @@ slug = "psychology"
 [[extra.categories]]
 title = "Euclid's Element"
 slug = "euclids-element"
+
+[[extra.categories]]
+title = "Cangjie Daily"
+slug = "cangjie-daily"
