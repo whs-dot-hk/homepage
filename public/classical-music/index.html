@@ -6,11 +6,11 @@
   
   <meta name="google-adsense-account" content="ca-pub-7747712454888576">
   
-  <title>Classical Music Database — 317 Works Across All Eras — WHS</title>
-  <meta name="description" content="Explore 317 essential classical works from Medieval chant to Contemporary minimalism, each with an instant playable musical sample.">
+  <title>Classical Music Database — 241 Works Across All Eras — WHS</title>
+  <meta name="description" content="Explore 241 essential classical works from Medieval chant to Contemporary music, each with a verified public-domain recording sample.">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Classical Music Database — 317 Works Across All Eras">
-  <meta property="og:description" content="Explore 317 essential classical works from Medieval chant to Contemporary minimalism, each with an instant playable musical sample.">
+  <meta property="og:title" content="Classical Music Database — 241 Works Across All Eras">
+  <meta property="og:description" content="Explore 241 essential classical works from Medieval chant to Contemporary music, each with a verified public-domain recording sample.">
   <meta property="og:type" content="website">
   
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -28,7 +28,7 @@
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "Classical Music Database",
-  "description": "Explore 317 essential classical works from Medieval chant to Contemporary minimalism, each with an instant playable musical sample.",
+  "description": "Explore 241 essential classical works from Medieval chant to Contemporary music, each with a verified public-domain recording sample.",
   "inLanguage": "en",
   "publisher": { "@type": "Organization", "name": "WHS" }
 }
@@ -115,11 +115,11 @@
     <div class="euclid-hero-copy">
       <p class="euclid-eyebrow">Interactive Repertoire Archive · c. 1150 – Present</p>
       <h1 class="euclid-hero-title">Classical Music Database</h1>
-      <p class="euclid-hero-deck">Explore 317 essential classical works from Medieval chant to Contemporary minimalism, each with an instant playable musical sample.</p>
+      <p class="euclid-hero-deck">Explore 241 essential classical works from Medieval chant to Contemporary music, each with a verified public-domain recording sample.</p>
       <div class="euclid-stat-row">
-        <span class="euclid-stat-pill"><strong id="cm-stat-total">317</strong> Works</span>
+        <span class="euclid-stat-pill"><strong id="cm-stat-total">241</strong> Works</span>
         <span class="euclid-stat-pill"><strong>7</strong> Historical Eras</span>
-        <span class="euclid-stat-pill"><strong>Web Audio</strong> Playable Samples</span>
+        <span class="euclid-stat-pill"><strong>Wikimedia</strong> Real Audio Clips</span>
       </div>
     </div>
     <div class="cm-hero-stage" aria-hidden="true">
@@ -127,7 +127,7 @@
         <span class="cm-clef">𝄞</span>
         <div class="cm-hero-meta">
           <span class="cm-hero-era-span">Medieval · Renaissance · Baroque · Classical · Romantic · 20th C. · Contemporary</span>
-          <span class="cm-hero-sub">Polyphonic Theme Synthesizer · Click any work to audition</span>
+          <span class="cm-hero-sub">Real Public-Domain Recordings · 28s Highlight Samples</span>
         </div>
       </div>
     </div>
@@ -171,7 +171,7 @@
     </div>
 
     <div class="cm-era-tabs" id="cm-era-tabs" role="tablist" aria-label="Filter by historical era">
-      <button type="button" class="cm-era-chip is-active" data-era="all" role="tab" aria-selected="true">All Eras <span class="cm-chip-count" id="cm-count-all">317</span></button>
+      <button type="button" class="cm-era-chip is-active" data-era="all" role="tab" aria-selected="true">All Eras <span class="cm-chip-count" id="cm-count-all">241</span></button>
       <button type="button" class="cm-era-chip" data-era="Medieval" role="tab" aria-selected="false">Medieval <span class="cm-chip-count" id="cm-count-Medieval">0</span></button>
       <button type="button" class="cm-era-chip" data-era="Renaissance" role="tab" aria-selected="false">Renaissance <span class="cm-chip-count" id="cm-count-Renaissance">0</span></button>
       <button type="button" class="cm-era-chip" data-era="Baroque" role="tab" aria-selected="false">Baroque <span class="cm-chip-count" id="cm-count-Baroque">0</span></button>
@@ -217,7 +217,9 @@
     </div>
 
     <div class="cm-player-viz-wrap">
-      <canvas id="cm-viz" class="cm-viz" width="120" height="32" aria-hidden="true"></canvas>
+      <button type="button" class="cm-mode-btn" id="cm-mode-btn" title="Toggle between 28s sample clip and full recording">Sample Clip</button>
+      <a class="cm-wiki-link" id="cm-wiki-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Source</a>
+      <canvas id="cm-viz" class="cm-viz" width="96" height="32" aria-hidden="true"></canvas>
       <label class="cm-vol-label" aria-label="Volume">
         <span aria-hidden="true">🔊</span>
         <input type="range" id="cm-volume" class="cm-volume" min="0" max="1" step="0.05" value="0.75">

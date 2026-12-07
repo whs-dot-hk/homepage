@@ -4220,3 +4220,34 @@ a.euclid-cite:hover {
   width: 4.5rem;
   accent-color: var(--color-accent-dark, #432fdb);
 }
+
+.cm-mode-btn {
+  padding: 0.25rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid #d5cef7;
+  background: #f5f3ff;
+  color: var(--color-accent-dark, #432fdb);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cm-mode-btn.is-full {
+  background: #17151f;
+  border-color: #17151f;
+  color: #fff;
+}
+
+.cm-wiki-link {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-muted, #6b6778);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cm-wiki-link:hover {
+  color: var(--color-accent-dark, #432fdb);
+  text-decoration: underline;
+}
