@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>How to Fix Debian System Date and Time When It Is a Few Days Behind — WHS</title>
+  <meta name="description" content="Step-by-step guide to diagnosing and fixing a Debian system clock that is days behind—from manual timedatectl overrides and APT clock-skew errors to systemd-timesyncd, chrony, and hardware RTC sync.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="How to Fix Debian System Date and Time When It Is a Few Days Behind">
+  <meta property="og:description" content="Step-by-step guide to diagnosing and fixing a Debian system clock that is days behind—from manual timedatectl overrides and APT clock-skew errors to systemd-timesyncd, chrony, and hardware RTC sync.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Fix Debian System Date and Time When It Is a Few Days Behind",
+  "description": "Step-by-step guide to diagnosing and fixing a Debian system clock that is days behind—from manual timedatectl overrides and APT clock-skew errors to systemd-timesyncd, chrony, and hardware RTC sync.",
+  "datePublished": "2026-12-07T05:25:00Z",
+  "dateModified": "2026-12-07T05:25:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" aria-current="page">Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" >AI</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/hong-kong/" >Hong Kong</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/business/" >Business</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/psychology/" >Psychology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/euclids-element/" >Euclid&#39;s Element</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/cangjie-daily/" >Cangjie Daily</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/technology/">Technology</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">How to Fix Debian System Date and Time When It Is a Few Days Behind</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step guide to diagnosing and fixing a Debian system clock that is days behind—from manual timedatectl overrides and APT clock-skew errors to systemd-timesyncd, chrony, and hardware RTC sync.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-12-07">Dec 07, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>4 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-check-the-current-clock-and-sync-status">1. Check the current clock and sync status</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-step-the-clock-close-to-the-current-time-first">2. Step the clock close to the current time first</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-enable-automatic-sync-with-systemd-timesyncd-debian-default">3. Enable automatic sync with systemd-timesyncd (Debian default)</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-switch-to-chrony-for-vms-and-servers">4. Switch to chrony for VMs and servers</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#5-persist-to-the-hardware-clock-rtc-and-check-common-gotchas">5. Persist to the hardware clock (RTC) and check common gotchas</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p>When a Debian machine—especially a virtual machine restored from a snapshot, a suspended laptop, or a board with a dead CMOS battery—wakes up with its system clock <strong>a few days behind</strong>, things break quickly:</p>
+<ul>
+<li><code>apt update</code> refuses to run with <strong><code>Release file for ... is not valid yet</code></strong> because repository metadata appears to come from the future.</li>
+<li><strong>TLS/HTTPS connections</strong> (<code>curl</code>, <code>git</code>, browsers, package managers) fail certificate validity checks.</li>
+<li><strong>DNSSEC</strong> resolvers and scheduled jobs (<code>cron</code>, <code>systemd</code> timers) behave unpredictably.</li>
+</ul>
+<p>Even worse, lightweight SNTP clients such as <code>systemd-timesyncd</code> or conservative NTP configurations may fail to correct a multi-day offset automatically—or wait for a manual jump—leaving your clock stuck in the past.</p>
+<p>This guide walks through diagnosing and fixing the clock on <strong>Debian 12 (Bookworm)</strong> and <strong>Debian 13 (Trixie)</strong> using official Debian tools (click any screenshot to zoom in):</p>
+<ol>
+<li>Checking the current clock and NTP status with <code>timedatectl</code></li>
+<li>Stepping the clock close to real time (including when UDP port 123 is blocked)</li>
+<li>Enabling and verifying <code>systemd-timesyncd</code></li>
+<li>Switching to <code>chrony</code> for VMs and servers that drift or suspend often</li>
+<li>Saving the corrected time to the hardware clock (RTC)</li>
+</ol>
+<p><img src="/media/debian-fix-date-time/01-debian-wiki-ntp.png" alt="Debian Wiki NTP documentation page" /></p>
+<hr />
+<h2 id="1-check-the-current-clock-and-sync-status">1. Check the current clock and sync status</h2>
+<p>Start by inspecting what Debian thinks the current date, timezone, and NTP synchronization status are:</p>
+<pre><code data-lang="bash">date -R
+timedatectl status
+</code></pre>
+<p><img src="/media/debian-fix-date-time/02-debian-manpage-timedatectl.png" alt="Debian Trixie manpage for timedatectl(1)" /></p>
+<p>Look closely at three lines in the <code>timedatectl status</code> output:</p>
+<ul>
+<li><strong><code>Local time</code> / <code>Universal time</code></strong>: Confirms how many days behind the system clock is.</li>
+<li><strong><code>System clock synchronized</code></strong>: If this says <code>no</code>, background NTP sync is not currently locked on.</li>
+<li><strong><code>NTP service</code></strong>: If this says <code>inactive</code> or <code>n/a</code>, either <code>systemd-timesyncd</code> is disabled or no NTP client package is installed.</li>
+</ul>
+<hr />
+<h2 id="2-step-the-clock-close-to-the-current-time-first">2. Step the clock close to the current time first</h2>
+<p>When the system clock is days behind, background daemons often cannot (or will not) slew the clock smoothly, and <code>apt</code> or DNSSEC may fail until the date is roughly right. Bring the clock close to the actual time first.</p>
+<h3 id="option-a-set-the-approximate-date-and-time-manually">Option A: Set the approximate date and time manually</h3>
+<p>If NTP is currently enabled, <code>timedatectl set-time</code> will refuse to run until you turn NTP off temporarily:</p>
+<pre><code data-lang="bash">sudo timedatectl set-ntp false
+sudo timedatectl set-time &quot;2026-12-07 05:25:00&quot;
+</code></pre>
+<p>Replace <code>"2026-12-07 05:25:00"</code> with the current local date and time (or pass <code>--adjust-system-clock</code> if needed).</p>
+<h3 id="option-b-pull-the-date-from-an-http-header-if-udp-123-is-blocked">Option B: Pull the date from an HTTP header (if UDP 123 is blocked)</h3>
+<p>If you are behind a corporate firewall or cloud security group that blocks outbound <strong>UDP port 123</strong> (NTP), you can bootstrap the clock over standard HTTP (port 80) from a trusted header:</p>
+<pre><code data-lang="bash">sudo date -s &quot;$(curl -s --head http://deb.debian.org | grep -i &#39;^Date:&#39; | cut -d&#39; &#39; -f 3-)&quot;
+</code></pre>
+<p>Once the date is within a few minutes of reality, <code>apt update</code> will stop throwing <code>Release file ... is not valid yet</code> errors.</p>
+<hr />
+<h2 id="3-enable-automatic-sync-with-systemd-timesyncd-debian-default">3. Enable automatic sync with <code>systemd-timesyncd</code> (Debian default)</h2>
+<p>For most desktops, laptops, and lightweight VPS instances, Debian’s built-in <strong><code>systemd-timesyncd</code></strong> SNTP client is enough once enabled.</p>
+<p><img src="/media/debian-fix-date-time/03-debian-manpage-systemd-timesyncd.png" alt="Debian Trixie manpage for systemd-timesyncd.service(8)" /></p>
+<ol>
+<li>
+<p>Make sure <code>systemd-timesyncd</code> is installed and running:</p>
+<pre><code data-lang="bash">sudo apt update
+sudo apt install -y systemd-timesyncd
+sudo systemctl enable --now systemd-timesyncd
+</code></pre>
+</li>
+<li>
+<p>Turn on NTP synchronization via <code>timedatectl</code>:</p>
+<pre><code data-lang="bash">sudo timedatectl set-ntp true
+</code></pre>
+</li>
+<li>
+<p>(Optional) Check <code>/etc/systemd/timesyncd.conf</code> to make sure valid Debian NTP pools are configured under <code>[Time]</code>:</p>
+<pre><code data-lang="ini">[Time]
+NTP=0.debian.pool.ntp.org 1.debian.pool.ntp.org
+FallbackNTP=2.debian.pool.ntp.org 3.debian.pool.ntp.org
+</code></pre>
+</li>
+<li>
+<p>Restart the service and verify synchronization after 30–60 seconds:</p>
+<pre><code data-lang="bash">sudo systemctl restart systemd-timesyncd
+timedatectl status
+timedatectl timesync-status
+</code></pre>
+</li>
+</ol>
+<p>When healthy, <code>timedatectl status</code> reports <code>System clock synchronized: yes</code> and <code>NTP service: active</code>.</p>
+<hr />
+<h2 id="4-switch-to-chrony-for-vms-and-servers">4. Switch to <code>chrony</code> for VMs and servers</h2>
+<p>If your Debian system is a virtual machine that frequently suspends, restores from snapshots, or drifts heavily, <strong><code>chrony</code></strong> is much more resilient than <code>systemd-timesyncd</code>.</p>
+<blockquote>
+<p><strong>Important:</strong> Never run <code>systemd-timesyncd</code> and <code>chrony</code> at the same time—they will fight over the kernel clock. Disable <code>systemd-timesyncd</code> before installing <code>chrony</code>.</p>
+</blockquote>
+<p><img src="/media/debian-fix-date-time/04-debian-manpage-chronyc.png" alt="Debian Trixie manpage for chronyc(1)" /></p>
+<ol>
+<li>
+<p>Stop and disable <code>systemd-timesyncd</code>:</p>
+<pre><code data-lang="bash">sudo systemctl disable --now systemd-timesyncd
+</code></pre>
+</li>
+<li>
+<p>Install and start <code>chrony</code>:</p>
+<pre><code data-lang="bash">sudo apt update
+sudo apt install -y chrony
+sudo systemctl enable --now chrony
+</code></pre>
+</li>
+<li>
+<p>Check <code>/etc/chrony/chrony.conf</code> for the <strong><code>makestep</code></strong> directive, which allows <code>chronyd</code> to step the clock immediately on startup if the offset exceeds 1 second during the first three updates:</p>
+<pre><code data-lang="text">makestep 1.0 3
+</code></pre>
+</li>
+<li>
+<p>Force an immediate step right now and verify tracking:</p>
+<pre><code data-lang="bash">sudo chronyc makestep
+chronyc tracking
+chronyc sources -v
+</code></pre>
+</li>
+</ol>
+<p>Look for <code>Leap status : Normal</code> and a small <code>System time</code> offset in <code>chronyc tracking</code>, and a <code>^*</code> marker next to the active upstream server in <code>chronyc sources -v</code>.</p>
+<hr />
+<h2 id="5-persist-to-the-hardware-clock-rtc-and-check-common-gotchas">5. Persist to the hardware clock (RTC) and check common gotchas</h2>
+<p>Once the Linux system clock is accurate, write it back to the hardware RTC (CMOS clock) so the machine does not boot several days behind again on the next restart:</p>
+<pre><code data-lang="bash">sudo hwclock --systohc
+</code></pre>
+<p>If synchronization still fails after these steps, check:</p>
+<ul>
+<li><strong>Timezone vs. clock drift</strong>: If the minutes and seconds are right but the hour or day looks wrong, check your timezone with <code>timedatectl list-timezones</code> and set it with <code>sudo timedatectl set-timezone &lt;Region/City&gt;</code>.</li>
+<li><strong>Firewall rules on UDP 123</strong>: Both <code>systemd-timesyncd</code> and <code>chrony</code> require outbound <strong>UDP port 123</strong> to reach <code>*.debian.pool.ntp.org</code>.</li>
+<li><strong>Container environments</strong>: Inside unprivileged containers (LXC/Docker), the kernel clock is shared with the host—fix the date and time on the host machine instead.</li>
+</ul>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in Technology</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/technology/aws-local-zone-istanbul/">Get started with the AWS Local Zone in Istanbul</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/technology/">All Technology</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/hong-kong/">Hong Kong</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/business/">Business</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid&#39;s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
