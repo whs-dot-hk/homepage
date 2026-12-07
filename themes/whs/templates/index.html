@@ -6,7 +6,7 @@
 {% block og_description %}{{ config.description }}{% endblock %}
 
 {% block head %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
@@ -15,6 +15,7 @@
 {% set total = pages | length %}
 {% set euclid_p1 = get_page(path="euclids-element/book-1/proposition-1.md", required=false) %}
 {% set cj_root = get_section(path="cangjie-daily/_index.md") %}
+{% set jp_root = get_section(path="japanese-n5/_index.md", required=false) %}
 
 <div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
@@ -57,16 +58,16 @@
   {% endif %}
 </div>
 
-{% if cj_root or euclid_p1 %}
+{% if cj_root or euclid_p1 or jp_root %}
 <section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="editions-shelf-heading">
   <div class="editions-shelf">
     <div class="editions-shelf-intro">
       <div>
         <p class="euclid-eyebrow">Interactive Library</p>
         <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
-        <p class="editions-shelf-deck">Classical texts and daily drills built for active study — decompose Traditional Chinese characters key by key or trace Euclidean proofs across interactive plates.</p>
+        <p class="editions-shelf-deck">Classical texts, audio grammar books, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 lessons, or trace Euclidean proofs.</p>
       </div>
-      <p class="editions-shelf-meta">2 Editions · Free in Browser</p>
+      <p class="editions-shelf-meta">3 Editions · Free in Browser</p>
     </div>
 
     {% if cj_root %}
@@ -101,6 +102,35 @@
             <a class="euclid-home-chip" href="/cangjie-daily/dictionary/">Lookup</a>
           </div>
           <span class="euclid-home-cta" aria-hidden="true">Practice →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if jp_root %}
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">JLPT N5 · 10 Lessons</span>
+          <span class="euclid-home-plate-count">Audio Included</span>
+        </div>
+        <div class="jp-home-plate">
+          <span class="jp-home-kanji" lang="ja">日本語 N5</span>
+          <span class="jp-home-sub" lang="ja">AはBです · 〜ます · 〜て形</span>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Audio Grammar Book</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/japanese-n5/">Japanese N5</a>
+        </h3>
+        <p class="euclid-home-desc">Ten essential JLPT N5 grammar lessons with verified examples, mini dialogues, and generated Japanese audio.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/japanese-n5/lesson-01/">Lesson 1</a>
+            <a class="euclid-home-chip" href="/japanese-n5/lesson-08/">Te-form</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Study →</span>
         </div>
       </div>
     </div>

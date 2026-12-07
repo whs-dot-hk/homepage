@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — 10 Grammar Lessons with Audio — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — 10 Grammar Lessons with Audio{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Book",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": ["en", "ja"],
+  "educationalLevel": "JLPT N5 (Beginner)",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell">
+  <section class="euclid-hero jp-hero">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">JLPT N5 · Structured Grammar Book &amp; Audio</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>10</strong> Lessons</span>
+        <span class="euclid-stat-pill"><strong>10</strong> Core Grammar Points</span>
+        <span class="euclid-stat-pill"><strong>Native</strong> Generated Audio</span>
+      </div>
+      <div class="euclid-hero-actions">
+        <a class="euclid-btn-primary" href="/japanese-n5/lesson-01/">Begin at Lesson 1 →</a>
+        <a class="euclid-btn-secondary" href="#jp-lessons-heading">Browse All 10 Lessons</a>
+      </div>
+    </div>
+    <a class="euclid-hero-plate jp-hero-plate" href="/japanese-n5/lesson-01/" aria-label="Start Japanese N5 Grammar Book at Lesson 1">
+      <div class="jp-cover-card">
+        <span class="jp-cover-kicker" lang="ja">日本語能力試験 N5</span>
+        <span class="jp-cover-kanji" lang="ja">文法</span>
+        <span class="jp-cover-sub">10 Essential Lessons · Audio Included</span>
+      </div>
+      <span class="euclid-hero-plate-caption">Lesson 1 — AはBです (Topic &amp; Copula)</span>
+    </a>
+  </section>
+
+  <section class="euclid-section-block" aria-labelledby="jp-lessons-heading">
+    <div class="euclid-section-head">
+      <h2 id="jp-lessons-heading" class="euclid-section-title">Table of Contents</h2>
+      <p class="euclid-section-sub">Each lesson covers one foundational JLPT N5 grammar point with conjugation rules, verified example sentences, a short dialogue, and native-speed Japanese audio.</p>
+    </div>
+
+    <ol class="jp-lesson-grid">
+      {% for page in section.pages %}
+      <li>
+        <a class="jp-lesson-card" href="{{ page.permalink | safe }}">
+          <div class="jp-lesson-card-top">
+            <span class="euclid-prop-num">Lesson {{ page.extra.lesson }}</span>
+            <span class="jp-audio-pill">Audio</span>
+          </div>
+          <p class="jp-lesson-pattern" lang="ja">{{ page.extra.grammar_point }}</p>
+          <p class="jp-lesson-romaji">{{ page.extra.romaji }}</p>
+          <h3 class="jp-lesson-title">{{ page.title }}</h3>
+          <p class="jp-lesson-desc">{{ page.description }}</p>
+          <span class="euclid-card-cta">Study Lesson {{ page.extra.lesson }} →</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

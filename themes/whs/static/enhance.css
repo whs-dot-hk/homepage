@@ -3202,3 +3202,512 @@ a.euclid-cite:hover {
   color: var(--color-muted, #5e596b);
   font-size: 0.92rem;
 }
+
+
+/* --- Japanese N5 Grammar Book --- */
+[lang="ja"] {
+  font-family: "Noto Sans JP", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.jp-hero-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.jp-cover-card {
+  width: 100%;
+  min-height: 12.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  background: linear-gradient(145deg, #fffdf9 0%, #f5f2ff 100%);
+  text-align: center;
+}
+
+.jp-cover-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-cover-kanji {
+  font-size: clamp(2.8rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-cover-sub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.15rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 44rem) {
+  .jp-lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jp-lesson-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.3rem 1.4rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.jp-lesson-card:hover {
+  transform: translateY(-2px);
+  border-color: #cfc8f2;
+  box-shadow: var(--shadow-card-hover);
+}
+
+.jp-lesson-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.jp-audio-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #ede9fe;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-lesson-pattern {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-lesson-romaji {
+  margin: 0.15rem 0 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-lesson-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-lesson-desc {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-muted, #5e596b);
+  flex: 1;
+}
+
+/* --- Lesson Page --- */
+.jp-lesson-header {
+  padding: 1.75rem 0 1.25rem;
+}
+
+.jp-page-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.65rem 0 0.75rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-title-ja {
+  font-weight: 700;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-title-en {
+  font-family: "Newsreader", Georgia, serif;
+  font-weight: 650;
+}
+
+.jp-page-deck {
+  margin: 0 0 1.25rem;
+  max-width: 52rem;
+  font-size: 1.05rem;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-pattern-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid #dbd4fa;
+  background: #f8f6ff;
+}
+
+.jp-pattern-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.jp-pattern-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-pattern-code {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-ink, #17151f);
+  background: #fff;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid #e5e0fa;
+}
+
+.jp-play-all-btn,
+.jp-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid #cfc8f2;
+  border-radius: 9999px;
+  padding: 0.42rem 0.95rem;
+  background: #fff;
+  color: var(--color-accent-dark, #432fdb);
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.jp-play-all-btn:hover,
+.jp-audio-btn:hover {
+  background: #ede9fe;
+  border-color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-play-all-btn.is-playing,
+.jp-audio-btn.is-playing {
+  background: var(--color-accent-dark, #432fdb);
+  border-color: var(--color-accent-dark, #432fdb);
+  color: #fff;
+}
+
+.jp-audio-btn-sm {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.jp-grammar-body {
+  max-width: 54rem;
+  margin-bottom: 2.25rem;
+}
+
+.jp-grammar-body h2 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 650;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-grammar-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+  background: #fff;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  font-size: 0.94rem;
+}
+
+.jp-grammar-body th,
+.jp-grammar-body td {
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-line-soft, #e9e6df);
+}
+
+.jp-grammar-body th {
+  background: #faf9f7;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-grammar-body tr:last-child td {
+  border-bottom: none;
+}
+
+.jp-section-head {
+  margin-bottom: 1rem;
+}
+
+.jp-section-head h2 {
+  margin: 0 0 0.25rem;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 650;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-section-head p {
+  margin: 0;
+  color: var(--color-muted, #5e596b);
+  font-size: 0.95rem;
+}
+
+.jp-examples-section,
+.jp-dialogue-section {
+  margin-top: 2.25rem;
+}
+
+.jp-example-list {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  .jp-example-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jp-example-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.3rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.jp-example-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.jp-example-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-ex-ja {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-ex-kana {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-ex-romaji {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+.jp-ex-en {
+  margin: 0.4rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-ex-note {
+  margin: 0.65rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--color-line-soft, #e9e6df);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-muted, #5e596b);
+}
+
+.jp-native-audio {
+  width: 100%;
+  height: 2.1rem;
+  margin-top: 0.75rem;
+}
+
+.jp-dialogue-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.jp-dialogue-line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem 1.1rem;
+  align-items: start;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-line-soft, #e9e6df);
+}
+
+.jp-dialogue-line:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.jp-dialogue-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  min-width: 4.5rem;
+}
+
+.jp-speaker-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #f2f0f7;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-speaker-badge[data-speaker="B"] {
+  background: #e8f3ff;
+  color: #0e5f8a;
+}
+
+.jp-lesson-footer {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line-soft, #e9e6df);
+}
+
+@media (min-width: 40rem) {
+  .jp-lesson-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jp-footer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.jp-footer-nav:hover {
+  border-color: #cfc8f2;
+  box-shadow: var(--shadow-card);
+}
+
+.jp-footer-next {
+  text-align: right;
+}
+
+.jp-footer-dir {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent-dark, #432fdb);
+}
+
+/* Homepage Interactive Edition card */
+.jp-home-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.jp-home-kanji {
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink, #17151f);
+}
+
+.jp-home-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-accent-dark, #432fdb);
+}
