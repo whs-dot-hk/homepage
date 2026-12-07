@@ -16,6 +16,7 @@
 {% set euclid_p1 = get_page(path="euclids-element/book-1/proposition-1.md", required=false) %}
 {% set cj_root = get_section(path="cangjie-daily/_index.md") %}
 {% set jp_root = get_section(path="japanese-n5/_index.md", required=false) %}
+{% set cm_root = get_section(path="classical-music/_index.md", required=false) %}
 
 <div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
@@ -67,7 +68,7 @@
         <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
         <p class="editions-shelf-deck">Classical texts, audio grammar books, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 lessons, or trace Euclidean proofs.</p>
       </div>
-      <p class="editions-shelf-meta">3 Editions · Free in Browser</p>
+      <p class="editions-shelf-meta">4 Editions · Free in Browser</p>
     </div>
 
     {% if cj_root %}
@@ -159,6 +160,34 @@
             <a class="euclid-home-chip" href="/euclids-element/book-1/proposition-47/">I.47</a>
           </div>
           <span class="euclid-home-cta" aria-hidden="true">Explore →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if cm_root %}
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">7 Eras · 241 Works</span>
+          <span class="euclid-home-plate-count">Real Recordings</span>
+        </div>
+        <div class="jp-home-plate">
+          <span class="jp-home-kanji">𝄞 Classical</span>
+          <span class="jp-home-sub">Medieval → Contemporary · Audio Clips</span>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Interactive Music Archive</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/classical-music/">Classical Music</a>
+        </h3>
+        <p class="euclid-home-desc">Explore 241 essential classical works across all eras with verified public-domain audio samples.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/classical-music/">Browse 241</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Listen →</span>
         </div>
       </div>
     </div>

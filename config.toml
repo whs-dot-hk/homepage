@@ -82,3 +82,7 @@ slug = "cangjie-daily"
 [[extra.categories]]
 title = "Japanese N5"
 slug = "japanese-n5"
+
+[[extra.categories]]
+title = "Classical Music"
+slug = "classical-music"
