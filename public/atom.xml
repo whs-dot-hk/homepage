@@ -5,8 +5,89 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-07T06:30:00+00:00</updated>
+    <updated>2026-12-07T06:40:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Run Qwen 4 locally with llama.cpp</title>
+        <published>2026-12-07T06:40:00+00:00</published>
+        <updated>2026-12-07T06:40:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/llamacpp-qwen4/"/>
+        <id>/ai/llamacpp-qwen4/</id>
+        
+        <content type="html" xml:base="/ai/llamacpp-qwen4/">&lt;p&gt;&lt;strong&gt;Qwen 4&lt;/strong&gt; (&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;) is an open-weight, natively multimodal Mixture-of-Experts (MoE) model released under the Apache 2.0 license. It combines a &lt;code&gt;35B&lt;/code&gt; MoE backbone (~&lt;code&gt;3B&lt;/code&gt; active parameters per token across &lt;code&gt;256&lt;/code&gt; routed experts plus &lt;code&gt;1&lt;/code&gt; shared expert per layer, and &lt;code&gt;1&lt;/code&gt; Multi-Token Prediction layer) with a &lt;code&gt;20B&lt;/code&gt; Per-Layer Embedding (PLE) n-gram table (&lt;code&gt;56B&lt;/code&gt; total parameters). Native support for the &lt;code&gt;qwen4exp&lt;/code&gt; (&lt;code&gt;qwen4_moe&lt;/code&gt;) architecture landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/33626&quot;&gt;PR #33626&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Checking Qwen 4 support in &lt;code&gt;llama.cpp&lt;/code&gt; (PR &lt;code&gt;#33626&lt;/code&gt;) and picking a recent prebuilt release (&lt;code&gt;b12977&lt;/code&gt;) on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying the &lt;code&gt;llama&lt;/code&gt; CLI in your terminal&lt;/li&gt;
+&lt;li&gt;Picking a quantization, vision projector (&lt;code&gt;mmproj&lt;/code&gt;), and MTP sidecar on Hugging Face (&lt;code&gt;ggml-org/Qwen4-35B-A3B-GGUF&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Downloading and running Qwen 4 locally with &lt;code&gt;llama download&lt;/code&gt;, &lt;code&gt;llama cli&lt;/code&gt;, and &lt;code&gt;llama serve&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-check-qwen-4-support-and-download-llama-cpp-on-github&quot;&gt;1. Check Qwen 4 support and download llama.cpp on GitHub&lt;/h2&gt;
+&lt;p&gt;Qwen 4 requires a &lt;code&gt;llama.cpp&lt;/code&gt; build that includes &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/33626&quot;&gt;PR #33626&lt;/a&gt; (&lt;code&gt;model: qwen4&lt;/code&gt;), which added &lt;code&gt;qwen4exp&lt;/code&gt; model and conversion support, the &lt;code&gt;Qwen4-35B-A3B.jinja&lt;/code&gt; chat template, &lt;code&gt;&amp;lt;think&amp;gt;&amp;lt;/think&amp;gt;&lt;/code&gt; reasoning and tool-call parsing, and PLE/MTP handling.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/01-llamacpp-pr-33626.png&quot; alt=&quot;GitHub pull request #33626 adding Qwen4 model support to ggml-org/llama.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/releases/tag/b12977&quot;&gt;the b12977 release page&lt;/a&gt; (linked from &lt;code&gt;v1.1.1&lt;/code&gt;, or grab a newer build) to download the prebuilt archive matching your OS and accelerator (CPU, CUDA, ROCm, Vulkan, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/02-llamacpp-b12977-binaries.png&quot; alt=&quot;GitHub b12977 release assets for ggml-org/llama.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;b12977&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12977-bin-ubuntu-x64.tar.gz&lt;/code&gt; (22.7 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux arm64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12977-bin-ubuntu-arm64.tar.gz&lt;/code&gt; (18.4 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CUDA 12.8 / 13.5)&lt;/strong&gt;: &lt;code&gt;llama-b12977-bin-ubuntu-cuda-12.8-x64.tar.gz&lt;/code&gt; (219 MB) / &lt;code&gt;llama-b12977-bin-ubuntu-cuda-13.5-x64.tar.gz&lt;/code&gt; (223 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;llama-b12977-bin-macos-arm64.tar.gz&lt;/code&gt; (16.3 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CPU)&lt;/strong&gt;: &lt;code&gt;llama-b12977-bin-win-cpu-x64.zip&lt;/code&gt; (24.4 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-llama-cpp-in-the-terminal&quot;&gt;2. Download and verify llama.cpp in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download the archive for your platform (the example below uses &lt;code&gt;ubuntu-arm64&lt;/code&gt;; swap the filename for &lt;code&gt;ubuntu-x64&lt;/code&gt;, &lt;code&gt;ubuntu-cuda-12.8-x64&lt;/code&gt;, or &lt;code&gt;macos-arm64&lt;/code&gt; as needed), extract it, and verify the binary version:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai &amp;amp;&amp;amp; cd ~/ai
+
+# Download and extract build b12977
+curl -LO https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-ubuntu-arm64.tar.gz
+tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
+
+# Verify the installation
+./llama version
+./llama --help
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Running &lt;code&gt;./llama version&lt;/code&gt; prints &lt;code&gt;version: 1.1.1 (build 12977, commit 1579b02)&lt;/code&gt;, and &lt;code&gt;./llama --help&lt;/code&gt; lists the unified subcommands (&lt;code&gt;serve&lt;/code&gt;, &lt;code&gt;cli&lt;/code&gt;, &lt;code&gt;download&lt;/code&gt;, &lt;code&gt;version&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/05-terminal-llamacpp-install.png&quot; alt=&quot;Terminal screenshot showing curl download, tar extraction, llama version, and llama –help output&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-pick-a-quantization-of-qwen4-35b-a3b-gguf-on-hugging-face&quot;&gt;3. Pick a quantization of Qwen4-35B-A3B-GGUF on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Next, open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF&quot;&gt;ggml-org/Qwen4-35B-A3B-GGUF&lt;/a&gt; on Hugging Face. The model card highlights a few key details about how this quant set is built:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Lazy-loaded PLE n-gram table&lt;/strong&gt;: The &lt;code&gt;20B&lt;/code&gt; PLE n-gram table is quantized at &lt;code&gt;IQ4_NL&lt;/code&gt; and lazy-loaded from disk under the default &lt;code&gt;--lazy-mode auto&lt;/code&gt;, so it does not stay resident in RAM or VRAM.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;High-precision non-expert tensors&lt;/strong&gt;: Embeddings, attention, shared experts, and PLE layers are kept at &lt;code&gt;Q8_0&lt;/code&gt;, with hyper-connections at &lt;code&gt;BF16&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Multimodal + MTP&lt;/strong&gt;: Includes a &lt;code&gt;Q8_0&lt;/code&gt; vision projector (&lt;code&gt;mmproj&lt;/code&gt;) and Multi-Token Prediction (&lt;code&gt;mtp&lt;/code&gt;) sidecars for speculative decoding.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/03-qwen4-model-card.png&quot; alt=&quot;Hugging Face model card notes for ggml-org/Qwen4-35B-A3B-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to the &lt;strong&gt;Files&lt;/strong&gt; tab to inspect the split &lt;code&gt;.gguf&lt;/code&gt; shards, vision projector, and MTP sidecar files:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Variant / Component&lt;/th&gt;&lt;th&gt;Files&lt;/th&gt;&lt;th&gt;Total Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q2_K&lt;/strong&gt; (imatrix)&lt;/td&gt;&lt;td&gt;&lt;code&gt;Qwen4-35B-A3B-Q2_K-00001..00003.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;~27.9 GB&lt;/td&gt;&lt;td&gt;Gate/up experts at &lt;code&gt;Q2_K&lt;/code&gt; (imatrix-calibrated); down experts at &lt;code&gt;Q4_K&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q4_K_M&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Qwen4-35B-A3B-Q4_K_M-00001..00003.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;~32.9 GB&lt;/td&gt;&lt;td&gt;Recommended balanced 4-bit quant (&lt;code&gt;10.9 MB&lt;/code&gt; + &lt;code&gt;28 GB&lt;/code&gt; + &lt;code&gt;4.9 GB&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Q8_0&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Qwen4-35B-A3B-Q8_0-00001..00003.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;~49.0 GB&lt;/td&gt;&lt;td&gt;Near-lossless 8-bit weights (&lt;code&gt;10.9 MB&lt;/code&gt; + &lt;code&gt;42.6 GB&lt;/code&gt; + &lt;code&gt;6.37 GB&lt;/code&gt;)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Vision (&lt;code&gt;mmproj&lt;/code&gt;)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;mmproj-Qwen4-35B-A3B-Q8_0.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;614 MB&lt;/td&gt;&lt;td&gt;Multimodal image/vision encoder projector&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MTP sidecar&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;mtp-Qwen4-35B-A3B-Q4_0.gguf&lt;/code&gt; / &lt;code&gt;Q8_0&lt;/code&gt; / &lt;code&gt;BF16&lt;/code&gt;&lt;/td&gt;&lt;td&gt;1.09–3.76 GB&lt;/td&gt;&lt;td&gt;Optional Multi-Token Prediction draft weights for speculative decoding&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/04-qwen4-files.png&quot; alt=&quot;Hugging Face Files tab listing Qwen4-35B-A3B-GGUF shards&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-download-and-run-qwen-4-from-the-terminal&quot;&gt;4. Download and run Qwen 4 from the terminal&lt;/h2&gt;
+&lt;p&gt;Use &lt;code&gt;./llama download -hf&lt;/code&gt; to pull the &lt;code&gt;Q4_K_M&lt;/code&gt; shards into your local cache, then run a prompt in the CLI or start the local HTTP server with MTP speculative decoding enabled:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;# Download the Q4_K_M quant (or :Q2_K / :Q8_0)
+./llama download -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M
+
+# Run a one-off prompt in the terminal
+./llama cli -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --temp 0.7 --top-p 0.8 --top-k 20 \
+  -p &amp;quot;Explain in two sentences why Qwen4 stays fast despite 56B total parameters.&amp;quot;
+
+# Or start the local HTTP server and Llama Chat web UI with MTP speculative decoding
+./llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --spec-type draft-mtp --spec-draft-n-max 3 --port 8080
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/llamacpp-qwen4/06-terminal-qwen4-download-run.png&quot; alt=&quot;Terminal screenshot downloading Qwen4-35B-A3B-Q4_K_M and running llama cli and llama serve&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Once &lt;code&gt;llama serve&lt;/code&gt; reports &lt;code&gt;Web UI ready at http://127.0.0.1:8080&lt;/code&gt;, open that URL in your browser to chat with Qwen 4 locally (including image inputs when &lt;code&gt;mmproj&lt;/code&gt; is loaded) or point any OpenAI-compatible client at &lt;code&gt;http://127.0.0.1:8080/v1&lt;/code&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Chuang Tzu (Zhuangzi): The Daoist Classic of Freedom, Paradox, and Spontaneous Living</title>
         <published>2026-12-07T06:30:00+00:00</published>
