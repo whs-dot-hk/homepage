@@ -5,8 +5,144 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-07T05:05:00+00:00</updated>
+    <updated>2026-12-07T05:25:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>How to Fix Debian System Date and Time When It Is a Few Days Behind</title>
+        <published>2026-12-07T05:25:00+00:00</published>
+        <updated>2026-12-07T05:25:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/technology/debian-fix-date-time/"/>
+        <id>/technology/debian-fix-date-time/</id>
+        
+        <content type="html" xml:base="/technology/debian-fix-date-time/">&lt;p&gt;When a Debian machine—especially a virtual machine restored from a snapshot, a suspended laptop, or a board with a dead CMOS battery—wakes up with its system clock &lt;strong&gt;a few days behind&lt;/strong&gt;, things break quickly:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;apt update&lt;/code&gt; refuses to run with &lt;strong&gt;&lt;code&gt;Release file for ... is not valid yet&lt;/code&gt;&lt;/strong&gt; because repository metadata appears to come from the future.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TLS/HTTPS connections&lt;/strong&gt; (&lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;, browsers, package managers) fail certificate validity checks.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;DNSSEC&lt;/strong&gt; resolvers and scheduled jobs (&lt;code&gt;cron&lt;/code&gt;, &lt;code&gt;systemd&lt;/code&gt; timers) behave unpredictably.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Even worse, lightweight SNTP clients such as &lt;code&gt;systemd-timesyncd&lt;/code&gt; or conservative NTP configurations may fail to correct a multi-day offset automatically—or wait for a manual jump—leaving your clock stuck in the past.&lt;/p&gt;
+&lt;p&gt;This guide walks through diagnosing and fixing the clock on &lt;strong&gt;Debian 12 (Bookworm)&lt;/strong&gt; and &lt;strong&gt;Debian 13 (Trixie)&lt;/strong&gt; using official Debian tools (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Checking the current clock and NTP status with &lt;code&gt;timedatectl&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Stepping the clock close to real time (including when UDP port 123 is blocked)&lt;/li&gt;
+&lt;li&gt;Enabling and verifying &lt;code&gt;systemd-timesyncd&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Switching to &lt;code&gt;chrony&lt;/code&gt; for VMs and servers that drift or suspend often&lt;/li&gt;
+&lt;li&gt;Saving the corrected time to the hardware clock (RTC)&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/debian-fix-date-time/01-debian-wiki-ntp.png&quot; alt=&quot;Debian Wiki NTP documentation page&quot; /&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-check-the-current-clock-and-sync-status&quot;&gt;1. Check the current clock and sync status&lt;/h2&gt;
+&lt;p&gt;Start by inspecting what Debian thinks the current date, timezone, and NTP synchronization status are:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;date -R
+timedatectl status
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/debian-fix-date-time/02-debian-manpage-timedatectl.png&quot; alt=&quot;Debian Trixie manpage for timedatectl(1)&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Look closely at three lines in the &lt;code&gt;timedatectl status&lt;/code&gt; output:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;Local time&lt;/code&gt; / &lt;code&gt;Universal time&lt;/code&gt;&lt;/strong&gt;: Confirms how many days behind the system clock is.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;System clock synchronized&lt;/code&gt;&lt;/strong&gt;: If this says &lt;code&gt;no&lt;/code&gt;, background NTP sync is not currently locked on.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;NTP service&lt;/code&gt;&lt;/strong&gt;: If this says &lt;code&gt;inactive&lt;/code&gt; or &lt;code&gt;n/a&lt;/code&gt;, either &lt;code&gt;systemd-timesyncd&lt;/code&gt; is disabled or no NTP client package is installed.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-step-the-clock-close-to-the-current-time-first&quot;&gt;2. Step the clock close to the current time first&lt;/h2&gt;
+&lt;p&gt;When the system clock is days behind, background daemons often cannot (or will not) slew the clock smoothly, and &lt;code&gt;apt&lt;/code&gt; or DNSSEC may fail until the date is roughly right. Bring the clock close to the actual time first.&lt;/p&gt;
+&lt;h3 id=&quot;option-a-set-the-approximate-date-and-time-manually&quot;&gt;Option A: Set the approximate date and time manually&lt;/h3&gt;
+&lt;p&gt;If NTP is currently enabled, &lt;code&gt;timedatectl set-time&lt;/code&gt; will refuse to run until you turn NTP off temporarily:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo timedatectl set-ntp false
+sudo timedatectl set-time &amp;quot;2026-12-07 05:25:00&amp;quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Replace &lt;code&gt;&quot;2026-12-07 05:25:00&quot;&lt;/code&gt; with the current local date and time (or pass &lt;code&gt;--adjust-system-clock&lt;/code&gt; if needed).&lt;/p&gt;
+&lt;h3 id=&quot;option-b-pull-the-date-from-an-http-header-if-udp-123-is-blocked&quot;&gt;Option B: Pull the date from an HTTP header (if UDP 123 is blocked)&lt;/h3&gt;
+&lt;p&gt;If you are behind a corporate firewall or cloud security group that blocks outbound &lt;strong&gt;UDP port 123&lt;/strong&gt; (NTP), you can bootstrap the clock over standard HTTP (port 80) from a trusted header:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo date -s &amp;quot;$(curl -s --head http://deb.debian.org | grep -i &amp;#39;^Date:&amp;#39; | cut -d&amp;#39; &amp;#39; -f 3-)&amp;quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Once the date is within a few minutes of reality, &lt;code&gt;apt update&lt;/code&gt; will stop throwing &lt;code&gt;Release file ... is not valid yet&lt;/code&gt; errors.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-enable-automatic-sync-with-systemd-timesyncd-debian-default&quot;&gt;3. Enable automatic sync with &lt;code&gt;systemd-timesyncd&lt;/code&gt; (Debian default)&lt;/h2&gt;
+&lt;p&gt;For most desktops, laptops, and lightweight VPS instances, Debian’s built-in &lt;strong&gt;&lt;code&gt;systemd-timesyncd&lt;/code&gt;&lt;/strong&gt; SNTP client is enough once enabled.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/debian-fix-date-time/03-debian-manpage-systemd-timesyncd.png&quot; alt=&quot;Debian Trixie manpage for systemd-timesyncd.service(8)&quot; /&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;Make sure &lt;code&gt;systemd-timesyncd&lt;/code&gt; is installed and running:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo apt update
+sudo apt install -y systemd-timesyncd
+sudo systemctl enable --now systemd-timesyncd
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Turn on NTP synchronization via &lt;code&gt;timedatectl&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo timedatectl set-ntp true
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;(Optional) Check &lt;code&gt;/etc/systemd/timesyncd.conf&lt;/code&gt; to make sure valid Debian NTP pools are configured under &lt;code&gt;[Time]&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;ini&quot;&gt;[Time]
+NTP=0.debian.pool.ntp.org 1.debian.pool.ntp.org
+FallbackNTP=2.debian.pool.ntp.org 3.debian.pool.ntp.org
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Restart the service and verify synchronization after 30–60 seconds:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo systemctl restart systemd-timesyncd
+timedatectl status
+timedatectl timesync-status
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;When healthy, &lt;code&gt;timedatectl status&lt;/code&gt; reports &lt;code&gt;System clock synchronized: yes&lt;/code&gt; and &lt;code&gt;NTP service: active&lt;/code&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-switch-to-chrony-for-vms-and-servers&quot;&gt;4. Switch to &lt;code&gt;chrony&lt;/code&gt; for VMs and servers&lt;/h2&gt;
+&lt;p&gt;If your Debian system is a virtual machine that frequently suspends, restores from snapshots, or drifts heavily, &lt;strong&gt;&lt;code&gt;chrony&lt;/code&gt;&lt;/strong&gt; is much more resilient than &lt;code&gt;systemd-timesyncd&lt;/code&gt;.&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Important:&lt;/strong&gt; Never run &lt;code&gt;systemd-timesyncd&lt;/code&gt; and &lt;code&gt;chrony&lt;/code&gt; at the same time—they will fight over the kernel clock. Disable &lt;code&gt;systemd-timesyncd&lt;/code&gt; before installing &lt;code&gt;chrony&lt;/code&gt;.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&quot;/media/debian-fix-date-time/04-debian-manpage-chronyc.png&quot; alt=&quot;Debian Trixie manpage for chronyc(1)&quot; /&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;Stop and disable &lt;code&gt;systemd-timesyncd&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo systemctl disable --now systemd-timesyncd
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Install and start &lt;code&gt;chrony&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo apt update
+sudo apt install -y chrony
+sudo systemctl enable --now chrony
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Check &lt;code&gt;/etc/chrony/chrony.conf&lt;/code&gt; for the &lt;strong&gt;&lt;code&gt;makestep&lt;/code&gt;&lt;/strong&gt; directive, which allows &lt;code&gt;chronyd&lt;/code&gt; to step the clock immediately on startup if the offset exceeds 1 second during the first three updates:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;text&quot;&gt;makestep 1.0 3
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;Force an immediate step right now and verify tracking:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo chronyc makestep
+chronyc tracking
+chronyc sources -v
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Look for &lt;code&gt;Leap status : Normal&lt;/code&gt; and a small &lt;code&gt;System time&lt;/code&gt; offset in &lt;code&gt;chronyc tracking&lt;/code&gt;, and a &lt;code&gt;^*&lt;/code&gt; marker next to the active upstream server in &lt;code&gt;chronyc sources -v&lt;/code&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-persist-to-the-hardware-clock-rtc-and-check-common-gotchas&quot;&gt;5. Persist to the hardware clock (RTC) and check common gotchas&lt;/h2&gt;
+&lt;p&gt;Once the Linux system clock is accurate, write it back to the hardware RTC (CMOS clock) so the machine does not boot several days behind again on the next restart:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;sudo hwclock --systohc
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;If synchronization still fails after these steps, check:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Timezone vs. clock drift&lt;/strong&gt;: If the minutes and seconds are right but the hour or day looks wrong, check your timezone with &lt;code&gt;timedatectl list-timezones&lt;/code&gt; and set it with &lt;code&gt;sudo timedatectl set-timezone &amp;lt;Region/City&amp;gt;&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Firewall rules on UDP 123&lt;/strong&gt;: Both &lt;code&gt;systemd-timesyncd&lt;/code&gt; and &lt;code&gt;chrony&lt;/code&gt; require outbound &lt;strong&gt;UDP port 123&lt;/strong&gt; to reach &lt;code&gt;*.debian.pool.ntp.org&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Container environments&lt;/strong&gt;: Inside unprivileged containers (LXC/Docker), the kernel clock is shared with the host—fix the date and time on the host machine instead.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>How to Pull main or master and Commit to a New Branch in Google Antigravity</title>
         <published>2026-12-07T05:05:00+00:00</published>
