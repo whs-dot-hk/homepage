@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — 317 Works Across All Eras — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — 317 Works Across All Eras{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell cm-shell" id="cm-app">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">Classical Music</span>
+    </nav>
+    <div class="cm-top-actions">
+      <button type="button" class="cm-shuffle-btn" id="cm-random-btn">
+        <span aria-hidden="true">♪</span> Play Random Piece
+      </button>
+    </div>
+  </div>
+
+  <section class="euclid-hero cm-hero">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Interactive Repertoire Archive · c. 1150 – Present</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong id="cm-stat-total">317</strong> Works</span>
+        <span class="euclid-stat-pill"><strong>7</strong> Historical Eras</span>
+        <span class="euclid-stat-pill"><strong>Web Audio</strong> Playable Samples</span>
+      </div>
+    </div>
+    <div class="cm-hero-stage" aria-hidden="true">
+      <div class="cm-hero-staff">
+        <span class="cm-clef">𝄞</span>
+        <div class="cm-hero-meta">
+          <span class="cm-hero-era-span">Medieval · Renaissance · Baroque · Classical · Romantic · 20th C. · Contemporary</span>
+          <span class="cm-hero-sub">Polyphonic Theme Synthesizer · Click any work to audition</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cm-controls" aria-label="Filter and search classical works">
+    <div class="cm-search-row">
+      <input
+        id="cm-search"
+        class="cm-search-input"
+        type="search"
+        placeholder="Search by title, composer, catalog (BWV, K., Op.), key, or genre…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search classical music database"
+      >
+      <select id="cm-genre-filter" class="cm-select" aria-label="Filter by genre">
+        <option value="all">All Genres</option>
+      </select>
+      <select id="cm-timbre-filter" class="cm-select" aria-label="Filter by instrument timbre">
+        <option value="all">All Instruments</option>
+        <option value="orchestra">Full Orchestra</option>
+        <option value="piano">Piano</option>
+        <option value="strings">Strings</option>
+        <option value="choir">Choir / Vocal</option>
+        <option value="chamber">Chamber / Winds</option>
+        <option value="harpsichord">Harpsichord</option>
+        <option value="organ">Pipe Organ</option>
+        <option value="brass">Brass</option>
+        <option value="lute">Lute / Guitar</option>
+        <option value="celesta">Celesta / Percussion</option>
+      </select>
+      <select id="cm-sort" class="cm-select" aria-label="Sort works">
+        <option value="era">Sort: Era &amp; Year</option>
+        <option value="year-asc">Sort: Year (Oldest)</option>
+        <option value="year-desc">Sort: Year (Newest)</option>
+        <option value="composer">Sort: Composer A–Z</option>
+        <option value="title">Sort: Title A–Z</option>
+      </select>
+      <button type="button" class="cm-clear-btn" id="cm-clear-btn">Reset</button>
+    </div>
+
+    <div class="cm-era-tabs" id="cm-era-tabs" role="tablist" aria-label="Filter by historical era">
+      <button type="button" class="cm-era-chip is-active" data-era="all" role="tab" aria-selected="true">All Eras <span class="cm-chip-count" id="cm-count-all">317</span></button>
+      <button type="button" class="cm-era-chip" data-era="Medieval" role="tab" aria-selected="false">Medieval <span class="cm-chip-count" id="cm-count-Medieval">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="Renaissance" role="tab" aria-selected="false">Renaissance <span class="cm-chip-count" id="cm-count-Renaissance">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="Baroque" role="tab" aria-selected="false">Baroque <span class="cm-chip-count" id="cm-count-Baroque">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="Classical" role="tab" aria-selected="false">Classical <span class="cm-chip-count" id="cm-count-Classical">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="Romantic" role="tab" aria-selected="false">Romantic <span class="cm-chip-count" id="cm-count-Romantic">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="20th Century" role="tab" aria-selected="false">20th Century <span class="cm-chip-count" id="cm-count-20th Century">0</span></button>
+      <button type="button" class="cm-era-chip" data-era="Contemporary" role="tab" aria-selected="false">Contemporary <span class="cm-chip-count" id="cm-count-Contemporary">0</span></button>
+    </div>
+
+    <div class="cm-status-row">
+      <p class="cm-results-count" id="cm-results-count">Loading classical music database…</p>
+    </div>
+  </section>
+
+  <section aria-label="Classical music catalog">
+    <div class="cm-grid" id="cm-grid"></div>
+  </section>
+</div>
+
+<div class="cm-player-bar" id="cm-player-bar" hidden aria-live="polite">
+  <div class="cm-player-inner">
+    <div class="cm-player-info">
+      <span class="cm-player-era" id="cm-player-era">Era</span>
+      <div class="cm-player-text">
+        <strong class="cm-player-title" id="cm-player-title">Select a piece to play</strong>
+        <span class="cm-player-composer" id="cm-player-composer">—</span>
+      </div>
+    </div>
+
+    <div class="cm-player-controls">
+      <button type="button" class="cm-ctrl-btn" id="cm-prev-btn" aria-label="Previous piece" title="Previous">⏮</button>
+      <button type="button" class="cm-ctrl-btn cm-ctrl-play" id="cm-play-pause-btn" aria-label="Play or Pause" title="Play / Pause">▶</button>
+      <button type="button" class="cm-ctrl-btn" id="cm-next-btn" aria-label="Next piece" title="Next">⏭</button>
+      <button type="button" class="cm-ctrl-btn" id="cm-stop-btn" aria-label="Stop playback" title="Stop">■</button>
+    </div>
+
+    <div class="cm-player-progress-wrap">
+      <span class="cm-time" id="cm-time-current">0:00</span>
+      <div class="cm-progress-track" id="cm-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cm-progress-fill" id="cm-progress-fill"></div>
+      </div>
+      <span class="cm-time" id="cm-time-total">0:00</span>
+    </div>
+
+    <div class="cm-player-viz-wrap">
+      <canvas id="cm-viz" class="cm-viz" width="120" height="32" aria-hidden="true"></canvas>
+      <label class="cm-vol-label" aria-label="Volume">
+        <span aria-hidden="true">🔊</span>
+        <input type="range" id="cm-volume" class="cm-volume" min="0" max="1" step="0.05" value="0.75">
+      </label>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/classical/classical-db.js" defer></script>
+{% endblock %}
