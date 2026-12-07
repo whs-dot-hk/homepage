@@ -5,8 +5,156 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-07T05:25:00+00:00</updated>
+    <updated>2026-12-07T06:20:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features</title>
+        <published>2026-12-07T06:20:00+00:00</published>
+        <updated>2026-12-07T06:20:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/sdcpp-webui-character-lora/"/>
+        <id>/ai/sdcpp-webui-character-lora/</id>
+        
+        <content type="html" xml:base="/ai/sdcpp-webui-character-lora/">&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; is best known for its fast, zero-Python C/C++ CLI (&lt;code&gt;sd-cli&lt;/code&gt;), but its release archives also ship &lt;strong&gt;&lt;code&gt;sd-server&lt;/code&gt;&lt;/strong&gt;—an HTTP server with an embedded, lightweight Vue + Vite browser interface called &lt;strong&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/sdcpp-webui&quot;&gt;&lt;code&gt;sdcpp-webui&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt;. You get a clean web workspace for text-to-image, img2img, inpainting, ControlNet, LoRA stacking, Hires Fix, VAE tiling, and DGL scripting without installing PyTorch or Conda.&lt;/p&gt;
+&lt;p&gt;This step-by-step tutorial walks through every part of &lt;code&gt;sdcpp-webui&lt;/code&gt; to generate an anime-style cyberpunk character using stacked LoRAs (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Organizing your &lt;code&gt;models/&lt;/code&gt; and &lt;code&gt;loras/&lt;/code&gt; directories&lt;/li&gt;
+&lt;li&gt;Starting &lt;code&gt;sd-server&lt;/code&gt; and opening the Web UI&lt;/li&gt;
+&lt;li&gt;Selecting a recipe and model components&lt;/li&gt;
+&lt;li&gt;Stacking character and style LoRAs&lt;/li&gt;
+&lt;li&gt;Writing the character prompt, negative prompt, and media inputs (&lt;code&gt;Init Image&lt;/code&gt;, &lt;code&gt;Mask Image&lt;/code&gt;, &lt;code&gt;Control Image&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Configuring aspect ratio, resolution, sampling method, scheduler, and CFG&lt;/li&gt;
+&lt;li&gt;Using Settings, Prompt Enhancement, Live Preview, VAE Tiling, Hires Fix, and DGL&lt;/li&gt;
+&lt;li&gt;Generating and downloading the final character image&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-organize-your-models-directory&quot;&gt;1. Organize your &lt;code&gt;models/&lt;/code&gt; directory&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;sd-server&lt;/code&gt; scans a root directory (defaulting to &lt;code&gt;./models&lt;/code&gt;) and groups files by subfolder name, matched case-insensitively. It also recognizes Automatic1111/Forge folder names so you can point &lt;code&gt;--model-dir&lt;/code&gt; at an existing collection without duplicating weights:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Component&lt;/th&gt;&lt;th&gt;Primary folder&lt;/th&gt;&lt;th&gt;A1111/Forge alias&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Checkpoints&lt;/td&gt;&lt;td&gt;&lt;code&gt;checkpoints/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Stable-diffusion/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Diffusion models (FLUX, Wan, etc.)&lt;/td&gt;&lt;td&gt;&lt;code&gt;diffusion_models/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Text encoders (CLIP-L, T5-XXL, LLM)&lt;/td&gt;&lt;td&gt;&lt;code&gt;text_encoders/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;VAE / TAE&lt;/td&gt;&lt;td&gt;&lt;code&gt;vae/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;VAE/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;LoRAs&lt;/td&gt;&lt;td&gt;&lt;code&gt;loras/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Lora/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;ControlNet&lt;/td&gt;&lt;td&gt;&lt;code&gt;controlnet/&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ControlNet/&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;For an SDXL character workflow with LoRAs, a minimal layout looks like this:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;text&quot;&gt;models/
+├── checkpoints/
+│   └── illustriousXL_v20.safetensors
+├── vae/
+│   └── sdxl_vae.safetensors
+├── loras/
+│   ├── cyberpunk_courier_char.safetensors
+│   └── cel_shading_style.safetensors
+└── controlnet/
+    └── control_v11p_sd15_openpose.safetensors
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-start-sd-server-and-open-the-web-ui&quot;&gt;2. Start &lt;code&gt;sd-server&lt;/code&gt; and open the Web UI&lt;/h2&gt;
+&lt;p&gt;Extract the &lt;code&gt;stable-diffusion.cpp&lt;/code&gt; release archive (or your local build) and launch &lt;code&gt;sd-server&lt;/code&gt; pointing at your model directory:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;# Linux / macOS
+./sd-server --model-dir ./models
+
+# Optional: point to a separate LoRA directory or expose on LAN with an API key
+./sd-server --model-dir ./models --lora-model-dir ./loras --listen-ip 0.0.0.0 --port 1234 --api-key my-secret-key
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;On Windows, run &lt;code&gt;.\start-server.bat&lt;/code&gt; or &lt;code&gt;.\sd-server.exe --model-dir .\models&lt;/code&gt;. Once the server prints that it is listening, open &lt;strong&gt;&lt;code&gt;http://127.0.0.1:1234/&lt;/code&gt;&lt;/strong&gt; in your browser.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/01-webui-overview.png&quot; alt=&quot;sdcpp-webui main workspace overview showing prompt box, media inputs, and toolbar pills&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;The top bar shows the &lt;strong&gt;Online&lt;/strong&gt; status indicator, theme toggle, &lt;strong&gt;DGL&lt;/strong&gt; editor button, and &lt;strong&gt;Settings&lt;/strong&gt;. The main card holds your &lt;strong&gt;Media inputs&lt;/strong&gt; (&lt;code&gt;Init Image&lt;/code&gt;, &lt;code&gt;Mask Image&lt;/code&gt;, &lt;code&gt;Control Image&lt;/code&gt;), &lt;strong&gt;Prompt&lt;/strong&gt;, &lt;strong&gt;Negative prompt&lt;/strong&gt;, and the bottom toolbar pills (&lt;strong&gt;Model&lt;/strong&gt;, &lt;strong&gt;LoRA&lt;/strong&gt;, &lt;strong&gt;Resolution&lt;/strong&gt;, &lt;strong&gt;Sampling&lt;/strong&gt;, &lt;strong&gt;Batch &amp;amp; Seed&lt;/strong&gt;, &lt;strong&gt;More&lt;/strong&gt;, and &lt;strong&gt;Generate&lt;/strong&gt;).&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-select-a-recipe-and-model-components&quot;&gt;3. Select a Recipe and Model Components&lt;/h2&gt;
+&lt;p&gt;Click the &lt;strong&gt;Model&lt;/strong&gt; pill at the bottom left of the prompt card to open the &lt;strong&gt;Model&lt;/strong&gt; modal.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Choose a &lt;strong&gt;Recipe&lt;/strong&gt; (for example, &lt;code&gt;SDXL Checkpoint · builtin&lt;/code&gt;, &lt;code&gt;SD 1.5 Checkpoint&lt;/code&gt;, or &lt;code&gt;FLUX.1-dev&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;Keep &lt;strong&gt;Apply recipe defaults&lt;/strong&gt; checked if you want the UI to populate recommended steps, sampler, scheduler, and resolution for that architecture.&lt;/li&gt;
+&lt;li&gt;Pick your &lt;strong&gt;Checkpoint *&lt;/strong&gt; (required fields are marked with &lt;code&gt;*&lt;/code&gt;), and optionally choose an external &lt;strong&gt;VAE&lt;/strong&gt; or &lt;strong&gt;ControlNet&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;If you add new &lt;code&gt;.safetensors&lt;/code&gt; or &lt;code&gt;.gguf&lt;/code&gt; files while the server is running, click &lt;strong&gt;Refresh files &amp;amp; recipes&lt;/strong&gt; to rescan without restarting &lt;code&gt;sd-server&lt;/code&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/02-model-recipe-selector.png&quot; alt=&quot;Model and recipe selection dialog in sdcpp-webui&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Click &lt;strong&gt;Done&lt;/strong&gt; when your model components are selected.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-stack-character-and-style-loras&quot;&gt;4. Stack Character and Style LoRAs&lt;/h2&gt;
+&lt;p&gt;Unlike AUTOMATIC1111, &lt;strong&gt;&lt;code&gt;sdcpp-webui&lt;/code&gt; does not parse inline &lt;code&gt;&amp;lt;lora:name:weight&amp;gt;&lt;/code&gt; tags in the prompt box&lt;/strong&gt; when talking to the native &lt;code&gt;/sdcpp/v1/img_gen&lt;/code&gt; endpoint. Instead, LoRAs are managed cleanly through the &lt;strong&gt;LoRA&lt;/strong&gt; modal:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Click the &lt;strong&gt;LoRA&lt;/strong&gt; pill next to the model selector.&lt;/li&gt;
+&lt;li&gt;Click &lt;strong&gt;Add LoRA&lt;/strong&gt;, pick your character LoRA (e.g., &lt;code&gt;cyberpunk_courier_char.safetensors&lt;/code&gt;), and set its &lt;strong&gt;Strength&lt;/strong&gt; (e.g., &lt;code&gt;0.85&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;Click &lt;strong&gt;Add LoRA&lt;/strong&gt; again to stack a style LoRA (e.g., &lt;code&gt;cel_shading_style.safetensors&lt;/code&gt;) at &lt;code&gt;0.60&lt;/code&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/03-lora-selector.png&quot; alt=&quot;LoRA selection modal with two stacked LoRAs and individual strength controls&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;LoRA selections and weights are saved per recipe in your browser and applied dynamically on generation &lt;strong&gt;without reloading the base checkpoint&lt;/strong&gt;. Once closed, the toolbar pill updates to &lt;code&gt;LoRA · 2&lt;/code&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-write-your-character-prompt-negative-prompt-and-media-inputs&quot;&gt;5. Write Your Character Prompt, Negative Prompt, and Media Inputs&lt;/h2&gt;
+&lt;p&gt;Back in the main composer, enter your positive prompt and expand &lt;strong&gt;Negative prompt&lt;/strong&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Prompt:&lt;/strong&gt;
+&lt;code&gt;1girl, solo, cyberpunk street courier, silver-white bob-cut hair, subtle freckles, cropped slate-blue techwear jacket with glowing cyan trim, sleek messenger satchel, rain-slicked neon alley rooftop at dusk, soft rim lighting, cel-shaded, masterpiece, best quality&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Negative prompt:&lt;/strong&gt;
+&lt;code&gt;lowres, bad anatomy, bad hands, text, watermark, blurry, extra fingers&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;optional-media-inputs-img2img-inpainting-controlnet&quot;&gt;Optional Media Inputs (Img2Img, Inpainting, ControlNet)&lt;/h3&gt;
+&lt;p&gt;Above the prompt area, &lt;strong&gt;Media inputs&lt;/strong&gt; gives you one-click upload slots depending on your active recipe:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Init Image&lt;/strong&gt;: Turns the run into &lt;strong&gt;Image-to-Image (img2img)&lt;/strong&gt;, letting you upload a rough character sketch or pose and control how much it changes via &lt;code&gt;strength&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Mask Image&lt;/strong&gt;: Enables &lt;strong&gt;inpainting&lt;/strong&gt; over a specific region of the &lt;code&gt;Init Image&lt;/code&gt; (such as fixing hands, changing outfits, or swapping expressions).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Control Image&lt;/strong&gt;: Appears when a ControlNet model is loaded (or with Flux Canny/Depth recipes) to lock character pose, edges, or depth.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you configured an OpenAI-compatible LLM in Settings, clicking &lt;strong&gt;Enhance&lt;/strong&gt; in the bottom-right of the prompt box will expand a short character idea into a detailed visual description.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;6-configure-aspect-ratio-resolution-sampling-and-seed&quot;&gt;6. Configure Aspect Ratio, Resolution, Sampling, and Seed&lt;/h2&gt;
+&lt;h3 id=&quot;aspect-ratio-resolution&quot;&gt;Aspect Ratio &amp;amp; Resolution&lt;/h3&gt;
+&lt;p&gt;Click the resolution pill (e.g., &lt;code&gt;1:1 · 1024 × 1024&lt;/code&gt;) to open &lt;strong&gt;Aspect Ratio &amp;amp; Resolution&lt;/strong&gt;. For a vertical character portrait:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Select &lt;strong&gt;&lt;code&gt;3:4&lt;/code&gt;&lt;/strong&gt; under &lt;strong&gt;Aspect Ratio&lt;/strong&gt; (or &lt;strong&gt;&lt;code&gt;2:3&lt;/code&gt;&lt;/strong&gt; for a taller framing).&lt;/li&gt;
+&lt;li&gt;Pick a pixel budget tier such as &lt;strong&gt;&lt;code&gt;1 MP · ~1K&lt;/code&gt;&lt;/strong&gt; (&lt;code&gt;768 × 1024&lt;/code&gt; at 3:4) or enter exact multiples of 8 px in &lt;strong&gt;Width (px)&lt;/strong&gt; and &lt;strong&gt;Height (px)&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;Use &lt;strong&gt;Swap width &amp;amp; height&lt;/strong&gt; to flip between portrait and landscape at any time.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/04-aspect-ratio-resolution.png&quot; alt=&quot;Aspect Ratio and Resolution modal in sdcpp-webui&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;sample-guidance&quot;&gt;Sample &amp;amp; Guidance&lt;/h3&gt;
+&lt;p&gt;Click the sampling pill (&lt;code&gt;karras · euler_a · CFG 7 · 28 steps&lt;/code&gt;) to open &lt;strong&gt;Sample &amp;amp; Guidance&lt;/strong&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Scheduler&lt;/strong&gt;: &lt;code&gt;karras&lt;/code&gt; (great for SDXL/SD 1.5; use &lt;code&gt;discrete&lt;/code&gt; or &lt;code&gt;simple&lt;/code&gt; for FLUX).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Method&lt;/strong&gt;: &lt;code&gt;euler_a&lt;/code&gt; (or &lt;code&gt;dpm++2m&lt;/code&gt; for sharper details).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Steps&lt;/strong&gt;: &lt;code&gt;28&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Guidance → CFG Scale&lt;/strong&gt;: &lt;code&gt;7&lt;/code&gt; (for distilled models like FLUX.1-dev, set CFG to &lt;code&gt;1.0&lt;/code&gt; and adjust &lt;strong&gt;Distilled Guidance&lt;/strong&gt; under &lt;strong&gt;Show extras&lt;/strong&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Click &lt;strong&gt;Show extras&lt;/strong&gt; inside this dialog when you need &lt;strong&gt;CLIP Skip&lt;/strong&gt; (common for anime checkpoints, e.g., &lt;code&gt;2&lt;/code&gt;), &lt;strong&gt;Eta&lt;/strong&gt;, &lt;strong&gt;Flow Shift&lt;/strong&gt;, &lt;strong&gt;Shifted Timestep&lt;/strong&gt;, or &lt;strong&gt;Skip-Layer Guidance (SLG)&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/05-sample-and-guidance.png&quot; alt=&quot;Sample and Guidance modal showing Scheduler, Method, Steps, and CFG Scale&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;batch-count-seed-and-more&quot;&gt;Batch Count, Seed, and More (&lt;code&gt;...&lt;/code&gt;)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Click &lt;strong&gt;&lt;code&gt;1 image · Random&lt;/code&gt;&lt;/strong&gt; to set &lt;strong&gt;Batch Count&lt;/strong&gt; (generate multiple variations at once) or lock a specific &lt;strong&gt;Seed&lt;/strong&gt; to iterate on the same character composition.&lt;/li&gt;
+&lt;li&gt;Click &lt;strong&gt;&lt;code&gt;More ...&lt;/code&gt;&lt;/strong&gt; to access &lt;strong&gt;Hires Fix&lt;/strong&gt; (two-pass latent or model-backed upscaling with &lt;code&gt;4x-UltraSharp&lt;/code&gt;, &lt;code&gt;Lanczos&lt;/code&gt;, or &lt;code&gt;Latent&lt;/code&gt;), &lt;strong&gt;Cache&lt;/strong&gt; acceleration (&lt;code&gt;DBCache&lt;/code&gt;, &lt;code&gt;TaylorSeer&lt;/code&gt;, &lt;code&gt;Cache-DIT&lt;/code&gt;), and recipe-specific options.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;7-explore-settings-prompt-enhancement-live-preview-and-vae-tiling&quot;&gt;7. Explore Settings, Prompt Enhancement, Live Preview, and VAE Tiling&lt;/h2&gt;
+&lt;p&gt;Click &lt;strong&gt;Settings&lt;/strong&gt; in the top-right header to configure global server and quality-of-life features:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Theme &amp;amp; Connection&lt;/strong&gt;: Switch between Light, Dark, or Device theme; set &lt;strong&gt;Base URL&lt;/strong&gt; (if connecting to a remote &lt;code&gt;sd-server&lt;/code&gt;) and &lt;strong&gt;Server API Key&lt;/strong&gt; (for &lt;code&gt;--api-key&lt;/code&gt; protected servers).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Output &amp;amp; Queue&lt;/strong&gt;: Choose &lt;strong&gt;Output Format&lt;/strong&gt; (&lt;code&gt;png&lt;/code&gt;, &lt;code&gt;jpeg&lt;/code&gt;, or &lt;code&gt;webp&lt;/code&gt;), &lt;strong&gt;Output Compression&lt;/strong&gt;, &lt;strong&gt;Queue Limit&lt;/strong&gt;, and &lt;strong&gt;Job Poll Interval (ms)&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Prompt Enhancement&lt;/strong&gt;: Point &lt;code&gt;sdcpp-webui&lt;/code&gt; at any OpenAI-compatible &lt;code&gt;/v1&lt;/code&gt; endpoint (such as a local &lt;code&gt;llama.cpp&lt;/code&gt; server) to power the &lt;strong&gt;Enhance&lt;/strong&gt; button with custom system prompt presets.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/06-settings-and-features.png&quot; alt=&quot;Settings page in sdcpp-webui showing connection, output format, and prompt enhancement options&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Scroll down in &lt;strong&gt;Settings&lt;/strong&gt; for two essential performance and monitoring controls:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Live Preview&lt;/strong&gt;: Set &lt;strong&gt;Preview Mode&lt;/strong&gt; (&lt;code&gt;none&lt;/code&gt;, &lt;code&gt;proj&lt;/code&gt;, &lt;code&gt;tae&lt;/code&gt;, or &lt;code&gt;vae&lt;/code&gt;) and &lt;strong&gt;Interval (steps)&lt;/strong&gt; to watch your character emerge step by step during sampling.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Notifications&lt;/strong&gt;: Enable &lt;strong&gt;Notify me when generation finishes&lt;/strong&gt; to get a browser alert when a long render completes in a background tab.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;VAE Tiling&lt;/strong&gt;: Enable &lt;strong&gt;Enabled&lt;/strong&gt; (and tune &lt;strong&gt;Tile Width/Height (px)&lt;/strong&gt; and &lt;strong&gt;Target Overlap&lt;/strong&gt;) to decode high-resolution images in tiles and prevent out-of-memory errors on lower-VRAM GPUs.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/07-vae-tiling-and-preview.png&quot; alt=&quot;Settings lower section showing Prompt Enhancement presets, Live Preview, Notifications, and VAE Tiling&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;bonus-built-in-dgl-editor&quot;&gt;Bonus: Built-in DGL Editor&lt;/h3&gt;
+&lt;p&gt;Click &lt;strong&gt;DGL&lt;/strong&gt; in the top bar to open the &lt;strong&gt;Diffusion Graph Language&lt;/strong&gt; script editor. You can write, save, and run multi-stage pipelines (loading models, running LoRAs, chaining upscalers, and saving outputs to &lt;code&gt;output/&lt;/code&gt;) directly from the browser while sharing cached weights with the Web UI.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;8-generate-and-inspect-your-character-image&quot;&gt;8. Generate and Inspect Your Character Image&lt;/h2&gt;
+&lt;p&gt;With your recipe, checkpoint, stacked LoRAs, prompt, &lt;code&gt;3:4&lt;/code&gt; (&lt;code&gt;768 × 1024&lt;/code&gt;) resolution, and sampling settings ready, click &lt;strong&gt;Generate&lt;/strong&gt; (or press &lt;code&gt;Ctrl + Enter&lt;/code&gt; / &lt;code&gt;Cmd + Enter&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;During generation, the status bar displays the active stage (prompt encoding, sampling step progress, and VAE decoding) and elapsed time. When finished, your character appears in the central canvas with &lt;strong&gt;Details&lt;/strong&gt; (to inspect all effective generation metadata) and &lt;strong&gt;Download&lt;/strong&gt; buttons:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-webui/08-character-generated.png&quot; alt=&quot;Completed cyberpunk street courier character generated inside sdcpp-webui&quot; /&gt;&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>How to Fix Debian System Date and Time When It Is a Few Days Behind</title>
         <published>2026-12-07T05:25:00+00:00</published>

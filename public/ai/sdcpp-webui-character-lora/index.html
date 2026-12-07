@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features — WHS</title>
+  <meta name="description" content="Complete walkthrough of leejet/stable-diffusion.cpp&#39;s built-in Web UI (sdcpp-webui): setting up model folders, launching sd-server, stacking character and style LoRAs, tuning samplers, img2img, VAE tiling, DGL, and generating a character image.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features">
+  <meta property="og:description" content="Complete walkthrough of leejet/stable-diffusion.cpp&#39;s built-in Web UI (sdcpp-webui): setting up model folders, launching sd-server, stacking character and style LoRAs, tuning samplers, img2img, VAE tiling, DGL, and generating a character image.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features",
+  "description": "Complete walkthrough of leejet/stable-diffusion.cpp's built-in Web UI (sdcpp-webui): setting up model folders, launching sd-server, stacking character and style LoRAs, tuning samplers, img2img, VAE tiling, DGL, and generating a character image.",
+  "datePublished": "2026-12-07T06:20:00Z",
+  "dateModified": "2026-12-07T06:20:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" >Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" aria-current="page">AI</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/hong-kong/" >Hong Kong</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/business/" >Business</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/psychology/" >Psychology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/euclids-element/" >Euclid&#39;s Element</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/cangjie-daily/" >Cangjie Daily</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/japanese-n5/" >Japanese N5</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Complete walkthrough of leejet/stable-diffusion.cpp&#39;s built-in Web UI (sdcpp-webui): setting up model folders, launching sd-server, stacking character and style LoRAs, tuning samplers, img2img, VAE tiling, DGL, and generating a character image.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-12-07">Dec 07, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>7 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-organize-your-models-directory">1. Organize your models/ directory</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-start-sd-server-and-open-the-web-ui">2. Start sd-server and open the Web UI</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-select-a-recipe-and-model-components">3. Select a Recipe and Model Components</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-stack-character-and-style-loras">4. Stack Character and Style LoRAs</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#5-write-your-character-prompt-negative-prompt-and-media-inputs">5. Write Your Character Prompt, Negative Prompt, and Media Inputs</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#6-configure-aspect-ratio-resolution-sampling-and-seed">6. Configure Aspect Ratio, Resolution, Sampling, and Seed</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#7-explore-settings-prompt-enhancement-live-preview-and-vae-tiling">7. Explore Settings, Prompt Enhancement, Live Preview, and VAE Tiling</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#8-generate-and-inspect-your-character-image">8. Generate and Inspect Your Character Image</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p><a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/stable-diffusion.cpp"><code>stable-diffusion.cpp</code></a> is best known for its fast, zero-Python C/C++ CLI (<code>sd-cli</code>), but its release archives also ship <strong><code>sd-server</code></strong>—an HTTP server with an embedded, lightweight Vue + Vite browser interface called <strong><a rel="noopener noreferrer external" target="_blank" href="https://github.com/leejet/sdcpp-webui"><code>sdcpp-webui</code></a></strong>. You get a clean web workspace for text-to-image, img2img, inpainting, ControlNet, LoRA stacking, Hires Fix, VAE tiling, and DGL scripting without installing PyTorch or Conda.</p>
+<p>This step-by-step tutorial walks through every part of <code>sdcpp-webui</code> to generate an anime-style cyberpunk character using stacked LoRAs (click any screenshot to zoom in):</p>
+<ol>
+<li>Organizing your <code>models/</code> and <code>loras/</code> directories</li>
+<li>Starting <code>sd-server</code> and opening the Web UI</li>
+<li>Selecting a recipe and model components</li>
+<li>Stacking character and style LoRAs</li>
+<li>Writing the character prompt, negative prompt, and media inputs (<code>Init Image</code>, <code>Mask Image</code>, <code>Control Image</code>)</li>
+<li>Configuring aspect ratio, resolution, sampling method, scheduler, and CFG</li>
+<li>Using Settings, Prompt Enhancement, Live Preview, VAE Tiling, Hires Fix, and DGL</li>
+<li>Generating and downloading the final character image</li>
+</ol>
+<hr />
+<h2 id="1-organize-your-models-directory">1. Organize your <code>models/</code> directory</h2>
+<p><code>sd-server</code> scans a root directory (defaulting to <code>./models</code>) and groups files by subfolder name, matched case-insensitively. It also recognizes Automatic1111/Forge folder names so you can point <code>--model-dir</code> at an existing collection without duplicating weights:</p>
+<table><thead><tr><th>Component</th><th>Primary folder</th><th>A1111/Forge alias</th></tr></thead><tbody>
+<tr><td>Checkpoints</td><td><code>checkpoints/</code></td><td><code>Stable-diffusion/</code></td></tr>
+<tr><td>Diffusion models (FLUX, Wan, etc.)</td><td><code>diffusion_models/</code></td><td>—</td></tr>
+<tr><td>Text encoders (CLIP-L, T5-XXL, LLM)</td><td><code>text_encoders/</code></td><td>—</td></tr>
+<tr><td>VAE / TAE</td><td><code>vae/</code></td><td><code>VAE/</code></td></tr>
+<tr><td>LoRAs</td><td><code>loras/</code></td><td><code>Lora/</code></td></tr>
+<tr><td>ControlNet</td><td><code>controlnet/</code></td><td><code>ControlNet/</code></td></tr>
+</tbody></table>
+<p>For an SDXL character workflow with LoRAs, a minimal layout looks like this:</p>
+<pre><code data-lang="text">models/
+├── checkpoints/
+│   └── illustriousXL_v20.safetensors
+├── vae/
+│   └── sdxl_vae.safetensors
+├── loras/
+│   ├── cyberpunk_courier_char.safetensors
+│   └── cel_shading_style.safetensors
+└── controlnet/
+    └── control_v11p_sd15_openpose.safetensors
+</code></pre>
+<hr />
+<h2 id="2-start-sd-server-and-open-the-web-ui">2. Start <code>sd-server</code> and open the Web UI</h2>
+<p>Extract the <code>stable-diffusion.cpp</code> release archive (or your local build) and launch <code>sd-server</code> pointing at your model directory:</p>
+<pre><code data-lang="bash"># Linux / macOS
+./sd-server --model-dir ./models
+
+# Optional: point to a separate LoRA directory or expose on LAN with an API key
+./sd-server --model-dir ./models --lora-model-dir ./loras --listen-ip 0.0.0.0 --port 1234 --api-key my-secret-key
+</code></pre>
+<p>On Windows, run <code>.\start-server.bat</code> or <code>.\sd-server.exe --model-dir .\models</code>. Once the server prints that it is listening, open <strong><code>http://127.0.0.1:1234/</code></strong> in your browser.</p>
+<p><img src="/media/sdcpp-webui/01-webui-overview.png" alt="sdcpp-webui main workspace overview showing prompt box, media inputs, and toolbar pills" /></p>
+<p>The top bar shows the <strong>Online</strong> status indicator, theme toggle, <strong>DGL</strong> editor button, and <strong>Settings</strong>. The main card holds your <strong>Media inputs</strong> (<code>Init Image</code>, <code>Mask Image</code>, <code>Control Image</code>), <strong>Prompt</strong>, <strong>Negative prompt</strong>, and the bottom toolbar pills (<strong>Model</strong>, <strong>LoRA</strong>, <strong>Resolution</strong>, <strong>Sampling</strong>, <strong>Batch &amp; Seed</strong>, <strong>More</strong>, and <strong>Generate</strong>).</p>
+<hr />
+<h2 id="3-select-a-recipe-and-model-components">3. Select a Recipe and Model Components</h2>
+<p>Click the <strong>Model</strong> pill at the bottom left of the prompt card to open the <strong>Model</strong> modal.</p>
+<ol>
+<li>Choose a <strong>Recipe</strong> (for example, <code>SDXL Checkpoint · builtin</code>, <code>SD 1.5 Checkpoint</code>, or <code>FLUX.1-dev</code>).</li>
+<li>Keep <strong>Apply recipe defaults</strong> checked if you want the UI to populate recommended steps, sampler, scheduler, and resolution for that architecture.</li>
+<li>Pick your <strong>Checkpoint *</strong> (required fields are marked with <code>*</code>), and optionally choose an external <strong>VAE</strong> or <strong>ControlNet</strong>.</li>
+<li>If you add new <code>.safetensors</code> or <code>.gguf</code> files while the server is running, click <strong>Refresh files &amp; recipes</strong> to rescan without restarting <code>sd-server</code>.</li>
+</ol>
+<p><img src="/media/sdcpp-webui/02-model-recipe-selector.png" alt="Model and recipe selection dialog in sdcpp-webui" /></p>
+<p>Click <strong>Done</strong> when your model components are selected.</p>
+<hr />
+<h2 id="4-stack-character-and-style-loras">4. Stack Character and Style LoRAs</h2>
+<p>Unlike AUTOMATIC1111, <strong><code>sdcpp-webui</code> does not parse inline <code>&lt;lora:name:weight&gt;</code> tags in the prompt box</strong> when talking to the native <code>/sdcpp/v1/img_gen</code> endpoint. Instead, LoRAs are managed cleanly through the <strong>LoRA</strong> modal:</p>
+<ol>
+<li>Click the <strong>LoRA</strong> pill next to the model selector.</li>
+<li>Click <strong>Add LoRA</strong>, pick your character LoRA (e.g., <code>cyberpunk_courier_char.safetensors</code>), and set its <strong>Strength</strong> (e.g., <code>0.85</code>).</li>
+<li>Click <strong>Add LoRA</strong> again to stack a style LoRA (e.g., <code>cel_shading_style.safetensors</code>) at <code>0.60</code>.</li>
+</ol>
+<p><img src="/media/sdcpp-webui/03-lora-selector.png" alt="LoRA selection modal with two stacked LoRAs and individual strength controls" /></p>
+<p>LoRA selections and weights are saved per recipe in your browser and applied dynamically on generation <strong>without reloading the base checkpoint</strong>. Once closed, the toolbar pill updates to <code>LoRA · 2</code>.</p>
+<hr />
+<h2 id="5-write-your-character-prompt-negative-prompt-and-media-inputs">5. Write Your Character Prompt, Negative Prompt, and Media Inputs</h2>
+<p>Back in the main composer, enter your positive prompt and expand <strong>Negative prompt</strong>:</p>
+<ul>
+<li><strong>Prompt:</strong>
+<code>1girl, solo, cyberpunk street courier, silver-white bob-cut hair, subtle freckles, cropped slate-blue techwear jacket with glowing cyan trim, sleek messenger satchel, rain-slicked neon alley rooftop at dusk, soft rim lighting, cel-shaded, masterpiece, best quality</code></li>
+<li><strong>Negative prompt:</strong>
+<code>lowres, bad anatomy, bad hands, text, watermark, blurry, extra fingers</code></li>
+</ul>
+<h3 id="optional-media-inputs-img2img-inpainting-controlnet">Optional Media Inputs (Img2Img, Inpainting, ControlNet)</h3>
+<p>Above the prompt area, <strong>Media inputs</strong> gives you one-click upload slots depending on your active recipe:</p>
+<ul>
+<li><strong>Init Image</strong>: Turns the run into <strong>Image-to-Image (img2img)</strong>, letting you upload a rough character sketch or pose and control how much it changes via <code>strength</code>.</li>
+<li><strong>Mask Image</strong>: Enables <strong>inpainting</strong> over a specific region of the <code>Init Image</code> (such as fixing hands, changing outfits, or swapping expressions).</li>
+<li><strong>Control Image</strong>: Appears when a ControlNet model is loaded (or with Flux Canny/Depth recipes) to lock character pose, edges, or depth.</li>
+</ul>
+<p>If you configured an OpenAI-compatible LLM in Settings, clicking <strong>Enhance</strong> in the bottom-right of the prompt box will expand a short character idea into a detailed visual description.</p>
+<hr />
+<h2 id="6-configure-aspect-ratio-resolution-sampling-and-seed">6. Configure Aspect Ratio, Resolution, Sampling, and Seed</h2>
+<h3 id="aspect-ratio-resolution">Aspect Ratio &amp; Resolution</h3>
+<p>Click the resolution pill (e.g., <code>1:1 · 1024 × 1024</code>) to open <strong>Aspect Ratio &amp; Resolution</strong>. For a vertical character portrait:</p>
+<ol>
+<li>Select <strong><code>3:4</code></strong> under <strong>Aspect Ratio</strong> (or <strong><code>2:3</code></strong> for a taller framing).</li>
+<li>Pick a pixel budget tier such as <strong><code>1 MP · ~1K</code></strong> (<code>768 × 1024</code> at 3:4) or enter exact multiples of 8 px in <strong>Width (px)</strong> and <strong>Height (px)</strong>.</li>
+<li>Use <strong>Swap width &amp; height</strong> to flip between portrait and landscape at any time.</li>
+</ol>
+<p><img src="/media/sdcpp-webui/04-aspect-ratio-resolution.png" alt="Aspect Ratio and Resolution modal in sdcpp-webui" /></p>
+<h3 id="sample-guidance">Sample &amp; Guidance</h3>
+<p>Click the sampling pill (<code>karras · euler_a · CFG 7 · 28 steps</code>) to open <strong>Sample &amp; Guidance</strong>:</p>
+<ul>
+<li><strong>Scheduler</strong>: <code>karras</code> (great for SDXL/SD 1.5; use <code>discrete</code> or <code>simple</code> for FLUX).</li>
+<li><strong>Method</strong>: <code>euler_a</code> (or <code>dpm++2m</code> for sharper details).</li>
+<li><strong>Steps</strong>: <code>28</code></li>
+<li><strong>Guidance → CFG Scale</strong>: <code>7</code> (for distilled models like FLUX.1-dev, set CFG to <code>1.0</code> and adjust <strong>Distilled Guidance</strong> under <strong>Show extras</strong>).</li>
+</ul>
+<p>Click <strong>Show extras</strong> inside this dialog when you need <strong>CLIP Skip</strong> (common for anime checkpoints, e.g., <code>2</code>), <strong>Eta</strong>, <strong>Flow Shift</strong>, <strong>Shifted Timestep</strong>, or <strong>Skip-Layer Guidance (SLG)</strong>.</p>
+<p><img src="/media/sdcpp-webui/05-sample-and-guidance.png" alt="Sample and Guidance modal showing Scheduler, Method, Steps, and CFG Scale" /></p>
+<h3 id="batch-count-seed-and-more">Batch Count, Seed, and More (<code>...</code>)</h3>
+<ul>
+<li>Click <strong><code>1 image · Random</code></strong> to set <strong>Batch Count</strong> (generate multiple variations at once) or lock a specific <strong>Seed</strong> to iterate on the same character composition.</li>
+<li>Click <strong><code>More ...</code></strong> to access <strong>Hires Fix</strong> (two-pass latent or model-backed upscaling with <code>4x-UltraSharp</code>, <code>Lanczos</code>, or <code>Latent</code>), <strong>Cache</strong> acceleration (<code>DBCache</code>, <code>TaylorSeer</code>, <code>Cache-DIT</code>), and recipe-specific options.</li>
+</ul>
+<hr />
+<h2 id="7-explore-settings-prompt-enhancement-live-preview-and-vae-tiling">7. Explore Settings, Prompt Enhancement, Live Preview, and VAE Tiling</h2>
+<p>Click <strong>Settings</strong> in the top-right header to configure global server and quality-of-life features:</p>
+<ul>
+<li><strong>Theme &amp; Connection</strong>: Switch between Light, Dark, or Device theme; set <strong>Base URL</strong> (if connecting to a remote <code>sd-server</code>) and <strong>Server API Key</strong> (for <code>--api-key</code> protected servers).</li>
+<li><strong>Output &amp; Queue</strong>: Choose <strong>Output Format</strong> (<code>png</code>, <code>jpeg</code>, or <code>webp</code>), <strong>Output Compression</strong>, <strong>Queue Limit</strong>, and <strong>Job Poll Interval (ms)</strong>.</li>
+<li><strong>Prompt Enhancement</strong>: Point <code>sdcpp-webui</code> at any OpenAI-compatible <code>/v1</code> endpoint (such as a local <code>llama.cpp</code> server) to power the <strong>Enhance</strong> button with custom system prompt presets.</li>
+</ul>
+<p><img src="/media/sdcpp-webui/06-settings-and-features.png" alt="Settings page in sdcpp-webui showing connection, output format, and prompt enhancement options" /></p>
+<p>Scroll down in <strong>Settings</strong> for two essential performance and monitoring controls:</p>
+<ul>
+<li><strong>Live Preview</strong>: Set <strong>Preview Mode</strong> (<code>none</code>, <code>proj</code>, <code>tae</code>, or <code>vae</code>) and <strong>Interval (steps)</strong> to watch your character emerge step by step during sampling.</li>
+<li><strong>Notifications</strong>: Enable <strong>Notify me when generation finishes</strong> to get a browser alert when a long render completes in a background tab.</li>
+<li><strong>VAE Tiling</strong>: Enable <strong>Enabled</strong> (and tune <strong>Tile Width/Height (px)</strong> and <strong>Target Overlap</strong>) to decode high-resolution images in tiles and prevent out-of-memory errors on lower-VRAM GPUs.</li>
+</ul>
+<p><img src="/media/sdcpp-webui/07-vae-tiling-and-preview.png" alt="Settings lower section showing Prompt Enhancement presets, Live Preview, Notifications, and VAE Tiling" /></p>
+<h3 id="bonus-built-in-dgl-editor">Bonus: Built-in DGL Editor</h3>
+<p>Click <strong>DGL</strong> in the top bar to open the <strong>Diffusion Graph Language</strong> script editor. You can write, save, and run multi-stage pipelines (loading models, running LoRAs, chaining upscalers, and saving outputs to <code>output/</code>) directly from the browser while sharing cached weights with the Web UI.</p>
+<hr />
+<h2 id="8-generate-and-inspect-your-character-image">8. Generate and Inspect Your Character Image</h2>
+<p>With your recipe, checkpoint, stacked LoRAs, prompt, <code>3:4</code> (<code>768 × 1024</code>) resolution, and sampling settings ready, click <strong>Generate</strong> (or press <code>Ctrl + Enter</code> / <code>Cmd + Enter</code>).</p>
+<p>During generation, the status bar displays the active stage (prompt encoding, sampling step progress, and VAE decoding) and elapsed time. When finished, your character appears in the central canvas with <strong>Details</strong> (to inspect all effective generation metadata) and <strong>Download</strong> buttons:</p>
+<p><img src="/media/sdcpp-webui/08-character-generated.png" alt="Completed cyberpunk street courier character generated inside sdcpp-webui" /></p>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/antigravity-git-pull-branch-commit/">How to Pull main or master and Commit to a New Branch in Google Antigravity</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/google-antigravity-hong-kong/">Google Antigravity Now Officially Supports Hong Kong</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3-image/">Run MiniMax-H3-Image locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3/">Run MiniMax-H3 locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-flint/">Run Flint locally with llama.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-v1-1-0-inkling-2-mini/">Run Inkling 2 Mini locally with llama.cpp v1.1.0</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/hong-kong/">Hong Kong</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/business/">Business</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid&#39;s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/japanese-n5/">Japanese N5</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
