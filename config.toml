@@ -68,6 +68,10 @@ title = "Psychology"
 slug = "psychology"
 
 [[extra.categories]]
+title = "Philosophy"
+slug = "philosophy"
+
+[[extra.categories]]
 title = "Euclid's Element"
 slug = "euclids-element"
 
