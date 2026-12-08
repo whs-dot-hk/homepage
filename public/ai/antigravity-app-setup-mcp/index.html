@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>How to Set Up MCP Servers in the Google Antigravity App — WHS</title>
+  <meta name="description" content="Step-by-step guide to adding, configuring, authenticating, and managing Model Context Protocol (MCP) servers in the Google Antigravity desktop app, with real UI screenshots and mcp_config.json examples.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="How to Set Up MCP Servers in the Google Antigravity App">
+  <meta property="og:description" content="Step-by-step guide to adding, configuring, authenticating, and managing Model Context Protocol (MCP) servers in the Google Antigravity desktop app, with real UI screenshots and mcp_config.json examples.">
+  <meta property="og:type" content="article">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Set Up MCP Servers in the Google Antigravity App",
+  "description": "Step-by-step guide to adding, configuring, authenticating, and managing Model Context Protocol (MCP) servers in the Google Antigravity desktop app, with real UI screenshots and mcp_config.json examples.",
+  "datePublished": "2026-12-08T03:40:00Z",
+  "dateModified": "2026-12-08T03:40:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kpop/" >K-pop</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/kdrama/" >K-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/jdrama/" >J-drama</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/movies/" >Movies</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/technology/" >Technology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/ai/" aria-current="page">AI</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/hong-kong/" >Hong Kong</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/business/" >Business</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/psychology/" >Psychology</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/philosophy/" >Philosophy</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/euclids-element/" >Euclid&#39;s Element</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/cangjie-daily/" >Cangjie Daily</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/japanese-n5/" >Japanese N5</a>
+        
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/classical-music/" >Classical Music</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/ai/">AI</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">How to Set Up MCP Servers in the Google Antigravity App</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step guide to adding, configuring, authenticating, and managing Model Context Protocol (MCP) servers in the Google Antigravity desktop app, with real UI screenshots and mcp_config.json examples.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-12-08">Dec 08, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>4 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-open-mcp-servers-in-the-antigravity-app">1. Open MCP Servers in the Antigravity App</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-add-an-mcp-server-from-the-ui">2. Add an MCP Server from the UI</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-configure-custom-servers-in-mcp-config-json">3. Configure Custom Servers in mcp_config.json</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-authenticate-oauth-mcp-servers">4. Authenticate OAuth MCP Servers</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#5-timeouts-and-tool-loading-lazy-vs-eager">5. Timeouts and Tool Loading (Lazy vs. Eager)</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#quick-reference">Quick Reference</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p>The <strong>Model Context Protocol (MCP)</strong> lets the <strong>Google Antigravity</strong> desktop app connect to local developer tools, databases, and remote APIs without manually pasting schemas, logs, or API specs into chat. Once an MCP server is connected, Antigravity discovers its tools automatically and can also render interactive <strong>MCP Apps</strong> (<code>ui://</code> HTML resources) inline in the conversation or side panel.</p>
+<p>This guide walks through setting up MCP servers in the <strong>Google Antigravity App</strong> using both the built-in UI and <code>mcp_config.json</code> (click any screenshot to zoom in):</p>
+<ol>
+<li>Opening <strong>MCP Servers</strong> in the Antigravity App</li>
+<li>Adding an MCP server from the UI (<code>+</code>)</li>
+<li>Configuring custom local (<code>stdio</code>) and remote (<strong>Streamable HTTP</strong>) servers in <code>mcp_config.json</code></li>
+<li>Completing OAuth authentication for remote servers</li>
+<li>Managing servers, timeouts, and lazy vs. eager tool loading</li>
+</ol>
+<hr />
+<h2 id="1-open-mcp-servers-in-the-antigravity-app">1. Open MCP Servers in the Antigravity App</h2>
+<p>In the Antigravity App, MCP servers live under the <strong>Installed</strong> tab of the <strong>Customizations</strong> (or <strong>Plugins</strong>) page:</p>
+<ol>
+<li>Click <strong>Customizations</strong> (or <strong>Plugins</strong>) in the left-hand sidebar.</li>
+<li>Switch to the <strong>Installed</strong> tab in the top-right toggle.</li>
+<li>Scroll past <strong>Plugins</strong> and <strong>Skills &amp; Rules</strong> to the <strong>MCP Servers</strong> section.</li>
+</ol>
+<p><img src="/media/antigravity-app-setup-mcp/01-customizations-installed.png" alt="Antigravity App Customizations page showing the Installed tab" /></p>
+<p>In the <strong>MCP Servers</strong> header, you will also see two quick-action icons on the right:</p>
+<ul>
+<li><strong>Copy Config File Path</strong> (clipboard icon) — copies the path to your <code>mcp_config.json</code> file.</li>
+<li><strong>Add MCP Server (<code>+</code>)</strong> — opens the searchable list of available MCP servers.</li>
+</ul>
+<hr />
+<h2 id="2-add-an-mcp-server-from-the-ui">2. Add an MCP Server from the UI</h2>
+<p>To install a listed MCP server directly from the Antigravity App:</p>
+<ol>
+<li>Click <strong>Add MCP Server (<code>+</code>)</strong> in the <strong>MCP Servers</strong> section header.</li>
+<li>Search or scroll to find the MCP server you want to connect.</li>
+<li>Click <strong>Add</strong>.</li>
+</ol>
+<p>To manage any configured server later, click <strong>More actions (<code>⋮</code>)</strong> next to its entry and choose <strong>Restart</strong>, <strong>Disable</strong>, or <strong>Delete</strong>.</p>
+<hr />
+<h2 id="3-configure-custom-servers-in-mcp-config-json">3. Configure Custom Servers in <code>mcp_config.json</code></h2>
+<p>For custom local tools or private remote endpoints not listed in the UI, edit <code>mcp_config.json</code> directly:</p>
+<ul>
+<li><strong>Global configuration</strong> (applies to all workspaces): <code>~/.gemini/config/mcp_config.json</code></li>
+<li><strong>Workspace configuration</strong> (applies only to one project): <code>&lt;workspace&gt;/.agents/mcp_config.json</code></li>
+<li><strong>Plugin configuration</strong> (active when the plugin is enabled): <code>&lt;plugin-root&gt;/mcp_config.json</code></li>
+</ul>
+<p>Antigravity supports two MCP transports:</p>
+<h3 id="local-stdio-servers">Local <code>stdio</code> servers</h3>
+<p>Use <code>command</code>, <code>args</code>, and optional <code>env</code> / <code>cwd</code> to spawn a local MCP server process:</p>
+<pre><code data-lang="json">{
+  &quot;mcpServers&quot;: {
+    &quot;sqlite-explorer&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/usr/local/bin/sqlite-mcp-server.js&quot;],
+      &quot;env&quot;: {
+        &quot;SQLITE_DB_PATH&quot;: &quot;/var/data/app.db&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<h3 id="remote-streamable-http-servers">Remote Streamable HTTP servers</h3>
+<p>Use <code>serverUrl</code> (or <code>url</code>) and optional <code>headers</code> to connect to a remote MCP endpoint:</p>
+<pre><code data-lang="json">{
+  &quot;mcpServers&quot;: {
+    &quot;my-remote-server&quot;: {
+      &quot;serverUrl&quot;: &quot;https://api.example.com/mcp/&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer YOUR_API_TOKEN&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<blockquote>
+<p><strong>Note:</strong> Remote servers must use the <strong>Streamable HTTP</strong> transport (typically <code>/mcp</code>). Legacy HTTP+SSE (<code>httpUrl</code> / <code>sseUrl</code>) is not supported directly—if a server only speaks legacy SSE, wrap it with a <code>stdio</code> bridge such as <code>mcp-remote</code>.</p>
+</blockquote>
+<hr />
+<h2 id="4-authenticate-oauth-mcp-servers">4. Authenticate OAuth MCP Servers</h2>
+<p>When a remote MCP server requires OAuth, Antigravity displays a red status dot alongside an <strong>Authenticate</strong> button and an <code>Unauthorized</code> error:</p>
+<p><img src="/media/antigravity-app-setup-mcp/02-mcp-servers-authenticate.png" alt="MCP Servers section showing an unauthenticated server with a red dot and Authenticate button" /></p>
+<ol>
+<li>Click <strong>Authenticate</strong> next to the server name to open the OAuth sign-in flow in your browser.</li>
+<li>After approving access, copy the authorization code shown on the <strong>Google Antigravity</strong> confirmation page:</li>
+</ol>
+<p><img src="/media/antigravity-app-setup-mcp/03-mcp-oauth-copy-code.png" alt="Google Antigravity browser confirmation page with authorization code and Copy to Clipboard button" /></p>
+<ol start="3">
+<li>Paste the code into the <strong>Enter authorization code…</strong> field back in the Antigravity App and click <strong>Submit</strong>:</li>
+</ol>
+<p><img src="/media/antigravity-app-setup-mcp/04-mcp-oauth-paste-code.png" alt="Antigravity App MCP Servers section with authorization code input and Submit button" /></p>
+<p>Once verified, the status dot turns green, <strong>Sign out</strong> appears, and the server lists its active tools (for example, <code>2 tools enabled</code>):</p>
+<p><img src="/media/antigravity-app-setup-mcp/05-mcp-servers-connected.png" alt="Connected MCP server in Antigravity App showing a green status dot and 2 tools enabled" /></p>
+<hr />
+<h2 id="5-timeouts-and-tool-loading-lazy-vs-eager">5. Timeouts and Tool Loading (Lazy vs. Eager)</h2>
+<p>You can fine-tune individual MCP servers in <code>mcp_config.json</code>:</p>
+<ul>
+<li><strong>Timeouts (<code>timeoutSeconds</code>)</strong>: By default, Antigravity waits up to <strong>5 minutes</strong> (<code>300s</code>) to connect and list tools, and <strong>3 minutes</strong> (<code>180s</code>) per tool call. Set <code>"timeoutSeconds": 600</code> for slower tools, or <code>-1</code> to disable both limits.</li>
+<li><strong>Lazy loading (default)</strong>: Tool schemas are cached on disk under <code>~/.gemini/antigravity/mcp/&lt;serverName&gt;/&lt;toolName&gt;.json</code> and loaded on demand via <code>call_mcp_tool</code> to keep the context window lean.</li>
+<li><strong>Eager loading</strong>: For frequently used tools where saving an extra turn matters, set <code>"eager": true</code> under <code>tools.&lt;toolName&gt;</code>:</li>
+</ul>
+<pre><code data-lang="json">{
+  &quot;mcpServers&quot;: {
+    &quot;sqlite-explorer&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/usr/local/bin/sqlite-mcp-server.js&quot;],
+      &quot;timeoutSeconds&quot;: 600,
+      &quot;tools&quot;: {
+        &quot;read_query&quot;: {
+          &quot;eager&quot;: true
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<hr />
+<h2 id="quick-reference">Quick Reference</h2>
+<table><thead><tr><th style="text-align: left">Task</th><th style="text-align: left">Where in Antigravity App / Config</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Open MCP Servers</strong></td><td style="text-align: left">Sidebar → <strong>Customizations</strong> (or <strong>Plugins</strong>) → <strong>Installed</strong> → <strong>MCP Servers</strong></td></tr>
+<tr><td style="text-align: left"><strong>Add listed server</strong></td><td style="text-align: left">Click <strong>Add MCP Server (<code>+</code>)</strong> → search → <strong>Add</strong></td></tr>
+<tr><td style="text-align: left"><strong>Copy config path</strong></td><td style="text-align: left">Click <strong>Copy Config File Path</strong> icon in the <strong>MCP Servers</strong> header</td></tr>
+<tr><td style="text-align: left"><strong>Global config file</strong></td><td style="text-align: left"><code>~/.gemini/config/mcp_config.json</code></td></tr>
+<tr><td style="text-align: left"><strong>Workspace config file</strong></td><td style="text-align: left"><code>&lt;workspace&gt;/.agents/mcp_config.json</code></td></tr>
+<tr><td style="text-align: left"><strong>Restart / Disable / Delete</strong></td><td style="text-align: left">Click <strong>More actions (<code>⋮</code>)</strong> next to the server</td></tr>
+</tbody></table>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in AI</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-qwen4/">Run Qwen 4 locally with llama.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-webui-character-lora/">Step-by-step guide to stable-diffusion.cpp WebUI (sdcpp-webui): LoRAs, character generation, and all features</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/antigravity-git-pull-branch-commit/">How to Pull main or master and Commit to a New Branch in Google Antigravity</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/google-antigravity-hong-kong/">Google Antigravity Now Officially Supports Hong Kong</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3-image/">Run MiniMax-H3-Image locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/sdcpp-minimax-h3/">Run MiniMax-H3 locally with stable-diffusion.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-flint/">Run Flint locally with llama.cpp</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/llamacpp-v1-1-0-inkling-2-mini/">Run Inkling 2 Mini locally with llama.cpp v1.1.0</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/ai/">All AI</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
+      <div>
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/">Home</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kpop/">K-pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/kdrama/">K-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/jdrama/">J-drama</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/hong-kong/">Hong Kong</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/business/">Business</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/philosophy/">Philosophy</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid&#39;s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/japanese-n5/">Japanese N5</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/classical-music/">Classical Music</a>
+        
+      </nav>
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
