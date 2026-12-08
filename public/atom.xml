@@ -5,8 +5,142 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-07T08:45:00+00:00</updated>
+    <updated>2026-12-08T03:40:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>How to Set Up MCP Servers in the Google Antigravity App</title>
+        <published>2026-12-08T03:40:00+00:00</published>
+        <updated>2026-12-08T03:40:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/antigravity-app-setup-mcp/"/>
+        <id>/ai/antigravity-app-setup-mcp/</id>
+        
+        <content type="html" xml:base="/ai/antigravity-app-setup-mcp/">&lt;p&gt;The &lt;strong&gt;Model Context Protocol (MCP)&lt;/strong&gt; lets the &lt;strong&gt;Google Antigravity&lt;/strong&gt; desktop app connect to local developer tools, databases, and remote APIs without manually pasting schemas, logs, or API specs into chat. Once an MCP server is connected, Antigravity discovers its tools automatically and can also render interactive &lt;strong&gt;MCP Apps&lt;/strong&gt; (&lt;code&gt;ui://&lt;/code&gt; HTML resources) inline in the conversation or side panel.&lt;/p&gt;
+&lt;p&gt;This guide walks through setting up MCP servers in the &lt;strong&gt;Google Antigravity App&lt;/strong&gt; using both the built-in UI and &lt;code&gt;mcp_config.json&lt;/code&gt; (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Opening &lt;strong&gt;MCP Servers&lt;/strong&gt; in the Antigravity App&lt;/li&gt;
+&lt;li&gt;Adding an MCP server from the UI (&lt;code&gt;+&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Configuring custom local (&lt;code&gt;stdio&lt;/code&gt;) and remote (&lt;strong&gt;Streamable HTTP&lt;/strong&gt;) servers in &lt;code&gt;mcp_config.json&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Completing OAuth authentication for remote servers&lt;/li&gt;
+&lt;li&gt;Managing servers, timeouts, and lazy vs. eager tool loading&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-open-mcp-servers-in-the-antigravity-app&quot;&gt;1. Open MCP Servers in the Antigravity App&lt;/h2&gt;
+&lt;p&gt;In the Antigravity App, MCP servers live under the &lt;strong&gt;Installed&lt;/strong&gt; tab of the &lt;strong&gt;Customizations&lt;/strong&gt; (or &lt;strong&gt;Plugins&lt;/strong&gt;) page:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Click &lt;strong&gt;Customizations&lt;/strong&gt; (or &lt;strong&gt;Plugins&lt;/strong&gt;) in the left-hand sidebar.&lt;/li&gt;
+&lt;li&gt;Switch to the &lt;strong&gt;Installed&lt;/strong&gt; tab in the top-right toggle.&lt;/li&gt;
+&lt;li&gt;Scroll past &lt;strong&gt;Plugins&lt;/strong&gt; and &lt;strong&gt;Skills &amp;amp; Rules&lt;/strong&gt; to the &lt;strong&gt;MCP Servers&lt;/strong&gt; section.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-app-setup-mcp/01-customizations-installed.png&quot; alt=&quot;Antigravity App Customizations page showing the Installed tab&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;In the &lt;strong&gt;MCP Servers&lt;/strong&gt; header, you will also see two quick-action icons on the right:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Copy Config File Path&lt;/strong&gt; (clipboard icon) — copies the path to your &lt;code&gt;mcp_config.json&lt;/code&gt; file.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Add MCP Server (&lt;code&gt;+&lt;/code&gt;)&lt;/strong&gt; — opens the searchable list of available MCP servers.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-add-an-mcp-server-from-the-ui&quot;&gt;2. Add an MCP Server from the UI&lt;/h2&gt;
+&lt;p&gt;To install a listed MCP server directly from the Antigravity App:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Click &lt;strong&gt;Add MCP Server (&lt;code&gt;+&lt;/code&gt;)&lt;/strong&gt; in the &lt;strong&gt;MCP Servers&lt;/strong&gt; section header.&lt;/li&gt;
+&lt;li&gt;Search or scroll to find the MCP server you want to connect.&lt;/li&gt;
+&lt;li&gt;Click &lt;strong&gt;Add&lt;/strong&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;To manage any configured server later, click &lt;strong&gt;More actions (&lt;code&gt;⋮&lt;/code&gt;)&lt;/strong&gt; next to its entry and choose &lt;strong&gt;Restart&lt;/strong&gt;, &lt;strong&gt;Disable&lt;/strong&gt;, or &lt;strong&gt;Delete&lt;/strong&gt;.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-configure-custom-servers-in-mcp-config-json&quot;&gt;3. Configure Custom Servers in &lt;code&gt;mcp_config.json&lt;/code&gt;&lt;/h2&gt;
+&lt;p&gt;For custom local tools or private remote endpoints not listed in the UI, edit &lt;code&gt;mcp_config.json&lt;/code&gt; directly:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Global configuration&lt;/strong&gt; (applies to all workspaces): &lt;code&gt;~/.gemini/config/mcp_config.json&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Workspace configuration&lt;/strong&gt; (applies only to one project): &lt;code&gt;&amp;lt;workspace&amp;gt;/.agents/mcp_config.json&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Plugin configuration&lt;/strong&gt; (active when the plugin is enabled): &lt;code&gt;&amp;lt;plugin-root&amp;gt;/mcp_config.json&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Antigravity supports two MCP transports:&lt;/p&gt;
+&lt;h3 id=&quot;local-stdio-servers&quot;&gt;Local &lt;code&gt;stdio&lt;/code&gt; servers&lt;/h3&gt;
+&lt;p&gt;Use &lt;code&gt;command&lt;/code&gt;, &lt;code&gt;args&lt;/code&gt;, and optional &lt;code&gt;env&lt;/code&gt; / &lt;code&gt;cwd&lt;/code&gt; to spawn a local MCP server process:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;json&quot;&gt;{
+  &amp;quot;mcpServers&amp;quot;: {
+    &amp;quot;sqlite-explorer&amp;quot;: {
+      &amp;quot;command&amp;quot;: &amp;quot;node&amp;quot;,
+      &amp;quot;args&amp;quot;: [&amp;quot;/usr/local/bin/sqlite-mcp-server.js&amp;quot;],
+      &amp;quot;env&amp;quot;: {
+        &amp;quot;SQLITE_DB_PATH&amp;quot;: &amp;quot;/var/data/app.db&amp;quot;
+      }
+    }
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;h3 id=&quot;remote-streamable-http-servers&quot;&gt;Remote Streamable HTTP servers&lt;/h3&gt;
+&lt;p&gt;Use &lt;code&gt;serverUrl&lt;/code&gt; (or &lt;code&gt;url&lt;/code&gt;) and optional &lt;code&gt;headers&lt;/code&gt; to connect to a remote MCP endpoint:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;json&quot;&gt;{
+  &amp;quot;mcpServers&amp;quot;: {
+    &amp;quot;my-remote-server&amp;quot;: {
+      &amp;quot;serverUrl&amp;quot;: &amp;quot;https://api.example.com/mcp/&amp;quot;,
+      &amp;quot;headers&amp;quot;: {
+        &amp;quot;Authorization&amp;quot;: &amp;quot;Bearer YOUR_API_TOKEN&amp;quot;
+      }
+    }
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt; Remote servers must use the &lt;strong&gt;Streamable HTTP&lt;/strong&gt; transport (typically &lt;code&gt;/mcp&lt;/code&gt;). Legacy HTTP+SSE (&lt;code&gt;httpUrl&lt;/code&gt; / &lt;code&gt;sseUrl&lt;/code&gt;) is not supported directly—if a server only speaks legacy SSE, wrap it with a &lt;code&gt;stdio&lt;/code&gt; bridge such as &lt;code&gt;mcp-remote&lt;/code&gt;.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-authenticate-oauth-mcp-servers&quot;&gt;4. Authenticate OAuth MCP Servers&lt;/h2&gt;
+&lt;p&gt;When a remote MCP server requires OAuth, Antigravity displays a red status dot alongside an &lt;strong&gt;Authenticate&lt;/strong&gt; button and an &lt;code&gt;Unauthorized&lt;/code&gt; error:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-app-setup-mcp/02-mcp-servers-authenticate.png&quot; alt=&quot;MCP Servers section showing an unauthenticated server with a red dot and Authenticate button&quot; /&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Click &lt;strong&gt;Authenticate&lt;/strong&gt; next to the server name to open the OAuth sign-in flow in your browser.&lt;/li&gt;
+&lt;li&gt;After approving access, copy the authorization code shown on the &lt;strong&gt;Google Antigravity&lt;/strong&gt; confirmation page:&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-app-setup-mcp/03-mcp-oauth-copy-code.png&quot; alt=&quot;Google Antigravity browser confirmation page with authorization code and Copy to Clipboard button&quot; /&gt;&lt;/p&gt;
+&lt;ol start=&quot;3&quot;&gt;
+&lt;li&gt;Paste the code into the &lt;strong&gt;Enter authorization code…&lt;/strong&gt; field back in the Antigravity App and click &lt;strong&gt;Submit&lt;/strong&gt;:&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-app-setup-mcp/04-mcp-oauth-paste-code.png&quot; alt=&quot;Antigravity App MCP Servers section with authorization code input and Submit button&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Once verified, the status dot turns green, &lt;strong&gt;Sign out&lt;/strong&gt; appears, and the server lists its active tools (for example, &lt;code&gt;2 tools enabled&lt;/code&gt;):&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/antigravity-app-setup-mcp/05-mcp-servers-connected.png&quot; alt=&quot;Connected MCP server in Antigravity App showing a green status dot and 2 tools enabled&quot; /&gt;&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-timeouts-and-tool-loading-lazy-vs-eager&quot;&gt;5. Timeouts and Tool Loading (Lazy vs. Eager)&lt;/h2&gt;
+&lt;p&gt;You can fine-tune individual MCP servers in &lt;code&gt;mcp_config.json&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Timeouts (&lt;code&gt;timeoutSeconds&lt;/code&gt;)&lt;/strong&gt;: By default, Antigravity waits up to &lt;strong&gt;5 minutes&lt;/strong&gt; (&lt;code&gt;300s&lt;/code&gt;) to connect and list tools, and &lt;strong&gt;3 minutes&lt;/strong&gt; (&lt;code&gt;180s&lt;/code&gt;) per tool call. Set &lt;code&gt;&quot;timeoutSeconds&quot;: 600&lt;/code&gt; for slower tools, or &lt;code&gt;-1&lt;/code&gt; to disable both limits.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lazy loading (default)&lt;/strong&gt;: Tool schemas are cached on disk under &lt;code&gt;~/.gemini/antigravity/mcp/&amp;lt;serverName&amp;gt;/&amp;lt;toolName&amp;gt;.json&lt;/code&gt; and loaded on demand via &lt;code&gt;call_mcp_tool&lt;/code&gt; to keep the context window lean.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Eager loading&lt;/strong&gt;: For frequently used tools where saving an extra turn matters, set &lt;code&gt;&quot;eager&quot;: true&lt;/code&gt; under &lt;code&gt;tools.&amp;lt;toolName&amp;gt;&lt;/code&gt;:&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;json&quot;&gt;{
+  &amp;quot;mcpServers&amp;quot;: {
+    &amp;quot;sqlite-explorer&amp;quot;: {
+      &amp;quot;command&amp;quot;: &amp;quot;node&amp;quot;,
+      &amp;quot;args&amp;quot;: [&amp;quot;/usr/local/bin/sqlite-mcp-server.js&amp;quot;],
+      &amp;quot;timeoutSeconds&amp;quot;: 600,
+      &amp;quot;tools&amp;quot;: {
+        &amp;quot;read_query&amp;quot;: {
+          &amp;quot;eager&amp;quot;: true
+        }
+      }
+    }
+  }
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;quick-reference&quot;&gt;Quick Reference&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;Task&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Where in Antigravity App / Config&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Open MCP Servers&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Sidebar → &lt;strong&gt;Customizations&lt;/strong&gt; (or &lt;strong&gt;Plugins&lt;/strong&gt;) → &lt;strong&gt;Installed&lt;/strong&gt; → &lt;strong&gt;MCP Servers&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Add listed server&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Click &lt;strong&gt;Add MCP Server (&lt;code&gt;+&lt;/code&gt;)&lt;/strong&gt; → search → &lt;strong&gt;Add&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Copy config path&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Click &lt;strong&gt;Copy Config File Path&lt;/strong&gt; icon in the &lt;strong&gt;MCP Servers&lt;/strong&gt; header&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Global config file&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;~/.gemini/config/mcp_config.json&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Workspace config file&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;code&gt;&amp;lt;workspace&amp;gt;/.agents/mcp_config.json&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Restart / Disable / Delete&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Click &lt;strong&gt;More actions (&lt;code&gt;⋮&lt;/code&gt;)&lt;/strong&gt; next to the server&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>City Lights (1931): Charlie Chaplin&#39;s Silent Masterpiece in the Age of Sound</title>
         <published>2026-12-07T08:45:00+00:00</published>
