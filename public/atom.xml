@@ -5,8 +5,114 @@
     <link rel="self" type="application/atom+xml" href="/atom.xml"/>
     <link rel="alternate" type="text/html" href="/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-08T03:40:00+00:00</updated>
+    <updated>2026-12-09T03:35:00+00:00</updated>
     <id>/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Comparing Local Open-Weight Video Generation Models (2026)</title>
+        <published>2026-12-09T03:35:00+00:00</published>
+        <updated>2026-12-09T03:35:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="/ai/local-video-generation-models-comparison/"/>
+        <id>/ai/local-video-generation-models-comparison/</id>
+        
+        <content type="html" xml:base="/ai/local-video-generation-models-comparison/">&lt;p&gt;&lt;img src=&quot;/media/local-video-generation-models-comparison/hero.jpg&quot; alt=&quot;Illustration of local open-weight video generation models with translucent film frames and audio waveform emerging from a local GPU workstation&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Local AI video generation has moved well past short, silent 480p clips. By late 2026, open-weight video models combine &lt;strong&gt;Diffusion Transformer (DiT)&lt;/strong&gt; backbones with &lt;strong&gt;Flow Matching&lt;/strong&gt;, &lt;strong&gt;Mixture-of-Experts (MoE)&lt;/strong&gt; scaling, aggressive &lt;strong&gt;FP8 / INT8 / GGUF quantization&lt;/strong&gt;, and—in the newest releases—&lt;strong&gt;single-pass synchronized audio and video&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;If you want to run video generation on your own GPU without paying per-second API fees, the biggest challenge is sorting out which models actually have downloadable weights, how much VRAM they need after quantization, and what their licenses allow.&lt;/p&gt;
+&lt;h2 id=&quot;side-by-side-comparison&quot;&gt;Side-by-Side Comparison&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Model&lt;/th&gt;&lt;th&gt;Developer&lt;/th&gt;&lt;th&gt;Release&lt;/th&gt;&lt;th&gt;Parameters&lt;/th&gt;&lt;th&gt;Native Res &amp;amp; FPS&lt;/th&gt;&lt;th&gt;Audio&lt;/th&gt;&lt;th&gt;Min / Rec VRAM (Quantized)&lt;/th&gt;&lt;th&gt;License&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LTX-2.5&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Lightricks&lt;/td&gt;&lt;td&gt;Sep 2026&lt;/td&gt;&lt;td&gt;22B DiT&lt;/td&gt;&lt;td&gt;Up to 4K HDR, up to 50 fps&lt;/td&gt;&lt;td&gt;Native synced A/V&lt;/td&gt;&lt;td&gt;6–8 GB (INT8 + offload) / 16–24 GB&lt;/td&gt;&lt;td&gt;LTX Community (free &amp;lt;$10M rev)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LTX-2&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Lightricks&lt;/td&gt;&lt;td&gt;2026&lt;/td&gt;&lt;td&gt;19B DiT&lt;/td&gt;&lt;td&gt;720p–1080p+&lt;/td&gt;&lt;td&gt;Native synced A/V&lt;/td&gt;&lt;td&gt;8–12 GB / 16–24 GB&lt;/td&gt;&lt;td&gt;LTX Community (free &amp;lt;$10M rev)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Wan 2.2&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Alibaba (Tongyi)&lt;/td&gt;&lt;td&gt;Jul 2025&lt;/td&gt;&lt;td&gt;5B dense / 14B MoE&lt;/td&gt;&lt;td&gt;720p @ 24 fps&lt;/td&gt;&lt;td&gt;Silent (S2V variant)&lt;/td&gt;&lt;td&gt;8 GB (5B) / 14–24 GB (14B FP8)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;Apache 2.0&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MiniMax-H3&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;MiniMax&lt;/td&gt;&lt;td&gt;2026&lt;/td&gt;&lt;td&gt;Packed DiT + Qwen3-VL-32B&lt;/td&gt;&lt;td&gt;24 fps&lt;/td&gt;&lt;td&gt;Native stereo A/V&lt;/td&gt;&lt;td&gt;16–24 GB+ (GGUF)&lt;/td&gt;&lt;td&gt;Custom (restricted in US/EU/UK/KR)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;HunyuanVideo 1.5&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Tencent&lt;/td&gt;&lt;td&gt;Nov 2025&lt;/td&gt;&lt;td&gt;8.3B DiT&lt;/td&gt;&lt;td&gt;720p (1080p SR) @ 24 fps&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;14 GB (offload) / 24 GB&lt;/td&gt;&lt;td&gt;Tencent Community&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Kandinsky 5.0&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Kandinsky Lab&lt;/td&gt;&lt;td&gt;Sep–Nov 2025&lt;/td&gt;&lt;td&gt;2B Lite / 19B Pro&lt;/td&gt;&lt;td&gt;512p–HD @ 24 fps&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;12 GB+ (Lite) / 24 GB+ (Pro)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;Apache 2.0 / MIT&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LongCat-Video&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Meituan&lt;/td&gt;&lt;td&gt;Oct 2025&lt;/td&gt;&lt;td&gt;13.6B DiT (~20.1B total)&lt;/td&gt;&lt;td&gt;720p @ 30 fps (minutes-long)&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;24–40 GB+ (offload) / 40–80 GB&lt;/td&gt;&lt;td&gt;&lt;strong&gt;MIT&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;SkyReels-V2 / V3&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Skywork AI&lt;/td&gt;&lt;td&gt;2025–2026&lt;/td&gt;&lt;td&gt;~14B (Wan2.1-based)&lt;/td&gt;&lt;td&gt;480p–720p @ 24 fps&lt;/td&gt;&lt;td&gt;V3 multimodal workflows&lt;/td&gt;&lt;td&gt;16 GB (480p) / 24 GB (720p)&lt;/td&gt;&lt;td&gt;Open-weights&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Magi-1&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Sand AI&lt;/td&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td&gt;4.5B distilled / 24B&lt;/td&gt;&lt;td&gt;720p–1080p&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;24 GB (4.5B) / multi-GPU (24B)&lt;/td&gt;&lt;td&gt;&lt;strong&gt;Apache 2.0&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;CogVideoX 1.5&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Zhipu AI / THUDM&lt;/td&gt;&lt;td&gt;Nov 2024&lt;/td&gt;&lt;td&gt;2B / 5B&lt;/td&gt;&lt;td&gt;1360×768 @ 16 fps&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;6–8 GB / 16 GB&lt;/td&gt;&lt;td&gt;Apache 2.0 / custom&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Mochi 1&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Genmo&lt;/td&gt;&lt;td&gt;Oct 2024&lt;/td&gt;&lt;td&gt;10B AsymmDiT&lt;/td&gt;&lt;td&gt;848×480 @ 30 fps&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;24 GB+&lt;/td&gt;&lt;td&gt;&lt;strong&gt;Apache 2.0&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Step-Video-T2V&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;StepFun&lt;/td&gt;&lt;td&gt;2025&lt;/td&gt;&lt;td&gt;30B DiT&lt;/td&gt;&lt;td&gt;540p–720p&lt;/td&gt;&lt;td&gt;Silent&lt;/td&gt;&lt;td&gt;64–76 GB+ (multi-GPU)&lt;/td&gt;&lt;td&gt;Open-weights&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;VRAM note:&lt;/strong&gt; Minimum VRAM figures assume &lt;strong&gt;FP8, INT8, or GGUF&lt;/strong&gt; quantization plus CPU RAM offloading (64 GB+ system RAM recommended). Unquantized &lt;code&gt;BF16&lt;/code&gt; checkpoints typically require 2×–3× more VRAM.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;native-audio-video-models&quot;&gt;Native Audio-Video Models&lt;/h2&gt;
+&lt;p&gt;Earlier open video models generated silent clips that required separate foley, TTS, or music tools in post-production. Two open-weight families changed that by generating &lt;strong&gt;video and synchronized audio in a single pass&lt;/strong&gt;:&lt;/p&gt;
+&lt;h3 id=&quot;ltx-2-and-ltx-2-5-lightricks&quot;&gt;LTX-2 and LTX-2.5 (Lightricks)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Architecture &amp;amp; specs:&lt;/strong&gt; &lt;strong&gt;LTX-2&lt;/strong&gt; introduced a 19B DiT for joint audio-visual synthesis; &lt;strong&gt;LTX-2.5&lt;/strong&gt; (September 2026) scaled this to &lt;strong&gt;22B&lt;/strong&gt; parameters with native &lt;strong&gt;multi-shot generation&lt;/strong&gt;, a diffusion video decoder, a Gemma-based text encoder, output up to &lt;strong&gt;4K HDR&lt;/strong&gt;, and frame rates up to &lt;strong&gt;50 fps&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Local performance:&lt;/strong&gt; Lightricks publishes &lt;code&gt;fp8&lt;/code&gt;, &lt;code&gt;nvfp4&lt;/code&gt;, and distilled checkpoints alongside spatial/temporal upscalers. With INT8 quantization and CPU offloading, LTX-2.5 can draft on &lt;strong&gt;6–8 GB VRAM&lt;/strong&gt; cards, though &lt;strong&gt;16–24 GB VRAM&lt;/strong&gt; is the sweet spot for fast 720p/1080p iteration.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;License caveat:&lt;/strong&gt; Released under the &lt;strong&gt;LTX Community License&lt;/strong&gt;—free for individuals and companies under &lt;strong&gt;$10M annual revenue&lt;/strong&gt;, with paid licensing required above that threshold and restrictions on training competing models from synthetic outputs.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;minimax-h3&quot;&gt;MiniMax-H3&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Architecture &amp;amp; specs:&lt;/strong&gt; A packed DiT that jointly generates &lt;strong&gt;24 fps video and stereo audio&lt;/strong&gt;, supporting text-to-audio-video (&lt;code&gt;T2VA&lt;/code&gt;), first/last-frame conditioning (&lt;code&gt;FL2VA&lt;/code&gt;), and reference-to-audio-video (&lt;code&gt;Ref2VA&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Local performance:&lt;/strong&gt; Supported natively in &lt;strong&gt;ComfyUI&lt;/strong&gt; and pure C/C++ via &lt;strong&gt;&lt;code&gt;stable-diffusion.cpp&lt;/code&gt;&lt;/strong&gt; using GGUF quants (see our walkthrough: &lt;a href=&quot;/ai/sdcpp-minimax-h3/&quot;&gt;Run MiniMax-H3 locally with stable-diffusion.cpp&lt;/a&gt;). A pruned &lt;code&gt;Q4_K_M&lt;/code&gt; DiT is ~11.4 GB, paired with a quantized &lt;code&gt;Qwen3-VL-32B&lt;/code&gt; text encoder (&lt;code&gt;Q2_K_M&lt;/code&gt; / &lt;code&gt;Q4_K_M&lt;/code&gt;, 13.1–18.2 GB) and separate video/audio VAEs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;License caveat:&lt;/strong&gt; MiniMax’s community license carries &lt;strong&gt;strict geographic restrictions&lt;/strong&gt; (excluding commercial/standard use in the US, EU, UK, and South Korea without a separate enterprise agreement).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;best-general-purpose-commercial-safe-models&quot;&gt;Best General-Purpose &amp;amp; Commercial-Safe Models&lt;/h2&gt;
+&lt;p&gt;If you want permissive &lt;strong&gt;Apache 2.0&lt;/strong&gt; or &lt;strong&gt;MIT&lt;/strong&gt; licensing with zero revenue caps or regional restrictions, two families stand out:&lt;/p&gt;
+&lt;h3 id=&quot;wan-2-2-alibaba-tongyi-lab&quot;&gt;Wan 2.2 (Alibaba Tongyi Lab)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Why it is the community default:&lt;/strong&gt; Released in July 2025 under &lt;strong&gt;Apache 2.0&lt;/strong&gt;, &lt;strong&gt;Wan 2.2&lt;/strong&gt; remains the most widely supported local video backbone across ComfyUI, &lt;code&gt;stable-diffusion.cpp&lt;/code&gt;, and LoRA training ecosystems.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Variants:&lt;/strong&gt; Available as an efficient &lt;strong&gt;5B dense&lt;/strong&gt; TI2V (text/image-to-video) model that runs on &lt;strong&gt;8–12 GB VRAM&lt;/strong&gt; with offloading, and a &lt;strong&gt;14B Mixture-of-Experts (MoE)&lt;/strong&gt; architecture (&lt;code&gt;A14B&lt;/code&gt;) that fits comfortably on &lt;strong&gt;16–24 GB VRAM&lt;/strong&gt; in &lt;code&gt;FP8&lt;/code&gt; or &lt;code&gt;GGUF&lt;/code&gt; when paired with speed-up LoRAs. Outputs up to &lt;strong&gt;720p @ 24 fps&lt;/strong&gt; with strong human motion and physics, plus a dedicated Speech-to-Video (&lt;code&gt;S2V&lt;/code&gt;) variant.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;kandinsky-5-0-kandinsky-lab&quot;&gt;Kandinsky 5.0 (Kandinsky Lab)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Tiered lineup:&lt;/strong&gt; &lt;strong&gt;Kandinsky 5.0 Video Lite (2B)&lt;/strong&gt; (September 2025) targets fast consumer-GPU generation (5–10s clips at &lt;code&gt;512×512&lt;/code&gt; or &lt;code&gt;768×512&lt;/code&gt;, 24 fps), while &lt;strong&gt;Kandinsky 5.0 Video Pro (19B)&lt;/strong&gt; (November 2025) targets HD quality and complex scene tracking.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Architecture:&lt;/strong&gt; Flow Matching DiT using &lt;strong&gt;Qwen2.5-VL + CLIP&lt;/strong&gt; text encoders, the &lt;strong&gt;HunyuanVideo 3D VAE&lt;/strong&gt;, and &lt;strong&gt;NABLA&lt;/strong&gt; (Neighborhood Adaptive Block-Level Attention) for efficient 10-second sequences. Available under permissive &lt;strong&gt;Apache 2.0 / MIT&lt;/strong&gt; terms with &lt;code&gt;diffusers&lt;/code&gt; and LoRA support.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;cinematic-motion-human-realism&quot;&gt;Cinematic Motion &amp;amp; Human Realism&lt;/h2&gt;
+&lt;h3 id=&quot;hunyuanvideo-1-5-tencent&quot;&gt;HunyuanVideo 1.5 (Tencent)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Specs:&lt;/strong&gt; Released in November 2025 as an &lt;strong&gt;8.3B&lt;/strong&gt; parameter refinement of the original 13B HunyuanVideo model.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Strengths:&lt;/strong&gt; Retains Tencent’s signature cinematic framing, natural lighting, and fluid human motion while cutting VRAM requirements down to &lt;strong&gt;~14 GB (with offloading)&lt;/strong&gt; or &lt;strong&gt;24 GB native&lt;/strong&gt;, outputting &lt;strong&gt;720p @ 24 fps&lt;/strong&gt; with official super-resolution pipelines to reach &lt;strong&gt;1080p&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;License:&lt;/strong&gt; Tencent Community License (check commercial scale clauses before deploying at large scale).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;skyreels-v2-skyreels-v3-skywork-ai&quot;&gt;SkyReels-V2 &amp;amp; SkyReels-V3 (Skywork AI)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Specs:&lt;/strong&gt; Built on the &lt;strong&gt;Wan 2.1 (14B)&lt;/strong&gt; lineage, SkyReels focuses on human-centric storytelling, shot transitions, and multi-subject consistency.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Key idea:&lt;/strong&gt; &lt;strong&gt;SkyReels-V2&lt;/strong&gt; popularized &lt;strong&gt;diffusion forcing&lt;/strong&gt; and autoregressive chaining for extended, multi-shot film sequences; &lt;strong&gt;SkyReels-V3&lt;/strong&gt; expanded into multimodal inputs and multi-subject reference conditioning. Requires &lt;strong&gt;16 GB VRAM&lt;/strong&gt; for 480p with offloading and &lt;strong&gt;24 GB VRAM&lt;/strong&gt; for 720p.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;long-context-multi-minute-generation&quot;&gt;Long-Context &amp;amp; Multi-Minute Generation&lt;/h2&gt;
+&lt;p&gt;Most diffusion video models degrade or drift in color after 5–10 seconds. Several open projects specifically target &lt;strong&gt;minutes-long&lt;/strong&gt; continuity:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;LongCat-Video (Meituan):&lt;/strong&gt; Released in October 2025 under the &lt;strong&gt;MIT License&lt;/strong&gt;, LongCat-Video is a &lt;strong&gt;13.6B DiT&lt;/strong&gt; (~20.1B total pipeline parameters) natively pretrained for &lt;strong&gt;text-to-video, image-to-video, and video continuation&lt;/strong&gt;. It can generate minutes-long sequences (up to 961 frames per pass/continuation) at &lt;strong&gt;720p @ 30 fps&lt;/strong&gt; without severe color drift, though its dense 13.6B backbone prefers &lt;strong&gt;40–80 GB VRAM&lt;/strong&gt; (or aggressive offloading).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Magi-1 (Sand AI):&lt;/strong&gt; An &lt;strong&gt;Apache 2.0&lt;/strong&gt; chunked autoregressive video model offered in a &lt;strong&gt;24B&lt;/strong&gt; flagship and a &lt;strong&gt;4.5B&lt;/strong&gt; distilled checkpoint. The 4.5B variant is runnable on &lt;strong&gt;24 GB VRAM&lt;/strong&gt;, while the full 24B model targets multi-GPU setups.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;FramePack (Inference Optimization):&lt;/strong&gt; Not a standalone base model, but an important temporal context-compression technique widely used in local UIs to generate long-form video on single consumer GPUs without OOM crashes.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;lightweight-legacy-research-baselines&quot;&gt;Lightweight, Legacy &amp;amp; Research Baselines&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;CogVideoX 1.5 (Zhipu AI / THUDM):&lt;/strong&gt; The &lt;strong&gt;2B&lt;/strong&gt; and &lt;strong&gt;5B&lt;/strong&gt; models (late 2024) are still useful low-VRAM baselines (&lt;strong&gt;6–8 GB&lt;/strong&gt; quantized, &lt;strong&gt;16 GB&lt;/strong&gt; recommended) supporting up to &lt;strong&gt;1360×768 @ 16 fps&lt;/strong&gt; and strong prompt adherence, though motion realism trails Wan 2.2 and LTX-2.5.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Mochi 1 (Genmo):&lt;/strong&gt; A &lt;strong&gt;10B Asymmetric DiT (AsymmDiT)&lt;/strong&gt; released under &lt;strong&gt;Apache 2.0&lt;/strong&gt; in October 2024. Limited to &lt;strong&gt;848×480 @ 30 fps&lt;/strong&gt; and ~24 GB VRAM, it remains respected for fluid cloth/liquid physics and transparent research code.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Step-Video-T2V (StepFun):&lt;/strong&gt; A massive &lt;strong&gt;30B&lt;/strong&gt; parameter 3D full-attention DiT. Quality is strong, but &lt;strong&gt;64–76 GB+ peak VRAM&lt;/strong&gt; requirements make it impractical on single consumer cards compared to Wan 2.2 or HunyuanVideo 1.5.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;closed-weight-traps-to-watch-out-for&quot;&gt;Closed-Weight Traps to Watch Out For&lt;/h2&gt;
+&lt;p&gt;Several high-profile model names in 2025–2026 look like upgrades to open-weight families, but &lt;strong&gt;do not have downloadable weights&lt;/strong&gt; for local inference:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Wan 2.5 and Wan 2.6:&lt;/strong&gt; Unlike Wan 2.1 and &lt;strong&gt;Wan 2.2&lt;/strong&gt; (which are Apache 2.0 open-weights), Alibaba kept &lt;strong&gt;Wan 2.5&lt;/strong&gt; and &lt;strong&gt;Wan 2.6&lt;/strong&gt; (which add native audio-sync and expanded multi-character R2V) as &lt;strong&gt;closed, API-only&lt;/strong&gt; commercial services on Alibaba Cloud Model Studio.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;SkyReels-V4:&lt;/strong&gt; While SkyReels-V1 through V3 released open weights, &lt;strong&gt;SkyReels-V4&lt;/strong&gt; (dual-stream MMDiT + MLLM) is positioned as a commercial API / research paper rather than a standard local drop.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;local-runtimes-comfyui-vs-stable-diffusion-cpp&quot;&gt;Local Runtimes: ComfyUI vs. stable-diffusion.cpp&lt;/h2&gt;
+&lt;p&gt;How you run these models locally matters almost as much as which checkpoint you pick:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;ComfyUI (Python / PyTorch):&lt;/strong&gt; The standard visual node canvas for local video. Gives you day-one access to &lt;strong&gt;LTX-2.5&lt;/strong&gt;, &lt;strong&gt;Wan 2.2&lt;/strong&gt;, &lt;strong&gt;HunyuanVideo 1.5&lt;/strong&gt;, &lt;strong&gt;Kandinsky 5.0&lt;/strong&gt;, &lt;strong&gt;SkyReels&lt;/strong&gt;, and &lt;strong&gt;MiniMax-H3&lt;/strong&gt;, along with &lt;strong&gt;FP8/INT8 loaders&lt;/strong&gt;, &lt;strong&gt;TeaCache / SageAttention&lt;/strong&gt; speedups, &lt;strong&gt;FramePack&lt;/strong&gt; context compression, and RIFE/upscaler post-processing.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;stable-diffusion.cpp&lt;/code&gt; (Pure C/C++ via &lt;code&gt;ggml&lt;/code&gt;):&lt;/strong&gt; Supports &lt;strong&gt;Wan 2.1&lt;/strong&gt;, &lt;strong&gt;Wan 2.2&lt;/strong&gt;, and &lt;strong&gt;MiniMax-H3&lt;/strong&gt; in &lt;strong&gt;GGUF&lt;/strong&gt; format with zero Python dependencies across &lt;strong&gt;CUDA, Vulkan, ROCm, and Apple Silicon Metal&lt;/strong&gt;—ideal for lean CLI pipelines or non-NVIDIA hardware.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;which-model-should-you-pick&quot;&gt;Which Model Should You Pick?&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;8–12 GB VRAM (Budget / Laptop GPUs):&lt;/strong&gt; &lt;strong&gt;LTX-2.5 (INT8 + offload)&lt;/strong&gt; for native audio + speed, &lt;strong&gt;Wan 2.2 5B&lt;/strong&gt; for Apache 2.0 reliability, or &lt;strong&gt;Kandinsky 5.0 Video Lite (2B)&lt;/strong&gt; / &lt;strong&gt;CogVideoX 1.5 (5B)&lt;/strong&gt; for fast silent clips.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;16–24 GB VRAM (RTX 3090 / 4090 / 5090):&lt;/strong&gt; &lt;strong&gt;Wan 2.2 14B MoE (FP8/GGUF)&lt;/strong&gt; for the best commercial-safe all-rounder, &lt;strong&gt;LTX-2.5 (FP8)&lt;/strong&gt; for 1080p/4K audio+video, or &lt;strong&gt;HunyuanVideo 1.5 (8.3B)&lt;/strong&gt; for cinematic human motion.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;48 GB+ VRAM / Multi-GPU Workstations:&lt;/strong&gt; &lt;strong&gt;LongCat-Video (13.6B)&lt;/strong&gt; for minutes-long MIT-licensed continuation, &lt;strong&gt;Kandinsky 5.0 Pro (19B)&lt;/strong&gt;, or full-precision &lt;strong&gt;LTX-2.5 (22B)&lt;/strong&gt; / &lt;strong&gt;Magi-1 (24B)&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Strict Commercial Safety:&lt;/strong&gt; Stick to &lt;strong&gt;Wan 2.2&lt;/strong&gt; (Apache 2.0), &lt;strong&gt;Kandinsky 5.0&lt;/strong&gt; (Apache 2.0 / MIT), &lt;strong&gt;LongCat-Video&lt;/strong&gt; (MIT), or &lt;strong&gt;Magi-1&lt;/strong&gt; (Apache 2.0)—and double-check &lt;strong&gt;LTX-2.5&lt;/strong&gt;’s $10M revenue cap or &lt;strong&gt;MiniMax-H3&lt;/strong&gt;’s regional restrictions before shipping in production.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>How to Set Up MCP Servers in the Google Antigravity App</title>
         <published>2026-12-08T03:40:00+00:00</published>
