@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — Calibre WHS-6497 — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }}{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/watch/watch-movement.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "applicationCategory": "EducationalApplication",
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="watch-shell">
+  <nav class="watch-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ section.title }}</span>
+  </nav>
+
+  <section class="euclid-hero" style="margin-bottom: 1.5rem;">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Interactive Horology · Calibre WHS-6497</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>5-Wheel</strong> Going Train</span>
+        <span class="euclid-stat-pill"><strong>Swiss Lever</strong> Escapement</span>
+        <span class="euclid-stat-pill"><strong>18,000–28,800</strong> vph</span>
+        <span class="euclid-stat-pill"><strong>Three.js</strong> Real-Time 3D</span>
+      </div>
+    </div>
+    <div class="cm-hero-stage" aria-hidden="true">
+      <div class="cm-hero-staff">
+        <span class="cm-clef">⚙</span>
+        <div class="cm-hero-meta">
+          <span class="cm-hero-era-span">Barrel · Center · Third · Fourth · Escape · Pallet Fork · Balance</span>
+          <span class="cm-hero-sub">Exact Gear Ratios · Exploded View · Live Kinematics</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="watch-stage-wrap" aria-label="3D Mechanical Watch Movement Simulator">
+    <div class="watch-canvas-container" id="watch-viewport">
+      <!-- Top HUD -->
+      <div class="watch-hud-top">
+        <div class="watch-telemetry">
+          <span class="watch-pill">
+            <span class="watch-pill-dot" id="hud-status-dot"></span>
+            <span id="hud-status-text">Running</span>
+          </span>
+          <span class="watch-pill">Beat <strong id="hud-vph">18,000 vph</strong></span>
+          <span class="watch-pill">Amplitude <strong id="hud-amp">285°</strong></span>
+          <span class="watch-pill">Power <strong id="hud-power">88%</strong></span>
+          <span class="watch-pill">Phase <strong id="hud-phase">Locking</strong></span>
+        </div>
+
+        <div class="watch-cam-presets" role="group" aria-label="Camera Presets">
+          <button type="button" class="watch-cam-btn is-active" data-cam="overview">Overview</button>
+          <button type="button" class="watch-cam-btn" data-cam="escapement">Escapement Macro</button>
+          <button type="button" class="watch-cam-btn" data-cam="train">Going Train</button>
+          <button type="button" class="watch-cam-btn" data-cam="balance">Balance &amp; Hairspring</button>
+          <button type="button" class="watch-cam-btn" data-cam="side">Side Profile</button>
+        </div>
+      </div>
+
+      <!-- Component Inspector -->
+      <aside class="watch-inspector" id="watch-inspector" aria-live="polite">
+        <div class="watch-inspector-head">
+          <h2 class="watch-inspector-title" id="insp-title">Swiss Lever Escapement</h2>
+          <span class="watch-inspector-badge" id="insp-badge">Click Any Part</span>
+        </div>
+        <p class="watch-inspector-desc" id="insp-desc">
+          Drag to orbit, scroll to zoom, or click any gear, bridge, or ruby jewel to inspect its horological role and live kinematics.
+        </p>
+        <div class="watch-inspector-stats">
+          <div class="watch-inspector-stat">
+            <span>Teeth / Ratio</span>
+            <strong id="insp-teeth">15T · 10:1</strong>
+          </div>
+          <div class="watch-inspector-stat">
+            <span>Live Speed</span>
+            <strong id="insp-rpm">10.00 RPM</strong>
+          </div>
+        </div>
+      </aside>
+
+      <div class="watch-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Click parts to inspect</div>
+    </div>
+
+    <!-- Control Deck -->
+    <div class="watch-controls">
+      <div class="watch-ctrl-group">
+        <div class="watch-ctrl-label">Transport &amp; Winding</div>
+        <div class="watch-btn-row">
+          <button type="button" class="watch-btn is-primary" id="btn-play">Pause</button>
+          <button type="button" class="watch-btn" id="btn-step" title="Advance one beat (tick/tock)">Step 1 Beat</button>
+          <button type="button" class="watch-btn" id="btn-wind" title="Wind the mainspring barrel (+25%)">Wind Crown</button>
+          <button type="button" class="watch-btn" id="btn-sound" title="Toggle mechanical tick-tock audio">Sound: Off</button>
+        </div>
+      </div>
+
+      <div class="watch-ctrl-group">
+        <div class="watch-ctrl-label">Time Scale <span id="val-speed">1.00×</span></div>
+        <div class="watch-btn-row">
+          <button type="button" class="watch-btn speed-btn" data-speed="0.05">0.05×</button>
+          <button type="button" class="watch-btn speed-btn" data-speed="0.25">0.25×</button>
+          <button type="button" class="watch-btn speed-btn is-active" data-speed="1">1×</button>
+          <button type="button" class="watch-btn speed-btn" data-speed="4">4×</button>
+        </div>
+      </div>
+
+      <div class="watch-ctrl-group">
+        <div class="watch-ctrl-label">Beat Rate <span id="val-vph">18,000 vph</span></div>
+        <div class="watch-btn-row">
+          <button type="button" class="watch-btn vph-btn is-active" data-vph="18000">2.5 Hz</button>
+          <button type="button" class="watch-btn vph-btn" data-vph="21600">3.0 Hz</button>
+          <button type="button" class="watch-btn vph-btn" data-vph="28800">4.0 Hz</button>
+        </div>
+      </div>
+
+      <div class="watch-ctrl-group">
+        <div class="watch-ctrl-label">Exploded View <span id="val-explode">0%</span></div>
+        <input type="range" class="watch-range" id="range-explode" min="0" max="100" value="0">
+      </div>
+
+      <div class="watch-ctrl-group">
+        <div class="watch-ctrl-label">Layers</div>
+        <div class="watch-btn-row">
+          <button type="button" class="watch-btn is-active" id="btn-bridges">Bridges</button>
+          <button type="button" class="watch-btn" id="btn-hands">Dial &amp; Hands</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Horological Engineering Notes -->
+  <section class="watch-notes" aria-label="Horological Engineering Notes">
+    <article class="watch-note-card">
+      <h2>1. Mainspring Barrel &amp; Going Train</h2>
+      <p>
+        Energy is stored in a coiled blued-steel mainspring inside the openworked 72-tooth barrel. As it unwinds, torque steps up in speed through the Center Wheel (1 rev/hr), Third Wheel, and Fourth Wheel (1 rev/min) with a total 60:1 ratio from Center to Fourth.
+      </p>
+    </article>
+    <article class="watch-note-card">
+      <h2>2. Swiss Lever Escapement</h2>
+      <p>
+        The 15-tooth club-tooth escape wheel does not spin continuously. Instead, the ruby-tipped pallet fork locks it in place, unlocks as the balance impulse pin passes dead-center, delivers an impulse push, and drops onto the opposite ruby stone.
+      </p>
+    </article>
+    <article class="watch-note-card">
+      <h2>3. Balance Wheel &amp; Breathing Hairspring</h2>
+      <p>
+        The free-sprung balance wheel oscillates up to ±295° at full wind, regulated by an Archimedean spiral hairspring that expands and contracts concentrically. Switch to <strong>Escapement Macro</strong> at <strong>0.05×</strong> speed to watch every phase.
+      </p>
+    </article>
+  </section>
+
+  <section class="watch-ratio-table" aria-label="Calibre Gear Train Specifications">
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Wheel Teeth</th>
+          <th>Pinion Leaves</th>
+          <th>Stage Ratio</th>
+          <th>18,000 vph Speed</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mainspring Barrel</td>
+          <td>72</td>
+          <td>—</td>
+          <td>6.0 : 1</td>
+          <td>0.0028 RPM (1 rev / 6 hr)</td>
+          <td>Stores &amp; delivers mainspring torque</td>
+        </tr>
+        <tr>
+          <td>Center Wheel</td>
+          <td>64</td>
+          <td>12</td>
+          <td>8.0 : 1</td>
+          <td>0.0167 RPM (1 rev / hr)</td>
+          <td>Drives Minute Hand &amp; steps up speed</td>
+        </tr>
+        <tr>
+          <td>Third Wheel</td>
+          <td>60</td>
+          <td>8</td>
+          <td>7.5 : 1</td>
+          <td>0.1333 RPM</td>
+          <td>Intermediate speed multiplier</td>
+        </tr>
+        <tr>
+          <td>Fourth Wheel</td>
+          <td>60</td>
+          <td>8</td>
+          <td>10.0 : 1</td>
+          <td>1.0000 RPM (1 rev / min)</td>
+          <td>Drives Sweep Seconds Hand</td>
+        </tr>
+        <tr>
+          <td>Escape Wheel</td>
+          <td>15 (club)</td>
+          <td>6</td>
+          <td>Escapement</td>
+          <td>10.000 RPM (5 beats / sec)</td>
+          <td>Intermittent lock &amp; impulse to pallet fork</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/watch/watch-movement.js"></script>
+{% endblock %}

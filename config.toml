@@ -1,8 +1,6 @@
-# Change this to your real https URL before you care about the sitemap.
-# Root-relative "/" keeps links working on Cloudflare Pages before the domain is known.
-base_url = "/"
+base_url = "https://whs.hk"
 title = "WHS"
-description = "A general site. New pieces show up by section, starting with K-pop."
+description = "An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema."
 theme = "whs"
 compile_sass = false
 generate_feeds = true
@@ -19,70 +17,68 @@ external_links_no_follow = false
 external_links_no_referrer = true
 
 [extra]
-# Optional. Set to your real origin, no trailing slash, when you know the domain.
-# Example: site_url = "https://whs.pages.dev"
-site_url = ""
+site_url = "https://whs.hk"
 # AdSense site verification. ads.txt at the site root is separate and required too.
 adsense_meta = '<meta name="google-adsense-account" content="ca-pub-7747712454888576">'
 # Auto ads loader. Google places the ads after the site is approved.
 adsense_client = "ca-pub-7747712454888576"
 
-[[extra.categories]]
-title = "Home"
-slug = ""
+[[extra.nav_groups]]
+title = "Interactive Learning"
+id = "interactive"
+items = [
+  { title = "Cangjie Daily", slug = "cangjie-daily", desc = "Daily Traditional Chinese decomposition drill & 20,910-char lookup" },
+  { title = "Japanese N5", slug = "japanese-n5", desc = "10 structured JLPT N5 grammar lessons with audio" },
+  { title = "Euclid’s Element", slug = "euclids-element", desc = "64 interactive geometric proofs across Books I–III" },
+  { title = "Classical Music", slug = "classical-music", desc = "241 essential classical works across 7 eras with audio" },
+  { title = "Watch Movement", slug = "watch-movement", desc = "Real-time 3D Swiss lever mechanical watch caliber" },
+]
 
-[[extra.categories]]
-title = "K-pop"
-slug = "kpop"
+[[extra.nav_groups]]
+title = "Tech & AI"
+id = "tech"
+items = [
+  { title = "AI", slug = "ai", desc = "Local LLMs, open-weight video/image models & inference benchmarks" },
+  { title = "Technology", slug = "technology", desc = "Cloud infrastructure, Linux systems & hardware reviews" },
+]
 
-[[extra.categories]]
-title = "K-drama"
-slug = "kdrama"
+[[extra.nav_groups]]
+title = "Essays & Society"
+id = "essays"
+items = [
+  { title = "Psychology", slug = "psychology", desc = "Personality science, psychometrics & interpersonal dynamics" },
+  { title = "Society & Ideas", slug = "essays", desc = "Classical philosophy, economic history & Hong Kong urban life" },
+]
 
+[[extra.nav_groups]]
+title = "Screen & Culture"
+id = "screen"
+items = [
+  { title = "Movies", slug = "movies", desc = "Classic cinema history, director craft & modern animation" },
+  { title = "Drama & Pop", slug = "screen", desc = "East Asian series, production design & contemporary pop studies" },
+]
+
+# Editorial sections rendered as horizontal story bands on the homepage
 [[extra.categories]]
-title = "J-drama"
-slug = "jdrama"
+title = "AI"
+slug = "ai"
 
 [[extra.categories]]
 title = "Movies"
 slug = "movies"
 
 [[extra.categories]]
-title = "Technology"
-slug = "technology"
-
-[[extra.categories]]
-title = "AI"
-slug = "ai"
-
-[[extra.categories]]
-title = "Hong Kong"
-slug = "hong-kong"
-
-[[extra.categories]]
-title = "Business"
-slug = "business"
-
-[[extra.categories]]
 title = "Psychology"
 slug = "psychology"
 
 [[extra.categories]]
-title = "Philosophy"
-slug = "philosophy"
+title = "Society & Ideas"
+slug = "essays"
 
 [[extra.categories]]
-title = "Euclid's Element"
-slug = "euclids-element"
+title = "Drama & Pop"
+slug = "screen"
 
 [[extra.categories]]
-title = "Cangjie Daily"
-slug = "cangjie-daily"
-
-[[extra.categories]]
-title = "Japanese N5"
-slug = "japanese-n5"
-
-[[extra.categories]]
-title = "Classical Music"
-slug = "classical-music"
+title = "Technology"
+slug = "technology"

@@ -12,11 +12,12 @@
   <meta property="og:title" content="{% block og_title %}{{ config.title }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ config.description }}{% endblock %}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  {% if config.extra.site_url %}
+  {% if config.extra.site_url and current_path %}
   <link rel="canonical" href="{{ config.extra.site_url }}{{ current_path }}">
   <meta property="og:url" content="{{ config.extra.site_url }}{{ current_path }}">
   {% endif %}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Atom Feed" href="/atom.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
@@ -37,42 +38,161 @@
         </span>
         <strong class="text-base tracking-[-0.03em]">WHS</strong>
       </a>
-      <nav class="site-nav flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Sections">
-        {% for cat in config.extra.categories %}
-        {% set cat_path = "/" ~ cat.slug ~ "/" if cat.slug else "/" %}
-        <a class="site-nav-link shrink-0 text-muted no-underline" href="{{ cat_path }}" {% if current_path and ((cat.slug and current_path is starting_with(pat=cat_path)) or (not cat.slug and cat_path == current_path)) %}aria-current="page"{% endif %}>{{ cat.title }}</a>
+
+      <nav class="site-nav-desktop" aria-label="Primary sections">
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" {% if current_path and current_path == "/" %}aria-current="page"{% endif %}>Home</a>
+        {% for group in config.extra.nav_groups %}
+          {% set_global group_active = false %}
+          {% for item in group.items %}
+            {% set item_prefix = "/" ~ item.slug ~ "/" %}
+            {% if current_path and current_path is starting_with(pat=item_prefix) %}
+              {% set_global group_active = true %}
+            {% endif %}
+          {% endfor %}
+          <details class="nav-dropdown" data-nav-group="{{ group.id }}">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted"{% if group_active %} data-active="true"{% endif %}>
+              <span>{{ group.title }}</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel{% if loop.last %} is-right{% endif %}" role="group" aria-label="{{ group.title }}">
+              {% for item in group.items %}
+                {% set item_path = "/" ~ item.slug ~ "/" %}
+                <a class="nav-dropdown-item no-underline" href="{{ item_path }}"{% if current_path and current_path is starting_with(pat=item_path) %} aria-current="page"{% endif %}>
+                  <span class="nav-dropdown-item-title">{{ item.title }}</span>
+                  {% if item.desc %}<span class="nav-dropdown-item-desc">{{ item.desc }}</span>{% endif %}
+                </a>
+              {% endfor %}
+            </div>
+          </details>
         {% endfor %}
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/about/" {% if current_path and current_path is starting_with(pat="/about/") %}aria-current="page"{% endif %}>About</a>
       </nav>
+
+      <details class="mobile-nav">
+        <summary class="mobile-nav-trigger" aria-label="Toggle navigation menu">
+          <span>Sections</span>
+          <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+        </summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile sections">
+          <div class="mobile-nav-inner">
+            <div class="mobile-nav-top">
+              <a class="mobile-nav-pill no-underline" href="/" {% if current_path and current_path == "/" %}aria-current="page"{% endif %}>Home</a>
+              <a class="mobile-nav-pill no-underline" href="/about/" {% if current_path and current_path is starting_with(pat="/about/") %}aria-current="page"{% endif %}>About WHS</a>
+              <a class="mobile-nav-pill no-underline" href="/contact/" {% if current_path and current_path is starting_with(pat="/contact/") %}aria-current="page"{% endif %}>Contact</a>
+            </div>
+            <div class="mobile-nav-groups">
+              {% for group in config.extra.nav_groups %}
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">{{ group.title }}</p>
+                <div class="mobile-nav-links">
+                  {% for item in group.items %}
+                    {% set item_path = "/" ~ item.slug ~ "/" %}
+                    <a class="mobile-nav-item no-underline" href="{{ item_path }}"{% if current_path and current_path is starting_with(pat=item_path) %} aria-current="page"{% endif %}>
+                      <span class="mobile-nav-item-title">{{ item.title }}</span>
+                      {% if item.desc %}<span class="mobile-nav-item-desc">{{ item.desc }}</span>{% endif %}
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </nav>
+      </details>
     </div>
   </header>
   <main id="content">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer border-t border-line bg-soft">
-    <div class="site-footer-inner mx-auto grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 gap-8 py-8 sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-[1.4fr_1fr_1fr] sm:py-9">
-      <div>
+    <div class="site-footer-inner site-footer-grid mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <div class="site-footer-brand-col">
         <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
           <span class="flex text-accent" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
           </span>
           <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
         </a>
+        <p class="site-footer-blurb">Independent digital publication and interactive study library—uniting browser-based editions for geometry, languages, music, and horology with essays on AI, society, and cinema.</p>
         <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
       </div>
-      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Sections">
-        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Sections</p>
-        {% for cat in config.extra.categories %}
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="{{ "/" ~ cat.slug ~ "/" if cat.slug else "/" }}">{{ cat.title }}</a>
+
+      {% for group in config.extra.nav_groups %}
+      {% if group.id == "interactive" %}
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Interactive Learning">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Interactive Learning</p>
+        {% for item in group.items %}
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/{{ item.slug }}/">{{ item.title }}</a>
         {% endfor %}
       </nav>
-      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Site">
-        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Site</p>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" {% if current_path and "/about/" in current_path %}aria-current="page"{% endif %}>About Us</a>
+      {% endif %}
+      {% endfor %}
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Editorial Desks">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Editorial Desks</p>
+        {% for cat in config.extra.categories %}
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/{{ cat.slug }}/">{{ cat.title }}</a>
+        {% endfor %}
+      </nav>
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Publication">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Publication</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" {% if current_path and "/about/" in current_path %}aria-current="page"{% endif %}>About WHS</a>
         <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" {% if current_path and "/contact/" in current_path %}aria-current="page"{% endif %}>Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/privacy/" {% if current_path and "/privacy/" in current_path %}aria-current="page"{% endif %}>Privacy Policy</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/atom.xml">Atom Feed</a>
         <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
       </nav>
     </div>
   </footer>
+  <script>
+    (function () {
+      var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".nav-dropdown"));
+      var mobileNav = document.querySelector(".mobile-nav");
+      var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      function closeAllExcept(keep) {
+        dropdowns.forEach(function (d) {
+          if (d !== keep) d.removeAttribute("open");
+        });
+      }
+
+      dropdowns.forEach(function (dd) {
+        var timer = null;
+        dd.addEventListener("toggle", function () {
+          if (dd.open) closeAllExcept(dd);
+        });
+        if (canHover) {
+          dd.addEventListener("mouseenter", function () {
+            if (timer) { clearTimeout(timer); timer = null; }
+            closeAllExcept(dd);
+            dd.setAttribute("open", "");
+          });
+          dd.addEventListener("mouseleave", function () {
+            timer = setTimeout(function () {
+              dd.removeAttribute("open");
+            }, 140);
+          });
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        dropdowns.forEach(function (dd) {
+          if (dd.open && !dd.contains(e.target)) dd.removeAttribute("open");
+        });
+        if (mobileNav && mobileNav.open && !mobileNav.contains(e.target)) {
+          mobileNav.removeAttribute("open");
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllExcept(null);
+          if (mobileNav && mobileNav.open) mobileNav.removeAttribute("open");
+        }
+      });
+    })();
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

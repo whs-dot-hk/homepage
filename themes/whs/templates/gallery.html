@@ -41,7 +41,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="pb-6">
+<article class="pb-16">
   <header class="hero-banner relative isolate overflow-hidden bg-[#100e16] text-white">
     {% if page.extra.poster %}
     <img class="block h-auto w-full" src="{{ page.extra.poster }}" alt="">
@@ -50,9 +50,20 @@
     {% endif %}
     <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,16,0.18)_0%,rgba(10,8,16,0.08)_32%,rgba(10,8,16,0.55)_58%,rgba(10,8,16,0.94)_100%)]" aria-hidden="true"></div>
     <div class="absolute inset-x-0 bottom-0 z-[1] mx-auto w-[min(76rem,calc(100%-1.5rem))] pb-6 sm:w-[min(76rem,calc(100%-2.5rem))] sm:pb-8">
-      <h1 class="hero-title mt-0 mb-0 max-w-[18ch] font-serif font-[650] text-white text-balance">{{ page.title }}</h1>
+      {% if page.extra.category_slug %}
+      <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-[#d5ccff] uppercase no-underline" href="/{{ page.extra.category_slug }}/">{{ page.extra.category }}</a></p>
+      {% endif %}
+      <h1 class="hero-title gallery-hero-title mt-0 mb-0 font-serif font-[650] text-white text-balance">{{ page.title }}</h1>
       <p class="mt-4 mb-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-[#efeaff]">
         {% include "partials/stamp.html" %}
+        {% if page.reading_time > 0 %}
+        <span aria-hidden="true">·</span>
+        <span>{{ page.reading_time }} min read</span>
+        {% endif %}
+        {% if page.extra.korean %}
+        <span aria-hidden="true">·</span>
+        <span>{{ page.extra.korean }}</span>
+        {% endif %}
       </p>
     </div>
   </header>
@@ -76,18 +87,55 @@
   </div>
   {% endif %}
 
+  {% if page.content %}
+  <div class="mx-auto mt-8 w-[min(43rem,calc(100%-1.5rem))] sm:w-[min(43rem,calc(100%-2.5rem))]">
+    {% if page.description %}
+    <p class="article-deck mt-4 text-[#3c3848]">{{ page.description }}</p>
+    {% endif %}
+    <div class="prose mt-2">
+      {{ page.content | safe }}
+    </div>
+  </div>
+  {% endif %}
+
   {% if page.extra.stills %}
-  <ul class="mx-auto mt-5 grid w-[min(76rem,calc(100%-1.5rem))] list-none grid-cols-1 gap-4 p-0 sm:mt-[1.15rem] sm:w-[min(76rem,calc(100%-2.5rem))] sm:grid-cols-2 sm:gap-3">
-    {% for still in page.extra.stills %}
-    <li>
-      <figure class="m-0">
-        <a href="{{ still.src }}" class="shot block overflow-hidden rounded-[14px] bg-white leading-none">
-          <img class="block h-auto w-full bg-white" src="{{ still.src }}" alt="{{ still.alt }}" width="1162" height="720" loading="lazy">
-        </a>
-      </figure>
-    </li>
-    {% endfor %}
-  </ul>
+  <section class="gallery-stills-section mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-label="Visual frame study">
+    <div class="gallery-stills-header">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Visual Study</p>
+      <h2 class="gallery-stills-title">Frame-by-Frame Shot Reference</h2>
+    </div>
+    <ul class="mx-auto mt-4 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 sm:gap-3">
+      {% for still in page.extra.stills %}
+      <li>
+        <figure class="gallery-still-card m-0">
+          <a href="{{ still.src }}" class="shot block overflow-hidden rounded-[14px] bg-white leading-none">
+            <img class="block h-auto w-full bg-white" src="{{ still.src }}" alt="{{ still.alt }}" width="1162" height="720" loading="lazy">
+          </a>
+          {% if still.at %}
+          <figcaption class="gallery-still-caption">{{ still.at }}</figcaption>
+          {% endif %}
+        </figure>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if page.extra.category_slug %}
+  {% set cat_section = get_section(path=page.extra.category_slug ~ "/_index.md") %}
+  {% if cat_section.pages | length > 1 %}
+  <aside class="mx-auto mt-10 w-[min(76rem,calc(100%-1.5rem))] border-t border-line pt-5 sm:w-[min(76rem,calc(100%-2.5rem))]">
+    <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in {{ page.extra.category }}</p>
+    <ul class="m-0 mt-2 list-none p-0">
+      {% for other in cat_section.pages %}
+        {% if other.permalink != page.permalink %}
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="{{ other.permalink | safe }}">{{ other.title }}</a></li>
+        {% endif %}
+      {% endfor %}
+      <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/{{ page.extra.category_slug }}/">All {{ page.extra.category }}</a></li>
+    </ul>
+  </aside>
+  {% endif %}
   {% endif %}
 </article>
 

@@ -1,0 +1,424 @@
+/* Interactive 3D Mechanical Watch Movement Workbench */
+
+.watch-shell {
+  width: min(82rem, calc(100% - 1.5rem));
+  margin: 1.5rem auto 4rem;
+}
+
+@media (min-width: 640px) {
+  .watch-shell {
+    width: min(82rem, calc(100% - 2.5rem));
+  }
+}
+
+.watch-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+
+.watch-breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.watch-breadcrumbs a:hover {
+  color: #111827;
+  text-decoration: underline;
+}
+
+.watch-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.watch-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.watch-title {
+  margin: 0;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.watch-subtitle {
+  margin: 0.35rem 0 0;
+  max-width: 46rem;
+  font-size: 0.975rem;
+  color: #4b5563;
+}
+
+/* Main 3D Stage */
+.watch-stage-wrap {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1b2230 0%, #0d1118 65%, #07090d 100%);
+  border: 1px solid #1f2937;
+  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+}
+
+.watch-canvas-container {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 68vh, 720px);
+  cursor: grab;
+  user-select: none;
+}
+
+.watch-canvas-container:active {
+  cursor: grabbing;
+}
+
+.watch-canvas-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+/* HUD Overlays */
+.watch-hud-top {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.watch-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+
+.watch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(10px);
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-pill strong {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.watch-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.watch-pill-dot.is-paused {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+.watch-pill-dot.is-stopped {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+.watch-cam-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+
+.watch-cam-btn {
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.watch-cam-btn:hover {
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.watch-cam-btn.is-active {
+  background: rgba(217, 119, 6, 0.28);
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+
+/* Inspector Card */
+.watch-inspector {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 0.85rem;
+  width: min(320px, calc(100% - 1.7rem));
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  backdrop-filter: blur(12px);
+  color: #e2e8f0;
+  font-size: 0.8125rem;
+  z-index: 5;
+  pointer-events: auto;
+}
+
+.watch-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.watch-inspector-title {
+  margin: 0;
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.watch-inspector-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.125rem 0.45rem;
+  border-radius: 0.375rem;
+  background: rgba(251, 191, 36, 0.15);
+  color: #fde68a;
+}
+
+.watch-inspector-desc {
+  margin: 0 0 0.5rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.watch-inspector-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-inspector-stat span {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.6875rem;
+}
+
+.watch-inspector-stat strong {
+  color: #f8fafc;
+}
+
+/* Hint */
+.watch-hint {
+  position: absolute;
+  bottom: 0.85rem;
+  right: 0.85rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+  font-size: 0.725rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+@media (max-width: 720px) {
+  .watch-hint {
+    display: none;
+  }
+}
+
+/* Control Deck */
+.watch-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: #111827;
+  border-top: 1px solid #1f2937;
+  color: #e5e7eb;
+}
+
+.watch-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.watch-ctrl-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.725rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+.watch-ctrl-label span {
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.watch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #374151;
+  background: #1f2937;
+  color: #f3f4f6;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.watch-btn:hover {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+.watch-btn.is-primary {
+  background: #b45309;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.watch-btn.is-primary:hover {
+  background: #d97706;
+}
+
+.watch-btn.is-active {
+  background: rgba(217, 119, 6, 0.25);
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+.watch-range {
+  width: 100%;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+/* Horological Notes Grid */
+.watch-notes {
+  margin-top: 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.watch-note-card {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.watch-note-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.watch-note-card p {
+  margin: 0;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: #4b5563;
+}
+
+.watch-ratio-table {
+  margin-top: 2rem;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.watch-ratio-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.watch-ratio-table th {
+  padding: 0.75rem 1rem;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.watch-ratio-table td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  color: #1f2937;
+  font-variant-numeric: tabular-nums;
+}
+
+.watch-ratio-table tr:last-child td {
+  border-bottom: none;
+}
