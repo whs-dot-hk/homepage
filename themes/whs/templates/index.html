@@ -17,6 +17,7 @@
 {% set cj_root = get_section(path="cangjie-daily/_index.md") %}
 {% set jp_root = get_section(path="japanese-n5/_index.md", required=false) %}
 {% set cm_root = get_section(path="classical-music/_index.md", required=false) %}
+{% set watch_root = get_section(path="watch-movement/_index.md", required=false) %}
 
 <div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
@@ -59,16 +60,16 @@
   {% endif %}
 </div>
 
-{% if cj_root or euclid_p1 or jp_root %}
+{% if cj_root or euclid_p1 or jp_root or cm_root or watch_root %}
 <section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="editions-shelf-heading">
   <div class="editions-shelf">
     <div class="editions-shelf-intro">
       <div>
         <p class="euclid-eyebrow">Interactive Library</p>
         <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
-        <p class="editions-shelf-deck">Classical texts, audio grammar books, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 lessons, or trace Euclidean proofs.</p>
+        <p class="editions-shelf-deck">Classical texts, audio grammar books, 3D horology, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 lessons, inspect a mechanical watch movement, or trace Euclidean proofs.</p>
       </div>
-      <p class="editions-shelf-meta">4 Editions · Free in Browser</p>
+      <p class="editions-shelf-meta">5 Editions · Free in Browser</p>
     </div>
 
     {% if cj_root %}
@@ -192,6 +193,34 @@
       </div>
     </div>
     {% endif %}
+
+    {% if watch_root %}
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">Calibre WHS-6497</span>
+          <span class="euclid-home-plate-count">Three.js 3D</span>
+        </div>
+        <div class="jp-home-plate">
+          <span class="jp-home-kanji">⚙ Horology</span>
+          <span class="jp-home-sub">Going Train · Swiss Lever · Balance Wheel</span>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Interactive 3D Simulation</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/watch-movement/">Watch Movement</a>
+        </h3>
+        <p class="euclid-home-desc">Real-time 3D mechanical watch caliber with exact gear ratios, escapement kinematics, and exploded view.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/watch-movement/">Launch 3D</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Inspect →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endif %}
@@ -202,15 +231,18 @@
   {% if cat.slug %}
   {% set cat_section = get_section(path=cat.slug ~ "/_index.md") %}
   {% if cat_section.pages %}
+  {% set band_count = cat_section.pages | length %}
   <section class="site-band" aria-label="{{ cat.title }}">
     <header class="site-band-header flex items-baseline justify-between gap-4">
       <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/{{ cat.slug }}/">{{ cat.title }}</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/{{ cat.slug }}/">See all →</a>
+      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/{{ cat.slug }}/">See all ({{ band_count }}) →</a>
     </header>
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {% for page in cat_section.pages %}
+        {% if loop.index <= 6 %}
         {% set story = "band" %}
         {% include "partials/story.html" %}
+        {% endif %}
       {% endfor %}
     </div>
   </section>

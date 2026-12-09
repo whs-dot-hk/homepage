@@ -1,438 +1,432 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>/</loc>
+        <loc>https://whs.hk/</loc>
     </url>
     <url>
-        <loc>/about/</loc>
+        <loc>https://whs.hk/about/</loc>
     </url>
     <url>
-        <loc>/ai/</loc>
+        <loc>https://whs.hk/ai/</loc>
     </url>
     <url>
-        <loc>/ai/antigravity-app-setup-mcp/</loc>
+        <loc>https://whs.hk/ai/antigravity-app-setup-mcp/</loc>
         <lastmod>2026-12-08T03:40:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/antigravity-git-pull-branch-commit/</loc>
+        <loc>https://whs.hk/ai/antigravity-git-pull-branch-commit/</loc>
         <lastmod>2026-12-07T05:05:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/google-antigravity-hong-kong/</loc>
+        <loc>https://whs.hk/ai/google-antigravity-hong-kong/</loc>
         <lastmod>2026-12-04T05:30:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/llamacpp-flint/</loc>
+        <loc>https://whs.hk/ai/llamacpp-flint/</loc>
         <lastmod>2026-11-30T00:20:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/llamacpp-qwen4/</loc>
+        <loc>https://whs.hk/ai/llamacpp-qwen4/</loc>
         <lastmod>2026-12-07T06:40:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/llamacpp-v1-1-0-inkling-2-mini/</loc>
+        <loc>https://whs.hk/ai/llamacpp-v1-1-0-inkling-2-mini/</loc>
         <lastmod>2026-11-29T02:35:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/local-video-generation-models-comparison/</loc>
+        <loc>https://whs.hk/ai/local-video-generation-models-comparison/</loc>
         <lastmod>2026-12-09T03:35:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/sdcpp-minimax-h3-image/</loc>
+        <loc>https://whs.hk/ai/sdcpp-minimax-h3-image/</loc>
         <lastmod>2026-11-30T06:20:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/sdcpp-minimax-h3/</loc>
+        <loc>https://whs.hk/ai/sdcpp-minimax-h3/</loc>
         <lastmod>2026-11-30T03:00:00Z</lastmod>
     </url>
     <url>
-        <loc>/ai/sdcpp-webui-character-lora/</loc>
+        <loc>https://whs.hk/ai/sdcpp-webui-character-lora/</loc>
         <lastmod>2026-12-07T06:20:00Z</lastmod>
     </url>
     <url>
-        <loc>/business/</loc>
+        <loc>https://whs.hk/cangjie-daily/</loc>
     </url>
     <url>
-        <loc>/business/warren-buffett-obituary/</loc>
-        <lastmod>2026-12-01T04:15:00Z</lastmod>
+        <loc>https://whs.hk/cangjie-daily/dictionary/</loc>
     </url>
     <url>
-        <loc>/cangjie-daily/</loc>
+        <loc>https://whs.hk/cangjie-daily/radicals/</loc>
     </url>
     <url>
-        <loc>/cangjie-daily/dictionary/</loc>
+        <loc>https://whs.hk/classical-music/</loc>
     </url>
     <url>
-        <loc>/cangjie-daily/radicals/</loc>
+        <loc>https://whs.hk/contact/</loc>
     </url>
     <url>
-        <loc>/classical-music/</loc>
+        <loc>https://whs.hk/essays/</loc>
     </url>
     <url>
-        <loc>/contact/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-1/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-10/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-11/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-12/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-13/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-14/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-15/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-16/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-17/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-18/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-19/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-2/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-20/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-21/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-22/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-23/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-24/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-25/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-26/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-27/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-28/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-29/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-3/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-30/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-31/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-32/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-33/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-34/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-35/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-36/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-37/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-38/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-39/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-4/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-40/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-41/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-42/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-43/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-44/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-45/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-46/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-47/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-48/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-5/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-6/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-7/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-8/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-1/proposition-9/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-1/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-10/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-11/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-12/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-13/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-14/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-2/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-3/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-4/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-5/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-6/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-7/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-8/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-2/proposition-9/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-3/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-3/proposition-1/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/book-3/proposition-2/</loc>
-    </url>
-    <url>
-        <loc>/euclids-element/foundations/</loc>
-    </url>
-    <url>
-        <loc>/hong-kong/</loc>
-    </url>
-    <url>
-        <loc>/hong-kong/hk-bike-sharing-comparison/</loc>
-        <lastmod>2026-12-01T02:20:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/hong-kong/repulse-bay-hong-kong/</loc>
-        <lastmod>2026-12-07T06:12:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/hong-kong/the-lily-hong-kong/</loc>
-        <lastmod>2026-12-07T06:00:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/japanese-n5/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-01/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-02/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-03/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-04/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-05/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-06/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-07/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-08/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-09/</loc>
-    </url>
-    <url>
-        <loc>/japanese-n5/lesson-10/</loc>
-    </url>
-    <url>
-        <loc>/jdrama/</loc>
-    </url>
-    <url>
-        <loc>/jdrama/alice-in-borderland/</loc>
-        <lastmod>2026-11-26T08:55:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/kdrama/</loc>
-    </url>
-    <url>
-        <loc>/kdrama/dead-end-job/</loc>
-        <lastmod>2026-11-25T04:56:22Z</lastmod>
-    </url>
-    <url>
-        <loc>/kdrama/squid-game/</loc>
-        <lastmod>2026-11-26T05:25:09Z</lastmod>
-    </url>
-    <url>
-        <loc>/kdrama/teach-you-a-lesson/</loc>
-        <lastmod>2026-11-25T05:40:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/kpop/</loc>
-    </url>
-    <url>
-        <loc>/kpop/toesa-halgeyo/</loc>
-        <lastmod>2026-11-24T15:57:55Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/</loc>
-    </url>
-    <url>
-        <loc>/movies/bicycle-thieves/</loc>
-        <lastmod>2026-12-07T08:38:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/city-lights/</loc>
-        <lastmod>2026-12-07T08:45:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/golden/</loc>
-        <lastmod>2026-11-26T04:30:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/its-a-wonderful-life/</loc>
-        <lastmod>2026-12-07T08:20:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/james-stewart/</loc>
-        <lastmod>2026-12-07T04:42:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/kpop-demon-hunters/</loc>
-        <lastmod>2026-11-25T07:51:57Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/michael-caine-obituary/</loc>
-        <lastmod>2026-12-01T04:40:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/movies/the-matrix/</loc>
-        <lastmod>2026-12-07T08:30:00Z</lastmod>
-    </url>
-    <url>
-        <loc>/philosophy/</loc>
-    </url>
-    <url>
-        <loc>/philosophy/chuang-tzu/</loc>
+        <loc>https://whs.hk/essays/chuang-tzu/</loc>
         <lastmod>2026-12-07T06:30:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/</loc>
+        <loc>https://whs.hk/essays/hk-bike-sharing-comparison/</loc>
+        <lastmod>2026-12-01T02:20:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/common-manipulation-techniques/</loc>
+        <loc>https://whs.hk/essays/repulse-bay-hong-kong/</loc>
+        <lastmod>2026-12-07T06:12:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/essays/the-lily-hong-kong/</loc>
+        <lastmod>2026-12-07T06:00:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/essays/warren-buffett-obituary/</loc>
+        <lastmod>2026-12-01T04:15:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-1/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-10/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-11/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-12/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-13/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-14/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-15/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-16/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-17/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-18/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-19/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-2/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-20/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-21/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-22/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-23/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-24/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-25/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-26/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-27/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-28/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-29/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-3/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-30/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-31/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-32/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-33/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-34/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-35/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-36/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-37/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-38/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-39/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-4/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-40/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-41/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-42/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-43/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-44/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-45/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-46/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-47/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-48/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-5/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-6/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-7/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-8/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-1/proposition-9/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-1/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-10/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-11/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-12/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-13/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-14/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-2/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-3/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-4/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-5/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-6/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-7/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-8/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-2/proposition-9/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-3/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-3/proposition-1/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/book-3/proposition-2/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/euclids-element/foundations/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-01/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-02/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-03/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-04/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-05/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-06/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-07/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-08/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-09/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/japanese-n5/lesson-10/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/bicycle-thieves/</loc>
+        <lastmod>2026-12-07T08:38:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/city-lights/</loc>
+        <lastmod>2026-12-07T08:45:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/golden/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/its-a-wonderful-life/</loc>
+        <lastmod>2026-12-07T08:20:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/james-stewart/</loc>
+        <lastmod>2026-12-07T04:42:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/kpop-demon-hunters/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/michael-caine-obituary/</loc>
+        <lastmod>2026-12-01T04:40:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/movies/the-matrix/</loc>
+        <lastmod>2026-12-07T08:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/privacy/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/psychology/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/psychology/common-manipulation-techniques/</loc>
         <lastmod>2026-12-04T16:15:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/covert-narcissism/</loc>
+        <loc>https://whs.hk/psychology/covert-narcissism/</loc>
         <lastmod>2026-12-04T17:45:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/covert-narcissist-mind-games/</loc>
+        <loc>https://whs.hk/psychology/covert-narcissist-mind-games/</loc>
         <lastmod>2026-12-05T10:00:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/covert-narcissist-traits/</loc>
+        <loc>https://whs.hk/psychology/covert-narcissist-traits/</loc>
         <lastmod>2026-12-05T08:30:00Z</lastmod>
     </url>
     <url>
-        <loc>/psychology/enfj/</loc>
+        <loc>https://whs.hk/psychology/enfj/</loc>
         <lastmod>2026-12-04T05:55:00Z</lastmod>
     </url>
     <url>
-        <loc>/technology/</loc>
+        <loc>https://whs.hk/screen/</loc>
     </url>
     <url>
-        <loc>/technology/aws-local-zone-istanbul/</loc>
+        <loc>https://whs.hk/screen/alice-in-borderland/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/screen/dead-end-job/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/screen/squid-game/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/screen/teach-you-a-lesson/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/screen/toesa-halgeyo/</loc>
+        <lastmod>2026-12-09T09:30:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/technology/</loc>
+    </url>
+    <url>
+        <loc>https://whs.hk/technology/aws-local-zone-istanbul/</loc>
         <lastmod>2026-11-28T08:10:00Z</lastmod>
     </url>
     <url>
-        <loc>/technology/debian-fix-date-time/</loc>
+        <loc>https://whs.hk/technology/debian-fix-date-time/</loc>
         <lastmod>2026-12-07T05:25:00Z</lastmod>
     </url>
     <url>
-        <loc>/technology/motorola-signature-27/</loc>
+        <loc>https://whs.hk/technology/motorola-signature-27/</loc>
         <lastmod>2026-12-07T08:00:00Z</lastmod>
+    </url>
+    <url>
+        <loc>https://whs.hk/watch-movement/</loc>
     </url>
 </urlset>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
     <title>WHS</title>
-    <subtitle>A general site. New pieces show up by section, starting with K-pop.</subtitle>
-    <link rel="self" type="application/atom+xml" href="/atom.xml"/>
-    <link rel="alternate" type="text/html" href="/"/>
+    <subtitle>An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema.</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://whs.hk/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://whs.hk"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-09T03:35:00+00:00</updated>
-    <id>/atom.xml</id>
+    <updated>2026-12-09T09:30:00+00:00</updated>
+    <id>https://whs.hk/atom.xml</id>
     <entry xml:lang="en">
         <title>Comparing Local Open-Weight Video Generation Models (2026)</title>
         <published>2026-12-09T03:35:00+00:00</published>
@@ -16,10 +16,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/local-video-generation-models-comparison/"/>
-        <id>/ai/local-video-generation-models-comparison/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/local-video-generation-models-comparison/"/>
+        <id>https://whs.hk/ai/local-video-generation-models-comparison/</id>
         
-        <content type="html" xml:base="/ai/local-video-generation-models-comparison/">&lt;p&gt;&lt;img src=&quot;/media/local-video-generation-models-comparison/hero.jpg&quot; alt=&quot;Illustration of local open-weight video generation models with translucent film frames and audio waveform emerging from a local GPU workstation&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/local-video-generation-models-comparison/">&lt;p&gt;&lt;img src=&quot;/media/local-video-generation-models-comparison/hero.jpg&quot; alt=&quot;Illustration of local open-weight video generation models with translucent film frames and audio waveform emerging from a local GPU workstation&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;Local AI video generation has moved well past short, silent 480p clips. By late 2026, open-weight video models combine &lt;strong&gt;Diffusion Transformer (DiT)&lt;/strong&gt; backbones with &lt;strong&gt;Flow Matching&lt;/strong&gt;, &lt;strong&gt;Mixture-of-Experts (MoE)&lt;/strong&gt; scaling, aggressive &lt;strong&gt;FP8 / INT8 / GGUF quantization&lt;/strong&gt;, and—in the newest releases—&lt;strong&gt;single-pass synchronized audio and video&lt;/strong&gt;.&lt;/p&gt;
 &lt;p&gt;If you want to run video generation on your own GPU without paying per-second API fees, the biggest challenge is sorting out which models actually have downloadable weights, how much VRAM they need after quantization, and what their licenses allow.&lt;/p&gt;
 &lt;h2 id=&quot;side-by-side-comparison&quot;&gt;Side-by-Side Comparison&lt;/h2&gt;
@@ -122,10 +122,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/antigravity-app-setup-mcp/"/>
-        <id>/ai/antigravity-app-setup-mcp/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/antigravity-app-setup-mcp/"/>
+        <id>https://whs.hk/ai/antigravity-app-setup-mcp/</id>
         
-        <content type="html" xml:base="/ai/antigravity-app-setup-mcp/">&lt;p&gt;The &lt;strong&gt;Model Context Protocol (MCP)&lt;/strong&gt; lets the &lt;strong&gt;Google Antigravity&lt;/strong&gt; desktop app connect to local developer tools, databases, and remote APIs without manually pasting schemas, logs, or API specs into chat. Once an MCP server is connected, Antigravity discovers its tools automatically and can also render interactive &lt;strong&gt;MCP Apps&lt;/strong&gt; (&lt;code&gt;ui://&lt;/code&gt; HTML resources) inline in the conversation or side panel.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/antigravity-app-setup-mcp/">&lt;p&gt;The &lt;strong&gt;Model Context Protocol (MCP)&lt;/strong&gt; lets the &lt;strong&gt;Google Antigravity&lt;/strong&gt; desktop app connect to local developer tools, databases, and remote APIs without manually pasting schemas, logs, or API specs into chat. Once an MCP server is connected, Antigravity discovers its tools automatically and can also render interactive &lt;strong&gt;MCP Apps&lt;/strong&gt; (&lt;code&gt;ui://&lt;/code&gt; HTML resources) inline in the conversation or side panel.&lt;/p&gt;
 &lt;p&gt;This guide walks through setting up MCP servers in the &lt;strong&gt;Google Antigravity App&lt;/strong&gt; using both the built-in UI and &lt;code&gt;mcp_config.json&lt;/code&gt; (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Opening &lt;strong&gt;MCP Servers&lt;/strong&gt; in the Antigravity App&lt;/li&gt;
@@ -256,10 +256,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/city-lights/"/>
-        <id>/movies/city-lights/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/city-lights/"/>
+        <id>https://whs.hk/movies/city-lights/</id>
         
-        <content type="html" xml:base="/movies/city-lights/">&lt;p&gt;Released in January 1931—nearly four years after &lt;em&gt;The Jazz Singer&lt;/em&gt; ushered in the era of talking pictures—&lt;em&gt;&lt;strong&gt;City Lights&lt;/strong&gt;&lt;/em&gt; was Charlie Chaplin’s boldest artistic gamble. Written, directed, produced, scored, and starring &lt;strong&gt;Charlie Chaplin&lt;/strong&gt;, the romantic comedy-drama refused spoken dialogue in favor of pure visual pantomime paired with a synchronized orchestral score and sound effects. Rather than feeling outdated, &lt;em&gt;City Lights&lt;/em&gt; became a triumph at the box office and is widely celebrated as the pinnacle of Chaplin’s career.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/city-lights/">&lt;p&gt;Released in January 1931—nearly four years after &lt;em&gt;The Jazz Singer&lt;/em&gt; ushered in the era of talking pictures—&lt;em&gt;&lt;strong&gt;City Lights&lt;/strong&gt;&lt;/em&gt; was Charlie Chaplin’s boldest artistic gamble. Written, directed, produced, scored, and starring &lt;strong&gt;Charlie Chaplin&lt;/strong&gt;, the romantic comedy-drama refused spoken dialogue in favor of pure visual pantomime paired with a synchronized orchestral score and sound effects. Rather than feeling outdated, &lt;em&gt;City Lights&lt;/em&gt; became a triumph at the box office and is widely celebrated as the pinnacle of Chaplin’s career.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/city-lights/poster-1931.jpg&quot; alt=&quot;Original 1931 theatrical release poster for Charlie Chaplin’s City Lights&quot; /&gt;
 &lt;em&gt;Original 1931 United Artists theatrical release poster for City Lights. Image: Wikimedia Commons / Public Domain.&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;plot-a-case-of-mistaken-identity&quot;&gt;Plot: A Case of Mistaken Identity&lt;/h2&gt;
@@ -325,10 +325,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/bicycle-thieves/"/>
-        <id>/movies/bicycle-thieves/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/bicycle-thieves/"/>
+        <id>https://whs.hk/movies/bicycle-thieves/</id>
         
-        <content type="html" xml:base="/movies/bicycle-thieves/">&lt;p&gt;Released in Italy in November 1948 as &lt;em&gt;&lt;strong&gt;Ladri di biciclette&lt;/strong&gt;&lt;/em&gt; (and in the United States as &lt;em&gt;&lt;strong&gt;The Bicycle Thief&lt;/strong&gt;&lt;/em&gt;), Vittorio De Sica’s &lt;em&gt;&lt;strong&gt;Bicycle Thieves&lt;/strong&gt;&lt;/em&gt; is one of the defining achievements of Italian neorealism. Written by &lt;strong&gt;Cesare Zavattini&lt;/strong&gt; from a 1946 novel by &lt;strong&gt;Luigi Bartolini&lt;/strong&gt;, the film follows a desperate father and his young son across a single weekend in postwar Rome after the bicycle needed for the father’s livelihood is stolen. Shot entirely on location with non-professional actors, it turned an everyday misfortune into a universal tragedy—and earned an Honorary Academy Award for Best Foreign Language Film.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/bicycle-thieves/">&lt;p&gt;Released in Italy in November 1948 as &lt;em&gt;&lt;strong&gt;Ladri di biciclette&lt;/strong&gt;&lt;/em&gt; (and in the United States as &lt;em&gt;&lt;strong&gt;The Bicycle Thief&lt;/strong&gt;&lt;/em&gt;), Vittorio De Sica’s &lt;em&gt;&lt;strong&gt;Bicycle Thieves&lt;/strong&gt;&lt;/em&gt; is one of the defining achievements of Italian neorealism. Written by &lt;strong&gt;Cesare Zavattini&lt;/strong&gt; from a 1946 novel by &lt;strong&gt;Luigi Bartolini&lt;/strong&gt;, the film follows a desperate father and his young son across a single weekend in postwar Rome after the bicycle needed for the father’s livelihood is stolen. Shot entirely on location with non-professional actors, it turned an everyday misfortune into a universal tragedy—and earned an Honorary Academy Award for Best Foreign Language Film.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/bicycle-thieves/father-and-son.jpg&quot; alt=&quot;Antonio Ricci in his bill-poster cap with his bicycle and son Bruno&quot; /&gt;
 &lt;em&gt;Antonio Ricci (Lamberto Maggiorani) with his recovered Fides bicycle and young son Bruno (Enzo Staiola). Still: Wikimedia Commons / Public Domain.&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;postwar-rome-and-the-search-for-work&quot;&gt;Postwar Rome and the Search for Work&lt;/h2&gt;
@@ -389,10 +389,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/the-matrix/"/>
-        <id>/movies/the-matrix/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/the-matrix/"/>
+        <id>https://whs.hk/movies/the-matrix/</id>
         
-        <content type="html" xml:base="/movies/the-matrix/">&lt;p&gt;Released on March 31, 1999, &lt;em&gt;&lt;strong&gt;The Matrix&lt;/strong&gt;&lt;/em&gt; arrived at the turn of the millennium and permanently altered the visual and philosophical vocabulary of Hollywood action cinema. Written and directed by the &lt;strong&gt;Wachowskis&lt;/strong&gt;, the film fused cyberpunk paranoia, Plato’s allegory of the cave, Hong Kong wire-fu choreography, and groundbreaking visual effects into a $463 million global phenomenon—and swept all four of its Academy Award nominations.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/the-matrix/">&lt;p&gt;Released on March 31, 1999, &lt;em&gt;&lt;strong&gt;The Matrix&lt;/strong&gt;&lt;/em&gt; arrived at the turn of the millennium and permanently altered the visual and philosophical vocabulary of Hollywood action cinema. Written and directed by the &lt;strong&gt;Wachowskis&lt;/strong&gt;, the film fused cyberpunk paranoia, Plato’s allegory of the cave, Hong Kong wire-fu choreography, and groundbreaking visual effects into a $463 million global phenomenon—and swept all four of its Academy Award nominations.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/the-matrix/digital-rain.jpg&quot; alt=&quot;The iconic green digital rain from the opening of The Matrix&quot; /&gt;
 &lt;em&gt;The cascading green digital rain that opens The Matrix (1999), evoking monochrome CRT computer terminals.&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;premise-waking-up-from-the-simulation&quot;&gt;Premise: Waking Up From the Simulation&lt;/h2&gt;
@@ -467,10 +467,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/its-a-wonderful-life/"/>
-        <id>/movies/its-a-wonderful-life/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/its-a-wonderful-life/"/>
+        <id>https://whs.hk/movies/its-a-wonderful-life/</id>
         
-        <content type="html" xml:base="/movies/its-a-wonderful-life/">&lt;p&gt;Few films in American cinema have traveled as unlikely a path as &lt;em&gt;&lt;strong&gt;It’s a Wonderful Life&lt;/strong&gt;&lt;/em&gt; (1946). Directed and produced by &lt;strong&gt;Frank Capra&lt;/strong&gt; and starring &lt;strong&gt;James Stewart&lt;/strong&gt; and &lt;strong&gt;Donna Reed&lt;/strong&gt;, the film was a commercial disappointment upon its initial release, barely making a dent at the post-war box office and straining Capra’s independent studio to the breaking point. Yet decades later, a clerical oversight in copyright renewal turned it into a ubiquitous television staple—and cemented its place as one of the most beloved motion pictures ever made.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/its-a-wonderful-life/">&lt;p&gt;Few films in American cinema have traveled as unlikely a path as &lt;em&gt;&lt;strong&gt;It’s a Wonderful Life&lt;/strong&gt;&lt;/em&gt; (1946). Directed and produced by &lt;strong&gt;Frank Capra&lt;/strong&gt; and starring &lt;strong&gt;James Stewart&lt;/strong&gt; and &lt;strong&gt;Donna Reed&lt;/strong&gt;, the film was a commercial disappointment upon its initial release, barely making a dent at the post-war box office and straining Capra’s independent studio to the breaking point. Yet decades later, a clerical oversight in copyright renewal turned it into a ubiquitous television staple—and cemented its place as one of the most beloved motion pictures ever made.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/its-a-wonderful-life/poster-1946.jpg&quot; alt=&quot;Original 1946 theatrical release poster for Frank Capra’s It’s a Wonderful Life&quot; /&gt;
 &lt;em&gt;Original 1946 RKO Radio Pictures / Liberty Films theatrical release poster for It’s a Wonderful Life. Image: Wikimedia Commons / Public Domain.&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;from-a-christmas-card-to-liberty-films&quot;&gt;From a Christmas Card to Liberty Films&lt;/h2&gt;
@@ -537,10 +537,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/technology/motorola-signature-27/"/>
-        <id>/technology/motorola-signature-27/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/technology/motorola-signature-27/"/>
+        <id>https://whs.hk/technology/motorola-signature-27/</id>
         
-        <content type="html" xml:base="/technology/motorola-signature-27/">&lt;p&gt;&lt;img src=&quot;/media/motorola-signature-27/hero.png&quot; alt=&quot;Official Motorola Signature 27 press render in Pantone Capulet Olive showing the textured back, Audio by B&amp;amp;O camera bar, and front display&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/technology/motorola-signature-27/">&lt;p&gt;&lt;img src=&quot;/media/motorola-signature-27/hero.png&quot; alt=&quot;Official Motorola Signature 27 press render in Pantone Capulet Olive showing the textured back, Audio by B&amp;amp;O camera bar, and front display&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;Motorola spent much of 2026 refreshing its Razr foldables, Edge mid-rangers, and Moto G lineup, but its biggest late-year move sits at the very top of the market: the &lt;strong&gt;Motorola Signature 27&lt;/strong&gt;. Announced globally on &lt;strong&gt;November 5, 2026&lt;/strong&gt;, after early teasers at the Qualcomm Tech Summit, the Signature 27 is Motorola’s bid to go toe-to-toe with Apple and Samsung’s ultra-tier flagships—not just with raw specs, but with a rare combination of a &lt;strong&gt;7,000 mAh silicon-carbon battery&lt;/strong&gt;, a &lt;strong&gt;12,000-nit tandem OLED&lt;/strong&gt;, a dedicated &lt;strong&gt;Event Vision Sensor&lt;/strong&gt; for action photography, and &lt;strong&gt;official GrapheneOS compatibility&lt;/strong&gt;.&lt;/p&gt;
 &lt;p&gt;With US pre-orders underway since mid-November, early December rollouts hitting Latin America, and an &lt;strong&gt;India launch set for December 9, 2026&lt;/strong&gt; on Flipkart, here is a full breakdown of what the Signature 27 brings to the table and where it stands out.&lt;/p&gt;
 &lt;h2 id=&quot;pricing-and-global-availability&quot;&gt;Pricing and Global Availability&lt;/h2&gt;
@@ -611,10 +611,10 @@
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/llamacpp-qwen4/"/>
-        <id>/ai/llamacpp-qwen4/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/llamacpp-qwen4/"/>
+        <id>https://whs.hk/ai/llamacpp-qwen4/</id>
         
-        <content type="html" xml:base="/ai/llamacpp-qwen4/">&lt;p&gt;&lt;strong&gt;Qwen 4&lt;/strong&gt; (&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;) is an open-weight, natively multimodal Mixture-of-Experts (MoE) model released under the Apache 2.0 license. It combines a &lt;code&gt;35B&lt;/code&gt; MoE backbone (~&lt;code&gt;3B&lt;/code&gt; active parameters per token across &lt;code&gt;256&lt;/code&gt; routed experts plus &lt;code&gt;1&lt;/code&gt; shared expert per layer, and &lt;code&gt;1&lt;/code&gt; Multi-Token Prediction layer) with a &lt;code&gt;20B&lt;/code&gt; Per-Layer Embedding (PLE) n-gram table (&lt;code&gt;56B&lt;/code&gt; total parameters). Native support for the &lt;code&gt;qwen4exp&lt;/code&gt; (&lt;code&gt;qwen4_moe&lt;/code&gt;) architecture landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/33626&quot;&gt;PR #33626&lt;/a&gt;.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/llamacpp-qwen4/">&lt;p&gt;&lt;strong&gt;Qwen 4&lt;/strong&gt; (&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;) is an open-weight, natively multimodal Mixture-of-Experts (MoE) model released under the Apache 2.0 license. It combines a &lt;code&gt;35B&lt;/code&gt; MoE backbone (~&lt;code&gt;3B&lt;/code&gt; active parameters per token across &lt;code&gt;256&lt;/code&gt; routed experts plus &lt;code&gt;1&lt;/code&gt; shared expert per layer, and &lt;code&gt;1&lt;/code&gt; Multi-Token Prediction layer) with a &lt;code&gt;20B&lt;/code&gt; Per-Layer Embedding (PLE) n-gram table (&lt;code&gt;56B&lt;/code&gt; total parameters). Native support for the &lt;code&gt;qwen4exp&lt;/code&gt; (&lt;code&gt;qwen4_moe&lt;/code&gt;) architecture landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/33626&quot;&gt;PR #33626&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Checking Qwen 4 support in &lt;code&gt;llama.cpp&lt;/code&gt; (PR &lt;code&gt;#33626&lt;/code&gt;) and picking a recent prebuilt release (&lt;code&gt;b12977&lt;/code&gt;) on GitHub&lt;/li&gt;
@@ -692,10 +692,10 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/philosophy/chuang-tzu/"/>
-        <id>/philosophy/chuang-tzu/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/chuang-tzu/"/>
+        <id>https://whs.hk/essays/chuang-tzu/</id>
         
-        <content type="html" xml:base="/philosophy/chuang-tzu/">&lt;p&gt;&lt;img src=&quot;/media/chuang-tzu/hero-chuang-tzu.jpg&quot; alt=&quot;Traditional Chinese ink-wash landscape illustrating the spirit of Chuang Tzu: a scholar resting beneath a gnarled pine tree with a butterfly hovering in mountain mist&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/essays/chuang-tzu/">&lt;p&gt;&lt;img src=&quot;/media/chuang-tzu/hero-chuang-tzu.jpg&quot; alt=&quot;Traditional Chinese ink-wash landscape illustrating the spirit of Chuang Tzu: a scholar resting beneath a gnarled pine tree with a butterfly hovering in mountain mist&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;Alongside the &lt;em&gt;Tao Te Ching&lt;/em&gt; (&lt;em&gt;Daodejing&lt;/em&gt;), the &lt;em&gt;&lt;strong&gt;Chuang Tzu&lt;/strong&gt;&lt;/em&gt; (modern pinyin: &lt;em&gt;&lt;strong&gt;Zhuangzi&lt;/strong&gt;&lt;/em&gt;, 莊子) stands as one of the two foundational texts of philosophical Daoism—and arguably the single greatest work of prose literature from ancient China. Where the &lt;em&gt;Tao Te Ching&lt;/em&gt; speaks in terse, poetic aphorisms aimed at rulers and sages, the &lt;em&gt;Chuang Tzu&lt;/em&gt; bursts with humor, irreverence, talking skulls, giant mythical birds, master craftsmen, and sharp philosophical wit.&lt;/p&gt;
 &lt;p&gt;Rather than laying out a rigid moral code or a blueprint for governing an empire, the book asks a much more personal question: &lt;strong&gt;how does a human being remain spiritually free in a chaotic, demanding world?&lt;/strong&gt;&lt;/p&gt;
 &lt;h2 id=&quot;historical-context-and-authorship&quot;&gt;Historical Context and Authorship&lt;/h2&gt;
@@ -773,10 +773,10 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/sdcpp-webui-character-lora/"/>
-        <id>/ai/sdcpp-webui-character-lora/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/sdcpp-webui-character-lora/"/>
+        <id>https://whs.hk/ai/sdcpp-webui-character-lora/</id>
         
-        <content type="html" xml:base="/ai/sdcpp-webui-character-lora/">&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; is best known for its fast, zero-Python C/C++ CLI (&lt;code&gt;sd-cli&lt;/code&gt;), but its release archives also ship &lt;strong&gt;&lt;code&gt;sd-server&lt;/code&gt;&lt;/strong&gt;—an HTTP server with an embedded, lightweight Vue + Vite browser interface called &lt;strong&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/sdcpp-webui&quot;&gt;&lt;code&gt;sdcpp-webui&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt;. You get a clean web workspace for text-to-image, img2img, inpainting, ControlNet, LoRA stacking, Hires Fix, VAE tiling, and DGL scripting without installing PyTorch or Conda.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/sdcpp-webui-character-lora/">&lt;p&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; is best known for its fast, zero-Python C/C++ CLI (&lt;code&gt;sd-cli&lt;/code&gt;), but its release archives also ship &lt;strong&gt;&lt;code&gt;sd-server&lt;/code&gt;&lt;/strong&gt;—an HTTP server with an embedded, lightweight Vue + Vite browser interface called &lt;strong&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/sdcpp-webui&quot;&gt;&lt;code&gt;sdcpp-webui&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt;. You get a clean web workspace for text-to-image, img2img, inpainting, ControlNet, LoRA stacking, Hires Fix, VAE tiling, and DGL scripting without installing PyTorch or Conda.&lt;/p&gt;
 &lt;p&gt;This step-by-step tutorial walks through every part of &lt;code&gt;sdcpp-webui&lt;/code&gt; to generate an anime-style cyberpunk character using stacked LoRAs (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Organizing your &lt;code&gt;models/&lt;/code&gt; and &lt;code&gt;loras/&lt;/code&gt; directories&lt;/li&gt;
@@ -921,10 +921,10 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/hong-kong/repulse-bay-hong-kong/"/>
-        <id>/hong-kong/repulse-bay-hong-kong/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/repulse-bay-hong-kong/"/>
+        <id>https://whs.hk/essays/repulse-bay-hong-kong/</id>
         
-        <content type="html" xml:base="/hong-kong/repulse-bay-hong-kong/">&lt;p&gt;Tucked along the southern coast of Hong Kong Island, &lt;strong&gt;Repulse Bay&lt;/strong&gt; (淺水灣, literally “Shallow Water Bay”) is one of Hong Kong’s best-known coastal enclaves. Framed by forested hills behind and &lt;strong&gt;Middle Island&lt;/strong&gt; (Tong Po Chau) offshore, its sweeping crescent beach pairs everyday public seaside life with a century of colonial hospitality, wartime history, literary fame, and unmistakable Southside architecture.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/essays/repulse-bay-hong-kong/">&lt;p&gt;Tucked along the southern coast of Hong Kong Island, &lt;strong&gt;Repulse Bay&lt;/strong&gt; (淺水灣, literally “Shallow Water Bay”) is one of Hong Kong’s best-known coastal enclaves. Framed by forested hills behind and &lt;strong&gt;Middle Island&lt;/strong&gt; (Tong Po Chau) offshore, its sweeping crescent beach pairs everyday public seaside life with a century of colonial hospitality, wartime history, literary fame, and unmistakable Southside architecture.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/repulse-bay-hong-kong/repulse-bay-beach.jpg&quot; alt=&quot;Sunset at Repulse Bay waterfront platform in Hong Kong&quot; /&gt;
 &lt;em&gt;Dusk along the Repulse Bay waterfront platform, looking out toward the islands off Hong Kong Island’s southern coast. Photo: Sprabhavalkar.2011 / Wikimedia Commons (CC BY-SA 3.0).&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;origins-of-the-name-and-the-1920-repulse-bay-hotel&quot;&gt;Origins of the Name and the 1920 Repulse Bay Hotel&lt;/h2&gt;
@@ -939,7 +939,7 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
 &lt;p&gt;As land values surged in the post-war decades, the original 1920 hotel was demolished in &lt;strong&gt;1982&lt;/strong&gt; despite public calls for preservation. In its place rose &lt;strong&gt;The Repulse Bay&lt;/strong&gt; (影灣園), an undulating white residential and commercial complex completed in the late 1980s.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/repulse-bay-hong-kong/the-repulse-bay-complex.jpg&quot; alt=&quot;The Repulse Bay residential complex with its square feng shui opening&quot; /&gt;
 &lt;em&gt;The Repulse Bay (影灣園) at 109 Repulse Bay Road, featuring its signature square aperture and colonial-style low-rise wing below. Photo: Wing1990hk / Wikimedia Commons (CC BY 3.0).&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;The tower is famous across Hong Kong for the giant square opening carved through its center—widely explained as a &lt;em&gt;feng shui&lt;/em&gt; “dragon gate” allowing dragons in the hills behind an unobstructed path to the sea. At ground level, the development recreated a replica of the old hotel’s colonial facade and retained &lt;strong&gt;The Verandah&lt;/strong&gt; restaurant, preserving a link to the bay’s 1920s heritage. (Right next door at 129 Repulse Bay Road stands Norman Foster’s flaring &lt;a href=&quot;/hong-kong/the-lily-hong-kong/&quot;&gt;The Lily&lt;/a&gt;, forming a striking architectural pair along the coastline.)&lt;/p&gt;
+&lt;p&gt;The tower is famous across Hong Kong for the giant square opening carved through its center—widely explained as a &lt;em&gt;feng shui&lt;/em&gt; “dragon gate” allowing dragons in the hills behind an unobstructed path to the sea. At ground level, the development recreated a replica of the old hotel’s colonial facade and retained &lt;strong&gt;The Verandah&lt;/strong&gt; restaurant, preserving a link to the bay’s 1920s heritage. (Right next door at 129 Repulse Bay Road stands Norman Foster’s flaring &lt;a href=&quot;/essays/the-lily-hong-kong/&quot;&gt;The Lily&lt;/a&gt;, forming a striking architectural pair along the coastline.)&lt;/p&gt;
 &lt;h2 id=&quot;kwun-yam-shrine-at-the-southeastern-shore&quot;&gt;Kwun Yam Shrine at the Southeastern Shore&lt;/h2&gt;
 &lt;p&gt;At the southeastern end of the beach sits the colorful &lt;strong&gt;Kwun Yam Shrine&lt;/strong&gt; (鎮海樓公園 / 天后廟), managed by the Lifesaving Society and overlooking the water. Built right beside the sea, the waterfront courtyard brings together towering mosaic-tiled statues of &lt;strong&gt;Tin Hau&lt;/strong&gt; (Goddess of the Sea) and &lt;strong&gt;Kwun Yam&lt;/strong&gt; (Goddess of Mercy), alongside traditional guardian lions, auspicious animal figures, and the bright red &lt;strong&gt;Longevity Bridge&lt;/strong&gt; (長壽橋).&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/repulse-bay-hong-kong/kwun-yam-shrine-view.jpg&quot; alt=&quot;Kwun Yam Shrine and Longevity Bridge at Repulse Bay&quot; /&gt;
@@ -959,10 +959,10 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/hong-kong/the-lily-hong-kong/"/>
-        <id>/hong-kong/the-lily-hong-kong/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/the-lily-hong-kong/"/>
+        <id>https://whs.hk/essays/the-lily-hong-kong/</id>
         
-        <content type="html" xml:base="/hong-kong/the-lily-hong-kong/">&lt;p&gt;Rising above the crescent-shaped sands of Repulse Bay on the southern side of Hong Kong Island, &lt;strong&gt;The Lily&lt;/strong&gt; (129 Repulse Bay Road) is one of the most unmistakable residential buildings in the city. While most high-rise towers in Hong Kong march straight upward in rectilinear grids, The Lily flares outward as it climbs—four interlinked, curvilinear bays sweeping toward the sky like the opening petals of a blooming flower.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/essays/the-lily-hong-kong/">&lt;p&gt;Rising above the crescent-shaped sands of &lt;a href=&quot;/essays/repulse-bay-hong-kong/&quot;&gt;Repulse Bay&lt;/a&gt; on the southern side of Hong Kong Island, &lt;strong&gt;The Lily&lt;/strong&gt; (129 Repulse Bay Road) is one of the most unmistakable residential buildings in the city. While most high-rise towers in Hong Kong march straight upward in rectilinear grids, The Lily flares outward as it climbs—four interlinked, curvilinear bays sweeping toward the sky like the opening petals of a blooming flower.&lt;/p&gt;
 &lt;p&gt;Designed by &lt;strong&gt;Foster + Partners&lt;/strong&gt; under Sir Norman Foster and developed by the &lt;strong&gt;Chinachem Group&lt;/strong&gt;, The Lily blends sculptural biomimicry with high-precision coastal structural engineering, anchoring a dramatic chapter in post-1997 Hong Kong real estate history.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/the-lily-hong-kong/the-lily-exterior.jpg&quot; alt=&quot;The Lily at 129 Repulse Bay Road, Hong Kong&quot; /&gt;
 &lt;em&gt;The Lily at 129 Repulse Bay Road, showing its four interlinked, outward-flaring residential bays framed by green hillsides. Photo: Wing1990hk / Wikimedia Commons (CC BY 3.0).&lt;/em&gt;&lt;/p&gt;
@@ -982,7 +982,7 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
 &lt;/ul&gt;
 &lt;p&gt;For this integration of organic form and coastal structural engineering, The Lily won the &lt;strong&gt;Five-Star High-rise Architecture Award for the Asia Pacific Region&lt;/strong&gt; at the International Property Awards.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/the-lily-hong-kong/the-lily-facade-vertical.jpg&quot; alt=&quot;Upward close-up of The Lily’s curving facade and structural fins&quot; /&gt;
-&lt;em&gt;Close-up looking up The Lily’s flaring facade, highlighting the sweeping structural piers, recessed glass bays, horizontal louvers, and rooftop trellis. Photo: Paoelanwiler / Wikimedia Commons (CC BY-SA 3.0).&lt;/em&gt;&lt;/p&gt;
+&lt;em&gt;Close-up looking up The Lily’s flaring facade, highlighting the sweeping structural piers, recessed glass bays, horizontal louvers, and rooftop trellis. Photo: Paoelanwiler / Wikimedia Commons (CC BY 3.0).&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;inside-the-lily-residences-and-amenities&quot;&gt;Inside The Lily: Residences and Amenities&lt;/h2&gt;
 &lt;p&gt;Unlike typical high-density Hong Kong estates, The Lily contains only &lt;strong&gt;100 luxury apartments&lt;/strong&gt;, prioritizing generous floor plans ranging from two- to five-bedroom residences and expansive duplexes (roughly 1,300 to over 5,800 sq. ft.).&lt;/p&gt;
 &lt;ul&gt;
@@ -1007,10 +1007,10 @@ tar -xzf llama-b12977-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12977
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/technology/debian-fix-date-time/"/>
-        <id>/technology/debian-fix-date-time/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/technology/debian-fix-date-time/"/>
+        <id>https://whs.hk/technology/debian-fix-date-time/</id>
         
-        <content type="html" xml:base="/technology/debian-fix-date-time/">&lt;p&gt;When a Debian machine—especially a virtual machine restored from a snapshot, a suspended laptop, or a board with a dead CMOS battery—wakes up with its system clock &lt;strong&gt;a few days behind&lt;/strong&gt;, things break quickly:&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/technology/debian-fix-date-time/">&lt;p&gt;When a Debian machine—especially a virtual machine restored from a snapshot, a suspended laptop, or a board with a dead CMOS battery—wakes up with its system clock &lt;strong&gt;a few days behind&lt;/strong&gt;, things break quickly:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;apt update&lt;/code&gt; refuses to run with &lt;strong&gt;&lt;code&gt;Release file for ... is not valid yet&lt;/code&gt;&lt;/strong&gt; because repository metadata appears to come from the future.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;TLS/HTTPS connections&lt;/strong&gt; (&lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;, browsers, package managers) fail certificate validity checks.&lt;/li&gt;
@@ -1143,10 +1143,10 @@ chronyc sources -v
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/antigravity-git-pull-branch-commit/"/>
-        <id>/ai/antigravity-git-pull-branch-commit/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/antigravity-git-pull-branch-commit/"/>
+        <id>https://whs.hk/ai/antigravity-git-pull-branch-commit/</id>
         
-        <content type="html" xml:base="/ai/antigravity-git-pull-branch-commit/">&lt;p&gt;When you build features with an AI coding agent in &lt;strong&gt;Google Antigravity&lt;/strong&gt;, starting from a stale local branch—or letting agent edits land directly on &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt;—quickly leads to merge conflicts and messy history. A clean habit is to &lt;strong&gt;pull the latest default branch before every new feature&lt;/strong&gt;, spin up a dedicated feature branch (or isolated &lt;strong&gt;New Worktree&lt;/strong&gt;), and then review, stage, and commit your changes there.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/antigravity-git-pull-branch-commit/">&lt;p&gt;When you build features with an AI coding agent in &lt;strong&gt;Google Antigravity&lt;/strong&gt;, starting from a stale local branch—or letting agent edits land directly on &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt;—quickly leads to merge conflicts and messy history. A clean habit is to &lt;strong&gt;pull the latest default branch before every new feature&lt;/strong&gt;, spin up a dedicated feature branch (or isolated &lt;strong&gt;New Worktree&lt;/strong&gt;), and then review, stage, and commit your changes there.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full workflow in the &lt;strong&gt;Google Antigravity&lt;/strong&gt; desktop app using its &lt;strong&gt;Chat Canvas&lt;/strong&gt;, &lt;strong&gt;Overview / Side Panel&lt;/strong&gt; (&lt;strong&gt;Terminal&lt;/strong&gt; and &lt;strong&gt;Review&lt;/strong&gt;), and built-in &lt;strong&gt;Commit&lt;/strong&gt; dialog (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Checking whether your repository uses &lt;code&gt;main&lt;/code&gt; or &lt;code&gt;master&lt;/code&gt; and pulling the latest commits&lt;/li&gt;
@@ -1240,10 +1240,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/james-stewart/"/>
-        <id>/movies/james-stewart/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/james-stewart/"/>
+        <id>https://whs.hk/movies/james-stewart/</id>
         
-        <content type="html" xml:base="/movies/james-stewart/">&lt;p&gt;&lt;strong&gt;James Maitland “Jimmy” Stewart&lt;/strong&gt; (May 20, 1908 – July 2, 1997) stands as one of the most beloved and versatile actors in the history of American cinema. Over a screen career spanning more than five decades, his unmistakable hesitant drawl, gangly physicality, and quiet moral conviction made him Hollywood’s quintessential everyman—equally believable as a small-town idealist, a battle-hardened frontier gunslinger, or a man unraveling under psychological obsession.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/james-stewart/">&lt;p&gt;&lt;strong&gt;James Maitland “Jimmy” Stewart&lt;/strong&gt; (May 20, 1908 – July 2, 1997) stands as one of the most beloved and versatile actors in the history of American cinema. Over a screen career spanning more than five decades, his unmistakable hesitant drawl, gangly physicality, and quiet moral conviction made him Hollywood’s quintessential everyman—equally believable as a small-town idealist, a battle-hardened frontier gunslinger, or a man unraveling under psychological obsession.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/james-stewart/james-stewart-portrait.jpg&quot; alt=&quot;James Stewart in a 1930s Metro-Goldwyn-Mayer publicity portrait&quot; /&gt;
 &lt;em&gt;James Stewart in a vintage Metro-Goldwyn-Mayer publicity portrait. Photo: Wikimedia Commons / Public Domain.&lt;/em&gt;&lt;/p&gt;
 &lt;h2 id=&quot;from-indiana-pennsylvania-to-hollywood&quot;&gt;From Indiana, Pennsylvania, to Hollywood&lt;/h2&gt;
@@ -1306,10 +1306,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/psychology/covert-narcissist-mind-games/"/>
-        <id>/psychology/covert-narcissist-mind-games/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/psychology/covert-narcissist-mind-games/"/>
+        <id>https://whs.hk/psychology/covert-narcissist-mind-games/</id>
         
-        <content type="html" xml:base="/psychology/covert-narcissist-mind-games/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissist-mind-games/hero-covert-narcissist-mind-games.jpg&quot; alt=&quot;Editorial illustration in slate blue and warm ochre showing two stylized silhouettes across a labyrinthine chessboard floor, with faint golden threads connecting one figure’s understated posture to a tilted tile beneath the other&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/psychology/covert-narcissist-mind-games/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissist-mind-games/hero-covert-narcissist-mind-games.jpg&quot; alt=&quot;Editorial illustration in slate blue and warm ochre showing two stylized silhouettes across a labyrinthine chessboard floor, with faint golden threads connecting one figure’s understated posture to a tilted tile beneath the other&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;When people imagine narcissistic manipulation, they usually picture overt intimidation: raised voices, boastful arrogance, and unmistakable bullying. &lt;strong&gt;Covert narcissism&lt;/strong&gt;—studied in clinical and personality psychology as &lt;strong&gt;vulnerable narcissism&lt;/strong&gt;—works in the opposite register. Beneath a quiet, self-effacing, or chronically wounded exterior lies the same core of entitlement, fragile self-esteem, and self-preoccupation, expressed not through loud dominance, but through &lt;strong&gt;mind games&lt;/strong&gt;.&lt;/p&gt;
 &lt;p&gt;What makes covert narcissist mind games uniquely disorienting is &lt;strong&gt;plausible deniability&lt;/strong&gt;. Nothing looks dramatic enough to point to from the outside. There is rarely a single explosive incident; instead, there is a steady accumulation of sighs, subtle blame reversals, withheld warmth, and shifting rules that leave the other person feeling chronically guilty, confused, and exhausted—often wondering if &lt;em&gt;they&lt;/em&gt; are the problem.&lt;/p&gt;
 &lt;h2 id=&quot;why-covert-mind-games-are-so-effective&quot;&gt;Why Covert Mind Games Are So Effective&lt;/h2&gt;
@@ -1398,10 +1398,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/psychology/covert-narcissist-traits/"/>
-        <id>/psychology/covert-narcissist-traits/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/psychology/covert-narcissist-traits/"/>
+        <id>https://whs.hk/psychology/covert-narcissist-traits/</id>
         
-        <content type="html" xml:base="/psychology/covert-narcissist-traits/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissist-traits/hero-covert-narcissist-traits.jpg&quot; alt=&quot;Editorial illustration showing an understated figure in a subdued posture holding a modest mask, while angular golden-ochre shadows cast behind them form an elevated crown-like silhouette&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/psychology/covert-narcissist-traits/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissist-traits/hero-covert-narcissist-traits.jpg&quot; alt=&quot;Editorial illustration showing an understated figure in a subdued posture holding a modest mask, while angular golden-ochre shadows cast behind them form an elevated crown-like silhouette&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;When people hear the word &lt;em&gt;narcissist&lt;/em&gt;, they usually picture someone loud, boastful, and eager to dominate every room. Yet personality psychologists have long documented a quieter presentation—often called &lt;strong&gt;covert narcissism&lt;/strong&gt; or &lt;strong&gt;vulnerable narcissism&lt;/strong&gt;—that hides behind modesty, anxiety, self-deprecation, or wounded sensitivity.&lt;/p&gt;
 &lt;p&gt;Rather than bragging about superiority, a person high in covert narcissistic traits often seems shy, self-critical, or chronically misunderstood. What makes the pattern distinctly narcissistic is not volume or charisma, but a persistent &lt;strong&gt;internal entitlement&lt;/strong&gt; paired with &lt;strong&gt;fragile self-esteem&lt;/strong&gt;: a quiet conviction that one deserves special consideration, paired with bitter resentment whenever ordinary life fails to deliver it.&lt;/p&gt;
 &lt;h2 id=&quot;core-trait-profile-in-personality-science&quot;&gt;Core Trait Profile in Personality Science&lt;/h2&gt;
@@ -1468,10 +1468,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/psychology/covert-narcissism/"/>
-        <id>/psychology/covert-narcissism/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/psychology/covert-narcissism/"/>
+        <id>https://whs.hk/psychology/covert-narcissism/</id>
         
-        <content type="html" xml:base="/psychology/covert-narcissism/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissism/hero-covert-narcissism.png&quot; alt=&quot;Editorial illustration showing an understated, inward-turned figure standing before an architectural mirror whose reflection stands elevated on a warm geometric pedestal&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/psychology/covert-narcissism/">&lt;p&gt;&lt;img src=&quot;/media/covert-narcissism/hero-covert-narcissism.png&quot; alt=&quot;Editorial illustration showing an understated, inward-turned figure standing before an architectural mirror whose reflection stands elevated on a warm geometric pedestal&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;Mention narcissism in casual conversation and an unmistakable caricature appears: the loud, charismatic self-promoter who dominates dinner tables, brags about accomplishments, and treats other people like props. Yet for more than three decades, personality researchers and clinicians have studied a quieter, easily missed counterpart—one that looks less like arrogance and more like wounded sensitivity, chronic grievance, or misunderstood humility.&lt;/p&gt;
 &lt;p&gt;Known in popular culture as &lt;strong&gt;covert narcissism&lt;/strong&gt;—and in empirical psychology as &lt;strong&gt;vulnerable narcissism&lt;/strong&gt;—this pattern shares the same structural core of entitlement and self-preoccupation as overt grandiosity, but filters it through shyness, shame proneness, anxiety, and defensive withdrawal. Because its outward posture mimics ordinary insecurity, partners, colleagues, and even therapists often spend years trying to soothe a wound that reassurance alone can never close.&lt;/p&gt;
 &lt;h2 id=&quot;what-empirical-psychology-establishes&quot;&gt;What Empirical Psychology Establishes&lt;/h2&gt;
@@ -1537,10 +1537,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/psychology/common-manipulation-techniques/"/>
-        <id>/psychology/common-manipulation-techniques/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/psychology/common-manipulation-techniques/"/>
+        <id>https://whs.hk/psychology/common-manipulation-techniques/</id>
         
-        <content type="html" xml:base="/psychology/common-manipulation-techniques/">&lt;p&gt;&lt;img src=&quot;/media/common-manipulation-techniques/hero-manipulation.png&quot; alt=&quot;Editorial illustration representing psychological manipulation, distorted perception, and asymmetric social influence&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/psychology/common-manipulation-techniques/">&lt;p&gt;&lt;img src=&quot;/media/common-manipulation-techniques/hero-manipulation.png&quot; alt=&quot;Editorial illustration representing psychological manipulation, distorted perception, and asymmetric social influence&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;Human communication always involves some degree of persuasion. Asking a colleague for help, negotiating a salary, or encouraging a friend to take a break are normal, transparent forms of social influence. &lt;strong&gt;Psychological manipulation&lt;/strong&gt;, by contrast, is covert or coercive: it aims to steer another person’s perception, emotions, or behavior for the manipulator’s benefit while obscuring the true intent or undermining the target’s autonomy.&lt;/p&gt;
 &lt;p&gt;Across social psychology, clinical research, and behavioral economics, researchers have documented a recurring playbook of manipulation tactics. Some operate in close interpersonal relationships, while others exploit everyday cognitive shortcuts in sales, politics, and online media.&lt;/p&gt;
 &lt;h2 id=&quot;persuasion-vs-manipulation&quot;&gt;Persuasion vs. Manipulation&lt;/h2&gt;
@@ -1622,10 +1622,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/psychology/enfj/"/>
-        <id>/psychology/enfj/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/psychology/enfj/"/>
+        <id>https://whs.hk/psychology/enfj/</id>
         
-        <content type="html" xml:base="/psychology/enfj/">&lt;p&gt;&lt;img src=&quot;/media/enfj-research/hero-enfj-research.png&quot; alt=&quot;Editorial illustration representing empathy, social connection, and structured cognition&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/psychology/enfj/">&lt;p&gt;&lt;img src=&quot;/media/enfj-research/hero-enfj-research.png&quot; alt=&quot;Editorial illustration representing empathy, social connection, and structured cognition&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;In popular personality culture, &lt;strong&gt;ENFJ&lt;/strong&gt;—standing for &lt;strong&gt;Extraversion (E), Intuition (N), Feeling (F), and Judging (J)&lt;/strong&gt;—is often nicknamed “The Protagonist” or “The Giver.” Drawn from the &lt;strong&gt;Myers-Briggs Type Indicator (MBTI)&lt;/strong&gt;, the label describes people who orient toward the social world, focus on big-picture patterns, make decisions around human values and group harmony, and prefer structured, decisive plans.&lt;/p&gt;
 &lt;p&gt;When you look past personality blogs into academic and psychometric research, however, a more nuanced picture emerges. Personality scientists distinguish sharply between the &lt;strong&gt;behavioral traits&lt;/strong&gt; an ENFJ profile captures—which are real and measurable—and the &lt;strong&gt;four-letter typology&lt;/strong&gt; itself, which faces longstanding methodological critiques.&lt;/p&gt;
 &lt;h2 id=&quot;population-prevalence-and-demographics&quot;&gt;Population Prevalence and Demographics&lt;/h2&gt;
@@ -1684,10 +1684,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/google-antigravity-hong-kong/"/>
-        <id>/ai/google-antigravity-hong-kong/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/google-antigravity-hong-kong/"/>
+        <id>https://whs.hk/ai/google-antigravity-hong-kong/</id>
         
-        <content type="html" xml:base="/ai/google-antigravity-hong-kong/">&lt;p&gt;&lt;img src=&quot;/media/google-antigravity-hong-kong/hero-hk-antigravity.png&quot; alt=&quot;Google Antigravity is now officially available in Hong Kong&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/google-antigravity-hong-kong/">&lt;p&gt;&lt;img src=&quot;/media/google-antigravity-hong-kong/hero-hk-antigravity.png&quot; alt=&quot;Google Antigravity is now officially available in Hong Kong&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;On &lt;strong&gt;December 3, 2026&lt;/strong&gt;, Google updated its official &lt;strong&gt;Google Antigravity&lt;/strong&gt; FAQ and regional availability documentation to formally add &lt;strong&gt;Hong Kong&lt;/strong&gt; and &lt;strong&gt;Macau&lt;/strong&gt; to the platform’s list of supported territories.&lt;/p&gt;
 &lt;p&gt;For developers in Hong Kong, the update removes a long-standing friction point: local users can now connect directly from Hong Kong networks with a Hong Kong Google Account—no region switching or proxy workarounds required.&lt;/p&gt;
 &lt;h2 id=&quot;ending-the-hkd-billing-starter-quota-mismatch&quot;&gt;Ending the HKD Billing &amp;amp; “Starter Quota” Mismatch&lt;/h2&gt;
@@ -1727,10 +1727,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/michael-caine-obituary/"/>
-        <id>/movies/michael-caine-obituary/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/michael-caine-obituary/"/>
+        <id>https://whs.hk/movies/michael-caine-obituary/</id>
         
-        <content type="html" xml:base="/movies/michael-caine-obituary/">&lt;p&gt;&lt;strong&gt;Sir Michael Caine&lt;/strong&gt;, the two-time Academy Award-winning actor whose unmistakable South London cadence and effortless screen presence anchored more than 160 films across eight decades, died peacefully on December 1, 2026, at his home in London. He was 93.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/movies/michael-caine-obituary/">&lt;p&gt;&lt;strong&gt;Sir Michael Caine&lt;/strong&gt;, the two-time Academy Award-winning actor whose unmistakable South London cadence and effortless screen presence anchored more than 160 films across eight decades, died peacefully on December 1, 2026, at his home in London. He was 93.&lt;/p&gt;
 &lt;p&gt;In a statement, his family and representatives said he passed away surrounded by his wife, Shakira, and his children and grandchildren, prompting tributes from filmmakers, fellow actors, and audiences around the world.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/michael-caine/michael-caine-2012.jpg&quot; alt=&quot;Sir Michael Caine speaking at the 2012 Vienna International Film Festival&quot; /&gt;
 &lt;em&gt;Michael Caine at the 2012 Vienna International Film Festival (Viennale). Photo: Manfred Werner (Tsui) / CC BY-SA 3.0.&lt;/em&gt;&lt;/p&gt;
@@ -1771,10 +1771,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/business/warren-buffett-obituary/"/>
-        <id>/business/warren-buffett-obituary/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/warren-buffett-obituary/"/>
+        <id>https://whs.hk/essays/warren-buffett-obituary/</id>
         
-        <content type="html" xml:base="/business/warren-buffett-obituary/">&lt;p&gt;&lt;strong&gt;Warren Edward Buffett&lt;/strong&gt;, the legendary investor, philanthropist, and longtime leader of Berkshire Hathaway known around the world as the “Oracle of Omaha,” died peacefully on December 1, 2026, in Omaha, Nebraska. He was 96.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/essays/warren-buffett-obituary/">&lt;p&gt;&lt;strong&gt;Warren Edward Buffett&lt;/strong&gt;, the legendary investor, philanthropist, and longtime leader of Berkshire Hathaway known around the world as the “Oracle of Omaha,” died peacefully on December 1, 2026, in Omaha, Nebraska. He was 96.&lt;/p&gt;
 &lt;p&gt;Berkshire Hathaway announced his passing in a statement, marking the end of an era in global finance. His death came just months after he completed a carefully planned leadership transition, stepping back from his final executive and board chairman roles earlier in 2026.&lt;/p&gt;
 &lt;p&gt;&lt;img src=&quot;/media/warren-buffett/warren-buffett-2015.jpg&quot; alt=&quot;Warren Buffett speaking at the 2015 SelectUSA Investment Summit&quot; /&gt;
 &lt;em&gt;Warren Buffett at the 2015 SelectUSA Investment Summit. Photo: U.S. Department of State / Public Domain.&lt;/em&gt;&lt;/p&gt;
@@ -1812,10 +1812,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/hong-kong/hk-bike-sharing-comparison/"/>
-        <id>/hong-kong/hk-bike-sharing-comparison/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/hk-bike-sharing-comparison/"/>
+        <id>https://whs.hk/essays/hk-bike-sharing-comparison/</id>
         
-        <content type="html" xml:base="/hong-kong/hk-bike-sharing-comparison/">&lt;p&gt;&lt;img src=&quot;/media/hk-bike-sharing-comparison/hero-hk-bikes.png&quot; alt=&quot;香港新市鎮單車徑旁的街頭共享單車泊車區&quot; /&gt;&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/essays/hk-bike-sharing-comparison/">&lt;p&gt;&lt;img src=&quot;/media/hk-bike-sharing-comparison/hero-hk-bikes.png&quot; alt=&quot;香港新市鎮單車徑旁的街頭共享單車泊車區&quot; /&gt;&lt;/p&gt;
 &lt;p&gt;近年走在香港新界各個新市鎮或東涌的港鐵站、屋邨與單車徑旁，經常會見到一排排藍白色車身的共享單車整齊停泊在路邊。只要用手機掃描車頭二維碼（QR Code）即可解鎖踩走，毋須回到原點還車，成為不少香港人短途代步、往返港鐵站或假日消閒的熱門選擇。&lt;/p&gt;
 &lt;p&gt;香港的共享單車市場經歷過 2017 至 2019 年間的混戰與汰弱留強後，現時（2025–2026 年）已穩定形成兩大主流品牌雙雄對峙的局面：&lt;strong&gt;本土老字號 LocoBike（樂區踩）&lt;/strong&gt;，以及於 &lt;strong&gt;2025 年 3 月進駐香港的內地巨頭旗下品牌 HelloRide（哈囉單車）&lt;/strong&gt;。此外，街頭亦不時見到印有「LocoBike × 滴滴單車」雙品牌標誌的新款單車。&lt;/p&gt;
 &lt;p&gt;以下為你詳細拆解香港街頭各主要共享單車公司的背景、收費、硬件特色及使用規則。&lt;/p&gt;
@@ -1906,10 +1906,10 @@ git pull origin master
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/sdcpp-minimax-h3-image/"/>
-        <id>/ai/sdcpp-minimax-h3-image/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/sdcpp-minimax-h3-image/"/>
+        <id>https://whs.hk/ai/sdcpp-minimax-h3-image/</id>
         
-        <content type="html" xml:base="/ai/sdcpp-minimax-h3-image/">&lt;p&gt;&lt;strong&gt;MiniMax-H3-Image&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3-Image&lt;/code&gt;) is a 6-step distilled diffusion transformer that handles both text-to-image generation and multi-reference image editing (up to 16 reference images) at resolutions up to 4K. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt;, you can run it locally in pure C/C++ without Python using quantized GGUF weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Hearthscale/MiniMax-H3-Image-GGUF&quot;&gt;&lt;code&gt;Hearthscale/MiniMax-H3-Image-GGUF&lt;/code&gt;&lt;/a&gt; or safetensors weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Comfy-Org/MiniMax-H3-Image&quot;&gt;&lt;code&gt;Comfy-Org/MiniMax-H3-Image&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/sdcpp-minimax-h3-image/">&lt;p&gt;&lt;strong&gt;MiniMax-H3-Image&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3-Image&lt;/code&gt;) is a 6-step distilled diffusion transformer that handles both text-to-image generation and multi-reference image editing (up to 16 reference images) at resolutions up to 4K. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt;, you can run it locally in pure C/C++ without Python using quantized GGUF weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Hearthscale/MiniMax-H3-Image-GGUF&quot;&gt;&lt;code&gt;Hearthscale/MiniMax-H3-Image-GGUF&lt;/code&gt;&lt;/a&gt; or safetensors weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/Comfy-Org/MiniMax-H3-Image&quot;&gt;&lt;code&gt;Comfy-Org/MiniMax-H3-Image&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Exploring &lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt; and picking a prebuilt release (&lt;code&gt;master-1158-b3319c0&lt;/code&gt;) on GitHub&lt;/li&gt;
@@ -2028,10 +2028,10 @@ hf download Comfy-Org/MiniMax-H3-Image \
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/sdcpp-minimax-h3/"/>
-        <id>/ai/sdcpp-minimax-h3/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/sdcpp-minimax-h3/"/>
+        <id>https://whs.hk/ai/sdcpp-minimax-h3/</id>
         
-        <content type="html" xml:base="/ai/sdcpp-minimax-h3/">&lt;p&gt;&lt;strong&gt;MiniMax-H3&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3&lt;/code&gt;) is a packed diffusion transformer that jointly generates video and stereo audio at 24 fps. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; and quantized GGUF weights in &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/MiniMax-H3-GGUF&quot;&gt;&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;&lt;/a&gt;, you can run text-to-audio-video (T2VA), first/last-frame conditioning (I2VA / FL2VA), and reference-to-audio-video (Ref2VA) locally in pure C/C++ without a Python runtime.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/sdcpp-minimax-h3/">&lt;p&gt;&lt;strong&gt;MiniMax-H3&lt;/strong&gt; (&lt;code&gt;MiniMaxAI/MiniMax-H3&lt;/code&gt;) is a packed diffusion transformer that jointly generates video and stereo audio at 24 fps. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; and quantized GGUF weights in &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/MiniMax-H3-GGUF&quot;&gt;&lt;code&gt;leejet/MiniMax-H3-GGUF&lt;/code&gt;&lt;/a&gt;, you can run text-to-audio-video (T2VA), first/last-frame conditioning (I2VA / FL2VA), and reference-to-audio-video (Ref2VA) locally in pure C/C++ without a Python runtime.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Exploring &lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt; and picking a prebuilt release (&lt;code&gt;master-1158-b3319c0&lt;/code&gt;) on GitHub&lt;/li&gt;
@@ -2132,10 +2132,10 @@ hf download Comfy-Org/MiniMax-H3 \
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/llamacpp-flint/"/>
-        <id>/ai/llamacpp-flint/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/llamacpp-flint/"/>
+        <id>https://whs.hk/ai/llamacpp-flint/</id>
         
-        <content type="html" xml:base="/ai/llamacpp-flint/">&lt;p&gt;&lt;strong&gt;Flint&lt;/strong&gt; (&lt;code&gt;RecursiveSI/flint&lt;/code&gt;) is an open-weight 39.8B Mixture-of-Experts (MoE) coding model (~2.5B active parameters per token, &lt;code&gt;49&lt;/code&gt; layers with &lt;code&gt;2&lt;/code&gt; dense + &lt;code&gt;47&lt;/code&gt; MoE, &lt;code&gt;256&lt;/code&gt; routed experts with &lt;code&gt;6&lt;/code&gt; active per token plus a shared expert, and a &lt;code&gt;262K&lt;/code&gt; context window) released under the Apache 2.0 license. Support for the &lt;code&gt;flint&lt;/code&gt; architecture (&lt;code&gt;FlintForCausalLM&lt;/code&gt;) landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/30928&quot;&gt;PR #30928&lt;/a&gt;.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/llamacpp-flint/">&lt;p&gt;&lt;strong&gt;Flint&lt;/strong&gt; (&lt;code&gt;RecursiveSI/flint&lt;/code&gt;) is an open-weight 39.8B Mixture-of-Experts (MoE) coding model (~2.5B active parameters per token, &lt;code&gt;49&lt;/code&gt; layers with &lt;code&gt;2&lt;/code&gt; dense + &lt;code&gt;47&lt;/code&gt; MoE, &lt;code&gt;256&lt;/code&gt; routed experts with &lt;code&gt;6&lt;/code&gt; active per token plus a shared expert, and a &lt;code&gt;262K&lt;/code&gt; context window) released under the Apache 2.0 license. Support for the &lt;code&gt;flint&lt;/code&gt; architecture (&lt;code&gt;FlintForCausalLM&lt;/code&gt;) landed in &lt;code&gt;llama.cpp&lt;/code&gt; via &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/ggml-org/llama.cpp/pull/30928&quot;&gt;PR #30928&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Checking Flint support in &lt;code&gt;llama.cpp&lt;/code&gt; (PR &lt;code&gt;#30928&lt;/code&gt;) and picking a recent prebuilt release (&lt;code&gt;b12854&lt;/code&gt;) on GitHub&lt;/li&gt;
@@ -2206,10 +2206,10 @@ tar -xzf llama-b12854-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12854
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/ai/llamacpp-v1-1-0-inkling-2-mini/"/>
-        <id>/ai/llamacpp-v1-1-0-inkling-2-mini/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/llamacpp-v1-1-0-inkling-2-mini/"/>
+        <id>https://whs.hk/ai/llamacpp-v1-1-0-inkling-2-mini/</id>
         
-        <content type="html" xml:base="/ai/llamacpp-v1-1-0-inkling-2-mini/">&lt;p&gt;&lt;code&gt;llama.cpp&lt;/code&gt; &lt;strong&gt;v1.1.0&lt;/strong&gt; adds native support for the &lt;strong&gt;Inkling 2&lt;/strong&gt; family—including &lt;strong&gt;Inkling 2 Mini&lt;/strong&gt;, a 26B looped Mixture-of-Experts (MoE) vision-language model (&lt;code&gt;128&lt;/code&gt; experts, &lt;code&gt;8&lt;/code&gt; active per token, &lt;code&gt;24&lt;/code&gt; layers where layers &lt;code&gt;6–17&lt;/code&gt; loop 3 times per token).&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/ai/llamacpp-v1-1-0-inkling-2-mini/">&lt;p&gt;&lt;code&gt;llama.cpp&lt;/code&gt; &lt;strong&gt;v1.1.0&lt;/strong&gt; adds native support for the &lt;strong&gt;Inkling 2&lt;/strong&gt; family—including &lt;strong&gt;Inkling 2 Mini&lt;/strong&gt;, a 26B looped Mixture-of-Experts (MoE) vision-language model (&lt;code&gt;128&lt;/code&gt; experts, &lt;code&gt;8&lt;/code&gt; active per token, &lt;code&gt;24&lt;/code&gt; layers where layers &lt;code&gt;6–17&lt;/code&gt; loop 3 times per token).&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Locating the &lt;code&gt;llama.cpp&lt;/code&gt; &lt;strong&gt;v1.1.0&lt;/strong&gt; release and its prebuilt &lt;strong&gt;b12774&lt;/strong&gt; binaries on GitHub&lt;/li&gt;
@@ -2287,10 +2287,10 @@ tar -xzf llama-b12774-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12774
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/technology/aws-local-zone-istanbul/"/>
-        <id>/technology/aws-local-zone-istanbul/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/technology/aws-local-zone-istanbul/"/>
+        <id>https://whs.hk/technology/aws-local-zone-istanbul/</id>
         
-        <content type="html" xml:base="/technology/aws-local-zone-istanbul/">&lt;p&gt;AWS Local Zones bring compute, storage, and networking closer to end users for single-digit millisecond latency. The &lt;strong&gt;Istanbul Local Zone&lt;/strong&gt; (&lt;code&gt;eu-central-1-ist-1a&lt;/code&gt;, Zone ID &lt;code&gt;euc1-ist1-az1&lt;/code&gt;) extends the &lt;strong&gt;Europe (Frankfurt)&lt;/strong&gt; (&lt;code&gt;eu-central-1&lt;/code&gt;) parent region.&lt;/p&gt;
+        <content type="html" xml:base="https://whs.hk/technology/aws-local-zone-istanbul/">&lt;p&gt;AWS Local Zones bring compute, storage, and networking closer to end users for single-digit millisecond latency. The &lt;strong&gt;Istanbul Local Zone&lt;/strong&gt; (&lt;code&gt;eu-central-1-ist-1a&lt;/code&gt;, Zone ID &lt;code&gt;euc1-ist1-az1&lt;/code&gt;) extends the &lt;strong&gt;Europe (Frankfurt)&lt;/strong&gt; (&lt;code&gt;eu-central-1&lt;/code&gt;) parent region.&lt;/p&gt;
 &lt;p&gt;This walkthrough covers the full end-to-end flow in the AWS Management Console (click any screenshot to zoom in):&lt;/p&gt;
 &lt;ol&gt;
 &lt;li&gt;Opting in to the Istanbul Local Zone via AWS Global Views&lt;/li&gt;
@@ -2363,108 +2363,199 @@ tar -xzf llama-b12774-bin-ubuntu-arm64.tar.gz &amp;amp;&amp;amp; cd llama-b12774
         
     </entry>
     <entry xml:lang="en">
-        <title>Alice in Borderland Official Trailer Overview</title>
+        <title>Alice in Borderland: Empty-Tokyo Scale and the Visual Grammar of Survival</title>
         <published>2026-11-26T08:10:00+00:00</published>
-        <updated>2026-11-26T08:55:00+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/jdrama/alice-in-borderland/"/>
-        <id>/jdrama/alice-in-borderland/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/screen/alice-in-borderland/"/>
+        <id>https://whs.hk/screen/alice-in-borderland/</id>
         
-        <content type="html" xml:base="/jdrama/alice-in-borderland/"></content>
+        <content type="html" xml:base="https://whs.hk/screen/alice-in-borderland/">&lt;p&gt;Adapted from &lt;strong&gt;Haro Aso’s&lt;/strong&gt; acclaimed &lt;em&gt;Shōnen Sunday S&lt;/em&gt; / &lt;em&gt;Weekly Shōnen Sunday&lt;/em&gt; manga &lt;em&gt;&lt;strong&gt;Imawa no Kuni no Alice&lt;/strong&gt;&lt;/em&gt; (今際の国のアリス) and directed by &lt;strong&gt;Shinsuke Sato&lt;/strong&gt; (&lt;em&gt;Kingdom&lt;/em&gt;, &lt;em&gt;I Am a Hero&lt;/em&gt;), Netflix’s &lt;em&gt;&lt;strong&gt;Alice in Borderland&lt;/strong&gt;&lt;/em&gt; helped redefine the production ceiling for live-action Japanese streaming drama. Rather than confining its death-game premise to generic warehouse sets, the series turns Tokyo’s recognizable urban geography into an eerie, depopulated labyrinth.&lt;/p&gt;
+&lt;h2 id=&quot;rebuilding-shibuya-crossing-from-scratch&quot;&gt;Rebuilding Shibuya Crossing From Scratch&lt;/h2&gt;
+&lt;p&gt;The defining image of the series—and the anchor of its first trailer—is &lt;strong&gt;Ryohei Arisu&lt;/strong&gt; (Kento Yamazaki) and his friends Karube (Keita Machida) and Chota (Yūki Morinaga) emerging from a public restroom into a completely deserted &lt;strong&gt;Shibuya Crossing&lt;/strong&gt;. Because shutting down one of the busiest intersections on Earth for days of filming is impossible, Sato’s production team constructed a full-scale outdoor backlot replica in &lt;strong&gt;Ashikaga, Tochigi Prefecture&lt;/strong&gt;, reproducing the asphalt markings, ticket gates, and lower facades while Digital Frontier extended the surrounding skyscrapers and dead billboards via VFX.&lt;/p&gt;
+&lt;p&gt;That commitment to physical space gives the show its tactile credibility. When characters sprint across sun-bleached concrete or duck through darkened commuter corridors, the camera moves through real depth and natural daylight before nightfall switches the city’s power grid back on exclusively for lethal “games.”&lt;/p&gt;
+&lt;h2 id=&quot;the-playing-card-taxonomy&quot;&gt;The Playing-Card Taxonomy&lt;/h2&gt;
+&lt;p&gt;Unlike survival dramas built around a single tournament organizer’s whim, &lt;em&gt;Alice in Borderland&lt;/em&gt; uses a clean game-theory taxonomy modeled on a standard 52-card deck—where the &lt;strong&gt;number&lt;/strong&gt; indicates difficulty and the &lt;strong&gt;suit&lt;/strong&gt; dictates the psychological skill being tested:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Spades (♠):&lt;/strong&gt; Physical endurance, agility, and combat survival (highlighted by &lt;strong&gt;Tao Tsuchiya’s&lt;/strong&gt; athletic performance as climber Yuzuha Usagi).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Diamonds (♦):&lt;/strong&gt; Pure logic, probability, and strategic deduction.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Clubs (♣):&lt;/strong&gt; Cooperative teamwork, balancing physical strain against group coordination.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Hearts (♥):&lt;/strong&gt; Psychological betrayal and trust—forcing players to manipulate or sacrifice allies to survive, and providing the series with its most devastating emotional turns.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;cinematography-and-pacing-in-the-trailer&quot;&gt;Cinematography and Pacing in the Trailer&lt;/h2&gt;
+&lt;p&gt;Looking across the trailer’s key frames (0:09–1:57), cinematographer &lt;strong&gt;Taro Kawazu&lt;/strong&gt; establishes two distinct visual registers:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Desaturated Daytime Emptiness:&lt;/strong&gt; Wide, static or slow-gliding frames emphasize small human figures swallowed by silent Tokyo avenues, overgrown weeds, and dead traffic signals.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Neon Arena Compression:&lt;/strong&gt; Once night falls and the game venues illuminate, the palette shifts sharply toward saturated sodium yellows, laser reds, and claustrophobic close-ups, pairing ticking countdown timers on smartphones with frantic handheld motion.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Together with &lt;em&gt;Battle Royale&lt;/em&gt; before it and &lt;em&gt;Squid Game&lt;/em&gt; shortly after, &lt;em&gt;Alice in Borderland&lt;/em&gt; demonstrated how East Asian survival thrillers use gamified rules not merely for shock value, but to examine alienated youth who felt invisible in ordinary society long before the city around them vanished.&lt;/p&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>Squid Game Official Trailer Overview</title>
+        <title>Squid Game: Childhood Geometry, Production Design, and Capitalist Allegory</title>
         <published>2026-11-26T05:10:00+00:00</published>
-        <updated>2026-11-26T05:25:09+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/kdrama/squid-game/"/>
-        <id>/kdrama/squid-game/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/screen/squid-game/"/>
+        <id>https://whs.hk/screen/squid-game/</id>
         
-        <content type="html" xml:base="/kdrama/squid-game/"></content>
+        <content type="html" xml:base="https://whs.hk/screen/squid-game/">&lt;p&gt;First conceived by writer-director &lt;strong&gt;Hwang Dong-hyuk&lt;/strong&gt; (&lt;em&gt;Silenced&lt;/em&gt;, &lt;em&gt;The Fortress&lt;/em&gt;) in 2008 during a period of personal financial strain—and turned down by studios for more than a decade as too grotesque and implausible—&lt;em&gt;&lt;strong&gt;Squid Game&lt;/strong&gt;&lt;/em&gt; (오징어 게임) became the most-watched series launch in Netflix history precisely because its visual language was instantly legible across every culture.&lt;/p&gt;
+&lt;h2 id=&quot;three-shapes-and-two-complementary-colors&quot;&gt;Three Shapes and Two Complementary Colors&lt;/h2&gt;
+&lt;p&gt;Rather than dressing its dystopia in monochrome steel and shadow, production designer &lt;strong&gt;Chae Kyoung-sun&lt;/strong&gt; built the island facility around nostalgia turned lethal. Every frame in the official trailer announces its visual thesis within half a second:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Circle, Triangle, Square (○ △ □):&lt;/strong&gt; Drawn directly from the chalk lines of the traditional Korean schoolyard game &lt;em&gt;ojingeo&lt;/em&gt; (squid), the three geometric primitives double as a rigid caste hierarchy on the guards’ fencing masks—circles for workers, triangles for armed soldiers, and squares for supervisors.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Teal Tracksuits vs. Magenta Jumpsuits:&lt;/strong&gt; Numbered &lt;strong&gt;456&lt;/strong&gt; at the bottom of an ocean of teal gym suits, &lt;strong&gt;Seong Gi-hun&lt;/strong&gt; (Lee Jung-jae) and his fellow debtors wear the exact color of vintage Korean physical-education uniforms, set directly opposite the bubble-gum pink/magenta corridors and guard uniforms. On the color wheel, teal and pink-red sit in sharp chromatic opposition, allowing wide crowd shots to read cleanly without digital clutter.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;M. C. Escher Stairwells:&lt;/strong&gt; Inspired by Escher’s &lt;em&gt;Relativity&lt;/em&gt;, the candy-colored labyrinth of intersecting staircases disorients the eye, turning the daily march between dormitory and arena into a mechanical conveyor belt.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;why-childhood-games-cut-deeper-than-complex-puzzles&quot;&gt;Why Childhood Games Cut Deeper Than Complex Puzzles&lt;/h2&gt;
+&lt;p&gt;Where most death-game fiction prides itself on intricate rules and genius-level exploits, &lt;em&gt;Squid Game&lt;/em&gt; strips away intellectual armor by using 1970s and 1980s children’s games—&lt;em&gt;Red Light, Green Light&lt;/em&gt; (무궁화 꽃이 피었습니다), &lt;em&gt;dalgona&lt;/em&gt; honeycomb carving, tug-of-war, and marbles. Because the rules require zero explanation, the camera never wastes runtime on exposition; every minute inside the arena focuses on human panic, fragile solidarity, and moral compromise.&lt;/p&gt;
+&lt;h2 id=&quot;the-voluntary-return-twist&quot;&gt;The Voluntary Return Twist&lt;/h2&gt;
+&lt;p&gt;The structural stroke that elevates &lt;em&gt;Squid Game&lt;/em&gt; from pulp survival thriller to piercing social critique occurs outside the island: when the players vote to terminate the competition in Episode 2 and return to Seoul, real life—predatory loan sharks, unpaid hospital bills, embezzlement warrants, and exploitative factory wages—proves even more suffocating than the arena. Almost all of them walk back into the van voluntarily. That bitter irony sits underneath every smiling childhood mural in the stills below.&lt;/p&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>Golden Official Lyric Video Overview</title>
+        <title>“Golden” (KPop Demon Hunters): How an Animated Idol Anthem Topped Real-World Charts</title>
         <published>2026-11-26T03:08:00+00:00</published>
-        <updated>2026-11-26T04:30:00+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/golden/"/>
-        <id>/movies/golden/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/golden/"/>
+        <id>https://whs.hk/movies/golden/</id>
         
-        <content type="html" xml:base="/movies/golden/"></content>
+        <content type="html" xml:base="https://whs.hk/movies/golden/">&lt;p&gt;Most fictional movie bands stay trapped inside their own screenplay. &lt;strong&gt;“Golden”&lt;/strong&gt;—performed in-universe by the trio &lt;strong&gt;HUNTR/X&lt;/strong&gt; (Rumi, Mira, and Zoey) in Sony Pictures Animation’s &lt;a href=&quot;/movies/kpop-demon-hunters/&quot;&gt;&lt;em&gt;&lt;strong&gt;KPop Demon Hunters&lt;/strong&gt;&lt;/em&gt;&lt;/a&gt;—did the rare opposite, breaking out of the film’s June 2025 Netflix premiere to top global streaming charts and reach #1 on the Billboard Hot 100.&lt;/p&gt;
+&lt;h2 id=&quot;narrative-stakes-inside-the-song&quot;&gt;Narrative Stakes Inside the Song&lt;/h2&gt;
+&lt;p&gt;Within the story of &lt;em&gt;KPop Demon Hunters&lt;/em&gt;, music is not an ornamental interlude; it is structural magic. Generations of demon-hunting performers weave collective human emotion into the &lt;em&gt;&lt;strong&gt;Honmoon&lt;/strong&gt;&lt;/em&gt;, an invisible barrier protecting the mortal world. “Golden” represents HUNTR/X’s bid to forge a permanent &lt;strong&gt;Golden Honmoon&lt;/strong&gt;—a final, unbreakable seal—at the exact moment lead vocalist &lt;strong&gt;Rumi&lt;/strong&gt; is hiding dangerous demonic markings of her own.&lt;/p&gt;
+&lt;p&gt;That double edge gives a soaring, stadium-sized electropop anthem genuine dramatic tension. Beneath lyrics celebrating resilience, radiance, and stepping out of hiding lies Rumi’s fear that her closest teammates would reject her if they saw what sits underneath her stage costume.&lt;/p&gt;
+&lt;h2 id=&quot;graphic-design-and-kinetic-typography-in-the-lyric-video&quot;&gt;Graphic Design and Kinetic Typography in the Lyric Video&lt;/h2&gt;
+&lt;p&gt;Rather than pasting plain subtitles over recycled film clips, Sony Pictures Animation’s official lyric video treats the typography as part of the stage lighting rig:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Metallic Gold &amp;amp; Violet Contrast (0:00–1:02):&lt;/strong&gt; Warm burnished-gold display lettering cuts across deep concert violets and electric blues, mirroring the clash between the Golden Honmoon and demonic corruption.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Choreographed Camera Cuts (1:34–2:25):&lt;/strong&gt; The edit syncs soaring vocal belts and octave jumps with sweeping crane moves around the stadium stage, spotlight silhouettes, and synchronized trio formations.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Climactic Barrier Harmonics (2:35–3:06):&lt;/strong&gt; In the final chorus bridge, rippling golden wave patterns radiate outward from the stage across the crowd, visualizing how harmony transforms an arena concert into a protective sanctuary.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>KPop Demon Hunters Official Trailer Overview</title>
+        <title>KPop Demon Hunters: Concert Lighting, Stylized Action, and Animated Pop Mythology</title>
         <published>2026-11-25T06:15:00+00:00</published>
-        <updated>2026-11-25T07:51:57+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/movies/kpop-demon-hunters/"/>
-        <id>/movies/kpop-demon-hunters/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/movies/kpop-demon-hunters/"/>
+        <id>https://whs.hk/movies/kpop-demon-hunters/</id>
         
-        <content type="html" xml:base="/movies/kpop-demon-hunters/"></content>
+        <content type="html" xml:base="https://whs.hk/movies/kpop-demon-hunters/">&lt;p&gt;Directed by &lt;strong&gt;Maggie Kang&lt;/strong&gt; and &lt;strong&gt;Chris Appelhans&lt;/strong&gt; (&lt;em&gt;Wish Dragon&lt;/em&gt;), produced by &lt;strong&gt;Sony Pictures Animation&lt;/strong&gt;, and released globally on &lt;strong&gt;Netflix&lt;/strong&gt; in June 2025, &lt;em&gt;&lt;strong&gt;KPop Demon Hunters&lt;/strong&gt;&lt;/em&gt; turned an audacious high-concept pitch into one of the biggest animated streaming hits of the decade. At its center stand &lt;strong&gt;HUNTR/X&lt;/strong&gt;—superstar vocalists &lt;strong&gt;Rumi, Mira, and Zoey&lt;/strong&gt;—who sell out stadium tours by night while secretly inheriting an ancient lineage of musical shaman-warriors tasked with sealing demons away from the human world.&lt;/p&gt;
+&lt;h2 id=&quot;two-worlds-built-from-one-visual-vocabulary&quot;&gt;Two Worlds Built From One Visual Vocabulary&lt;/h2&gt;
+&lt;p&gt;Following the stylized breakthroughs of &lt;em&gt;Spider-Verse&lt;/em&gt; and &lt;em&gt;The Mitchells vs. the Machines&lt;/em&gt;, Sony Pictures Animation uses stepped frame rates, bold graphic silhouettes, and concert-grade volumetric lighting to make idol performance and supernatural combat feel like two halves of the same discipline:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Idol Stagecraft as Martial Ritual:&lt;/strong&gt; Lightsticks in the audience, laser rigs, and pyrotechnic cues double visually as spiritual warding geometry—culminating in the film’s centerpiece anthem, &lt;a href=&quot;/movies/golden/&quot;&gt;“Golden”&lt;/a&gt;, which powers the protective &lt;em&gt;Honmoon&lt;/em&gt; barrier.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Traditional Korean Folklore Meets Pop Rivalry:&lt;/strong&gt; Instead of generic Western gargoyles, the film draws on traditional Korean demonology (&lt;em&gt;jeoseung saja&lt;/em&gt; / underworld messengers), ingeniously disguising its primary villains as a rival idol boy band—the &lt;strong&gt;Saja Boys&lt;/strong&gt;—who drain human souls through manufactured fandom obsession.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;2D Expression Beats Inside 3D Camera Moves:&lt;/strong&gt; Notice in the trailer stills (0:30–0:55 and 1:34–1:57) how the animators snap effortlessly between hyper-polished music-video glamour shots, exaggerated anime-inspired comedic facial expressions during backstage ramen breaks, and razor-sharp weapon trails during mid-air fights.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;why-the-film-crossed-beyond-animation-audiences&quot;&gt;Why the Film Crossed Beyond Animation Audiences&lt;/h2&gt;
+&lt;p&gt;Parodies of pop stardom often look down on their subject. Kang and Appelhans take the opposite approach: they treat K-pop choreography, vocal production, stage styling, and fan community culture with genuine craft respect, collaborating with real K-pop producers and choreographers so every musical number works first as an actual pop record and second as narrative propulsion.&lt;/p&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>Teach You a Lesson Official Trailer Overview</title>
+        <title>Teach You a Lesson (참교육): Classroom Collapse and Vigilante Bureaucracy</title>
         <published>2026-11-24T15:43:00+00:00</published>
-        <updated>2026-11-25T05:40:00+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/kdrama/teach-you-a-lesson/"/>
-        <id>/kdrama/teach-you-a-lesson/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/screen/teach-you-a-lesson/"/>
+        <id>https://whs.hk/screen/teach-you-a-lesson/</id>
         
-        <content type="html" xml:base="/kdrama/teach-you-a-lesson/"></content>
+        <content type="html" xml:base="https://whs.hk/screen/teach-you-a-lesson/">&lt;p&gt;Released globally on June 5, 2026, across ten episodes, &lt;em&gt;&lt;strong&gt;Teach You a Lesson&lt;/strong&gt;&lt;/em&gt; (&lt;strong&gt;참교육&lt;/strong&gt;, &lt;em&gt;Chamgyoyuk&lt;/em&gt;) adapts Chae Yong-taek and Han Ga-ram’s widely read—and frequently debated—Naver webtoon &lt;em&gt;Get Schooled&lt;/em&gt;. Directed by &lt;strong&gt;Hong Jong-chan&lt;/strong&gt;, whose earlier Netflix courtroom drama &lt;em&gt;Juvenile Justice&lt;/em&gt; examined youth crime with austere procedural rigor, the series channels real-world South Korean anxieties over classroom bullying, parental intimidation, and the erosion of teachers’ institutional authority into a high-impact action drama.&lt;/p&gt;
+&lt;h2 id=&quot;the-educational-rights-protection-bureau&quot;&gt;The Educational Rights Protection Bureau&lt;/h2&gt;
+&lt;p&gt;The premise imagines a near-future legislative response to collapsing school governance: the Ministry of Education establishes a special field agency, the &lt;strong&gt;Educational Rights Protection Bureau (ERPB)&lt;/strong&gt;, staffed with ministerial supervisors empowered to bypass cowardly school principals and politically connected parents alike.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Kim Mu-yeol as Na Hwa-jin:&lt;/strong&gt; The ERPB’s lead field inspector—calm, analytical, and physically formidable—who dismantles bullies’ impunity by turning their own power games back on them.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Jin Ki-joo as Im Han-rim:&lt;/strong&gt; A former special-forces officer turned ERPB supervisor whose tactical precision contrasts with her fierce commitment to protecting vulnerable students and teachers.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lee Sung-min as Choi Gang-seok:&lt;/strong&gt; The veteran architect of the bureau, carrying the political and moral weight of giving state agents extraordinary disciplinary power.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pyo Ji-hoon (P.O) as Bong Geun-dae:&lt;/strong&gt; The bureau’s intelligence and administrative specialist who tracks institutional cover-ups behind the scenes.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;catharsis-and-controversy&quot;&gt;Catharsis and Controversy&lt;/h2&gt;
+&lt;p&gt;Few recent Korean dramas tap so directly into a live public nerve. Following high-profile real-world cases of teachers facing relentless legal harassment from wealthy parents while severe school violence went unchecked, &lt;em&gt;chamgyoyuk&lt;/em&gt; (“teaching someone a real lesson”) became everyday Korean shorthand for overdue accountability.&lt;/p&gt;
+&lt;p&gt;At the same time, Hong Jong-chan’s direction recognizes the tension inherent in the premise: state-sanctioned vigilante catharsis is thrilling on screen precisely because real educational reform is slow and constrained by due process. Visually, the trailer contrasts cold, institutional ministry corridors and harsh fluorescent classrooms with kinetic corridor brawls and tight psychological standoffs (0:14–1:14), framing the classroom as a pressure cooker waiting for an outside spark.&lt;/p&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>Dead-End Job Official Trailer Overview</title>
+        <title>Dead-End Job (꿀알바): Surreal Gig-Economy Horror Meets Black Comedy</title>
         <published>2026-11-24T14:28:51+00:00</published>
-        <updated>2026-11-25T04:56:22+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/kdrama/dead-end-job/"/>
-        <id>/kdrama/dead-end-job/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/screen/dead-end-job/"/>
+        <id>https://whs.hk/screen/dead-end-job/</id>
         
-        <content type="html" xml:base="/kdrama/dead-end-job/"></content>
+        <content type="html" xml:base="https://whs.hk/screen/dead-end-job/">&lt;p&gt;Premiering across eight episodes on October 30, 2026, &lt;em&gt;&lt;strong&gt;Dead-End Job&lt;/strong&gt;&lt;/em&gt; takes its Korean title—&lt;strong&gt;꿀알바&lt;/strong&gt; (&lt;em&gt;Kkuralba&lt;/em&gt;, literally “honey part-time job,” slang for an easy, disproportionately well-paid gig)—and turns it inside out. Directed by &lt;strong&gt;Kim Da-min&lt;/strong&gt; (&lt;em&gt;A Killer Paradox&lt;/em&gt; screenwriter), written by &lt;strong&gt;Kyeong Min-sun&lt;/strong&gt; and &lt;strong&gt;Lee Shin-ji&lt;/strong&gt; (&lt;em&gt;Concrete Utopia&lt;/em&gt;), and developed under creator &lt;strong&gt;Han Jun-hee&lt;/strong&gt; (&lt;em&gt;D.P.&lt;/em&gt;, &lt;em&gt;Weak Hero Class 1&lt;/em&gt;), the Netflix series blends supernatural workplace anthology horror with pitch-black economic satire.&lt;/p&gt;
+&lt;h2 id=&quot;premise-50x-minimum-wage-with-unlisted-hazards&quot;&gt;Premise: 50x Minimum Wage With Unlisted Hazards&lt;/h2&gt;
+&lt;p&gt;Crushed beneath mounting debt after falling victim to housing and investment scams, &lt;strong&gt;Byeon Hyeok-jun&lt;/strong&gt; (&lt;strong&gt;Lee Jae-wook&lt;/strong&gt;) stumbles onto a secretive dispatch outfit called the &lt;strong&gt;Spider Staffing Agency&lt;/strong&gt;, run by the jovial yet deeply unsettling &lt;strong&gt;Mr. S&lt;/strong&gt; (&lt;strong&gt;Lee Hee-jun&lt;/strong&gt;). The agency’s pitch is irresistible to anyone drowning in compounding interest: short-term odd jobs paying &lt;strong&gt;fifty times the legal hourly minimum wage&lt;/strong&gt;, deposited immediately upon completing the shift.&lt;/p&gt;
+&lt;p&gt;The catch emerges only after clocking in. Every seemingly ordinary temporary gig—a graveyard convenience-store shift, predawn milk delivery, an empty midnight movie theater, a costumed theme-park parade—operates according to uncanny, life-threatening rules that no labor board ever wrote.&lt;/p&gt;
+&lt;h2 id=&quot;ensemble-dynamics-and-grounded-cynicism&quot;&gt;Ensemble Dynamics and Grounded Cynicism&lt;/h2&gt;
+&lt;p&gt;What keeps &lt;em&gt;Dead-End Job&lt;/em&gt; from drifting into pure monster-of-the-week fantasy is how tightly its four leads anchor the supernatural in everyday Korean precarity:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Lee Jae-wook as Byeon Hyeok-jun:&lt;/strong&gt; Plays terror and financial calculation simultaneously—even while fleeing inexplicable phenomena, you can see him mentally computing how many shifts remain before his debt principal clears.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Kim Min-ha as Byeon Ji-yoon:&lt;/strong&gt; Hyeok-jun’s pragmatic younger sister, whose guiding maxim—&lt;em&gt;“poverty is scarier than ghosts”&lt;/em&gt;—crystallizes the show’s central joke and tragedy.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Go Min-si as Eum Yeon-joo:&lt;/strong&gt; An investigator from the Institute of Industrial Accident Prevention and Protection whose bureaucratic persistence collides headfirst with workplace anomalies that defy standard safety reports.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lee Hee-jun as Mr. S:&lt;/strong&gt; Embodies predatory recruitment with polite HR cheerfulness, treating mortal terror as just another line item in hazard pay.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;visual-tone-across-the-trailer&quot;&gt;Visual Tone Across the Trailer&lt;/h2&gt;
+&lt;p&gt;The trailer stills highlight Kim Da-min’s fondness for off-kilter framing and lurid practical lighting: sickly convenience-store greens, sodium-lit alleyways, and pastel mascot uncanny-valley imagery punctuated by sudden wide-angle close-ups (0:38–1:34). By staging horror inside familiar minimum-wage spaces rather than gothic mansions, &lt;em&gt;Dead-End Job&lt;/em&gt; turns modern gig labor itself into the haunted house.&lt;/p&gt;
+</content>
         
     </entry>
     <entry xml:lang="en">
-        <title>소연 (SOYEON) &#39;퇴사할게여 (Narr. 기안84)&#39; Official Music Video Overview</title>
+        <title>SOYEON &#39;퇴사할게여 (Narr. 기안84)&#39;: Pop-Punk Catharsis and Workplace Satire</title>
         <published>2026-11-24T07:11:46+00:00</published>
-        <updated>2026-11-24T15:57:55+00:00</updated>
+        <updated>2026-12-09T09:30:00+00:00</updated>
         
         <author>
           <name>Unknown</name>
         </author>
         
-        <link rel="alternate" type="text/html" href="/kpop/toesa-halgeyo/"/>
-        <id>/kpop/toesa-halgeyo/</id>
+        <link rel="alternate" type="text/html" href="https://whs.hk/screen/toesa-halgeyo/"/>
+        <id>https://whs.hk/screen/toesa-halgeyo/</id>
         
-        <content type="html" xml:base="/kpop/toesa-halgeyo/"></content>
+        <content type="html" xml:base="https://whs.hk/screen/toesa-halgeyo/">&lt;p&gt;Released on September 7, 2026, as the title track of &lt;strong&gt;Jeon Soyeon’s&lt;/strong&gt; first full-length solo album &lt;em&gt;&lt;strong&gt;끝내주는 인생&lt;/strong&gt;&lt;/em&gt; (&lt;em&gt;Awesome Life&lt;/em&gt;), &lt;strong&gt;〈퇴사할게여 (Narr. 기안84)〉&lt;/strong&gt; (&lt;em&gt;I’m Quitting&lt;/em&gt;) trades high-concept idol maximalism for bright, guitar-driven pop-punk and conversational candor. Notice even the spelling of the Korean title—&lt;em&gt;퇴사할게여&lt;/em&gt; rather than the stiff textbook &lt;em&gt;퇴사할게요&lt;/em&gt;—which mimics the breezy, half-apologetic, thoroughly unbothered tone of a Slack message sent five minutes before walking out the office door for good.&lt;/p&gt;
+&lt;h2 id=&quot;musical-direction-and-kian84-s-narration&quot;&gt;Musical Direction and Kian84’s Narration&lt;/h2&gt;
+&lt;p&gt;As songwriter, producer, and group leader, Soyeon has repeatedly leaned into early-2000s pop-rock guitars when she wants direct emotional punch rather than club polish. Here, crunchy rhythm guitars and an upbeat live-band drum groove turn workplace exhaustion into celebratory release. Instead of framing resignation as defeat, the lyrics treat quitting as an overdue act of self-preservation: &lt;em&gt;“I never planned on living this earnestly in the first place—I’ve held back hundreds of times.”&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Bringing in webtoon artist and broadcaster &lt;strong&gt;Kian84&lt;/strong&gt; (기안84) for spoken narration is more than a celebrity cameo. Having spent years drawing realistic social satires and running his own small studio while cultivating Korea’s most recognizable “unfiltered everyman” persona on television, Kian84 acts as the weary, bewildered voice of middle management—giving Soyeon’s defiant chorus a comic foil rooted in everyday Korean office culture.&lt;/p&gt;
+&lt;h2 id=&quot;visual-staging-and-color-progression&quot;&gt;Visual Staging and Color Progression&lt;/h2&gt;
+&lt;p&gt;The official music video builds its visual arc around the contrast between institutional grayness and sudden personal color:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Fluorescent Cubicle Realism (0:06–0:39):&lt;/strong&gt; The opening third traps the camera inside flat overhead office lighting, cluttered desks, lanyard badges, and cramped partitions. Framing stays tight and rectilinear, emphasizing repetitive routine and clock-watching inertia.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The Rupture and Exit (0:49–1:33):&lt;/strong&gt; As the chorus kicks in, camera movement loosens into whip pans, low-angle wide lenses, and kinetic performance cuts. Props of corporate obligation—paperwork stacks, desk clutter, formal attire—give way to impulsive streetward motion.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Daylight Liberation (2:00–3:26):&lt;/strong&gt; The back half opens onto open air, warm natural sunlight, and unhurried movement. By the closing frames, the pacing deliberately slows from frantic rebellion to quiet relief, echoing the song’s closing reflection that youth passes too quickly to spend all of it waiting for permission to leave.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;why-the-track-resonated&quot;&gt;Why the Track Resonated&lt;/h2&gt;
+&lt;p&gt;In contemporary Korean pop, workplace burnout (&lt;em&gt;퇴사&lt;/em&gt;, quitting one’s company) has become a generational motif across webtoons, variety shows, and streaming series. What distinguishes 〈퇴사할게여〉 is its refusal of melodrama: it neither lectures corporate culture nor romanticizes hustle, opting instead for three and a half minutes of crisp, humorous catharsis.&lt;/p&gt;
+</content>
         
     </entry>
 </feed>
