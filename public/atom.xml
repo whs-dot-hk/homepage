@@ -5,8 +5,129 @@
     <link rel="self" type="application/atom+xml" href="https://whs.hk/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://whs.hk"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-09T09:30:00+00:00</updated>
+    <updated>2026-12-10T05:30:00+00:00</updated>
     <id>https://whs.hk/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Run Ideogram 4.6 dev locally with stable-diffusion.cpp</title>
+        <published>2026-12-10T05:30:00+00:00</published>
+        <updated>2026-12-10T05:30:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/sdcpp-ideogram-4-6-dev/"/>
+        <id>https://whs.hk/ai/sdcpp-ideogram-4-6-dev/</id>
+        
+        <content type="html" xml:base="https://whs.hk/ai/sdcpp-ideogram-4-6-dev/">&lt;p&gt;&lt;strong&gt;Ideogram 4.6 dev&lt;/strong&gt; (&lt;code&gt;ideogram-ai/Ideogram-4.6-dev&lt;/code&gt;) is the latest open-weight release in the Ideogram 4 family, adding reference-image editing (&lt;code&gt;--ref-image&lt;/code&gt;) alongside text-to-image generation while running at &lt;strong&gt;CFG scale 1&lt;/strong&gt; without a separate unconditional transformer. Through &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt;, you can run it locally in pure C/C++ without Python using quantized GGUF weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF&quot;&gt;&lt;code&gt;leejet/Ideogram-4.6-dev-GGUF&lt;/code&gt;&lt;/a&gt;, INT8 ConvRot/BF16 weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy&quot;&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-Comfy&lt;/code&gt;&lt;/a&gt;, or sharded FP8 weights from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-fp8&quot;&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-fp8&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This walkthrough covers the full local setup from scratch (click any screenshot to zoom in):&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Exploring &lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt; and picking a prebuilt release (&lt;code&gt;master-1218-1f84309&lt;/code&gt;) on GitHub&lt;/li&gt;
+&lt;li&gt;Downloading, extracting, and verifying &lt;code&gt;sd-cli&lt;/code&gt; in your terminal&lt;/li&gt;
+&lt;li&gt;Checking the Ideogram 4.6 dev component requirements (&lt;code&gt;--diffusion-model&lt;/code&gt;, &lt;code&gt;--llm&lt;/code&gt;, and &lt;code&gt;--vae&lt;/code&gt;)&lt;/li&gt;
+&lt;li&gt;Picking GGUF, INT8 ConvRot, or FP8 weights on Hugging Face&lt;/li&gt;
+&lt;li&gt;Running text-to-image generation and reference-image editing locally with &lt;code&gt;sd-cli&lt;/code&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&quot;1-grab-stable-diffusion-cpp-on-github&quot;&gt;1. Grab stable-diffusion.cpp on GitHub&lt;/h2&gt;
+&lt;p&gt;Start at the &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot;&gt;&lt;code&gt;leejet/stable-diffusion.cpp&lt;/code&gt;&lt;/a&gt; repository, which provides pure C/C++ inference built on &lt;code&gt;ggml&lt;/code&gt; for image and video diffusion models including Ideogram 4 and Ideogram 4.6 dev.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/01-sdcpp-repo.png&quot; alt=&quot;GitHub repository page for leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1218-1f84309&quot;&gt;the &lt;code&gt;master-1218-1f84309&lt;/code&gt; release page&lt;/a&gt; (or the latest release) to download the prebuilt archive matching your OS and GPU backend (CPU, Vulkan, CUDA 12, ROCm, or macOS Apple Silicon).&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/02-sdcpp-releases.png&quot; alt=&quot;GitHub release page for master-1218-1f84309 in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Common binary archives in &lt;code&gt;master-1218-1f84309&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (CPU)&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-Linux-Ubuntu-24.04-x86_64.zip&lt;/code&gt; (33.6 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip&lt;/code&gt; (43.7 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Linux x64 (ROCm)&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-Linux-Ubuntu-24.04-x86_64-rocm-10.1.0.zip&lt;/code&gt; (323.9 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;macOS Apple Silicon&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-Darwin-macOS-26.7.2-arm64.zip&lt;/code&gt; (46.2 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (CUDA 12)&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-win-cuda12-x64.zip&lt;/code&gt; (421.3 MB)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows x64 (Vulkan)&lt;/strong&gt;: &lt;code&gt;sd-master-1f84309-bin-win-vulkan-x64.zip&lt;/code&gt; (31.1 MB)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;2-download-and-verify-sd-cli-in-the-terminal&quot;&gt;2. Download and verify sd-cli in the terminal&lt;/h2&gt;
+&lt;p&gt;Create a working folder, download and unzip the archive for your platform (swap the filename for &lt;code&gt;vulkan&lt;/code&gt;, &lt;code&gt;cuda12&lt;/code&gt;, or &lt;code&gt;arm64&lt;/code&gt; as needed), and verify &lt;code&gt;sd-cli&lt;/code&gt; and &lt;code&gt;sd-server&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p ~/ai/sdcpp &amp;amp;&amp;amp; cd ~/ai/sdcpp
+
+# Download and extract build master-1218-1f84309
+curl -LO https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1218-1f84309/sd-master-1f84309-bin-Linux-Ubuntu-24.04-x86_64.zip
+unzip -q sd-master-1f84309-bin-Linux-Ubuntu-24.04-x86_64.zip
+
+# Verify the binaries and CLI options
+ls -lh sd-cli sd-server
+./sd-cli -h | head -n 10
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/07-terminal-sdcpp-install.png&quot; alt=&quot;Terminal showing curl download, unzip, and sd-cli -h options&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;3-review-the-ideogram-4-6-dev-component-layout&quot;&gt;3. Review the Ideogram 4.6 dev component layout&lt;/h2&gt;
+&lt;p&gt;Before downloading weights, check &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ideogram4.md#ideogram-46-dev&quot;&gt;the official Ideogram 4 &amp;amp; 4.6 dev documentation&lt;/a&gt; in the repository. Unlike Ideogram 4.0—which requires a separate &lt;code&gt;--uncond-diffusion-model&lt;/code&gt; for CFG—&lt;strong&gt;Ideogram 4.6 dev runs at CFG scale 1&lt;/strong&gt; and only needs three model files:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;--diffusion-model&lt;/code&gt;: Ideogram 4.6 dev transformer in &lt;strong&gt;GGUF&lt;/strong&gt; (&lt;code&gt;leejet/Ideogram-4.6-dev-GGUF&lt;/code&gt;), &lt;strong&gt;INT8 ConvRot&lt;/strong&gt; / &lt;strong&gt;BF16&lt;/strong&gt; (&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-Comfy&lt;/code&gt;), or &lt;strong&gt;FP8&lt;/strong&gt; (&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-fp8&lt;/code&gt;). For sharded safetensors, pass the &lt;code&gt;.safetensors.index.json&lt;/code&gt; file and keep all shards beside it.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--llm&lt;/code&gt;: &lt;code&gt;Qwen3-VL-8B-Instruct&lt;/code&gt; text encoder (&lt;code&gt;unsloth/Qwen3-VL-8B-Instruct-GGUF&lt;/code&gt;, or &lt;code&gt;text_encoders/qwen3vl_8b_int8_convrot.safetensors&lt;/code&gt; from &lt;code&gt;Ideogram-4.6-dev-Comfy&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--vae&lt;/code&gt;: FLUX.2 VAE (&lt;code&gt;ae.safetensors&lt;/code&gt; from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/black-forest-labs/FLUX.2-dev/tree/main&quot;&gt;&lt;code&gt;black-forest-labs/FLUX.2-dev&lt;/code&gt;&lt;/a&gt;, or &lt;code&gt;vae/diffusion_pytorch_model.safetensors&lt;/code&gt; from the 4.6 model repository).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Note: Accept the &lt;strong&gt;Ideogram Non-Commercial Model Agreement&lt;/strong&gt; on Hugging Face before downloading the official &lt;code&gt;ideogram-ai&lt;/code&gt; weights or &lt;code&gt;FLUX.2-dev&lt;/code&gt; VAE. Official NF4 checkpoints are unsupported.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/03-sdcpp-ideogram4-docs.png&quot; alt=&quot;GitHub documentation page for Ideogram 4.6 dev in leejet/stable-diffusion.cpp&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;4-pick-gguf-int8-convrot-or-fp8-weights-on-hugging-face&quot;&gt;4. Pick GGUF, INT8 ConvRot, or FP8 weights on Hugging Face&lt;/h2&gt;
+&lt;p&gt;Open &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/leejet/Ideogram-4.6-dev-GGUF&quot;&gt;&lt;code&gt;leejet/Ideogram-4.6-dev-GGUF&lt;/code&gt;&lt;/a&gt; on Hugging Face for ready-to-run GGUF quantizations of the 9B-parameter Ideogram 4.6 dev diffusion transformer.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/04-ideogram-46-dev-model-card.png&quot; alt=&quot;Hugging Face model card for leejet/Ideogram-4.6-dev-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Switch to &lt;strong&gt;Files and versions&lt;/strong&gt; to choose between &lt;code&gt;Q4_K_M&lt;/code&gt; (5.41 GiB) and &lt;code&gt;Q8_0&lt;/code&gt; (9.44 GiB), or grab the official Comfy-packaged INT8 ConvRot / BF16 single-file checkpoints from &lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/tree/main&quot;&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-Comfy&lt;/code&gt;&lt;/a&gt;:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Component&lt;/th&gt;&lt;th&gt;Repository&lt;/th&gt;&lt;th&gt;File&lt;/th&gt;&lt;th&gt;Size&lt;/th&gt;&lt;th&gt;Notes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (GGUF Q4_K_M)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;leejet/Ideogram-4.6-dev-GGUF&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ideogram_4.6-Q4_K_M.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;5.41 GiB&lt;/td&gt;&lt;td&gt;Smallest GGUF for lower VRAM&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (GGUF Q8_0)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;leejet/Ideogram-4.6-dev-GGUF&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ideogram_4.6-Q8_0.gguf&lt;/code&gt;&lt;/td&gt;&lt;td&gt;9.44 GiB&lt;/td&gt;&lt;td&gt;Near-lossless GGUF quantization&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (INT8 ConvRot)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-Comfy&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;diffusion_models/ideogram_4.6_int8_convrot.safetensors&lt;/code&gt;&lt;/td&gt;&lt;td&gt;8.93 GiB&lt;/td&gt;&lt;td&gt;Official INT8 ConvRot checkpoint&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (BF16)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-Comfy&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;diffusion_models/ideogram_4.6_bf16.safetensors&lt;/code&gt;&lt;/td&gt;&lt;td&gt;17.29 GiB&lt;/td&gt;&lt;td&gt;Full BF16 single-file checkpoint&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;DiT (FP8 Sharded)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ideogram-ai/Ideogram-4.6-dev-fp8&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;transformer/diffusion_pytorch_model.safetensors.index.json&lt;/code&gt;&lt;/td&gt;&lt;td&gt;8.66 GiB&lt;/td&gt;&lt;td&gt;Pass &lt;code&gt;.index.json&lt;/code&gt; with both shards beside it&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Text Encoder (GGUF)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;unsloth/Qwen3-VL-8B-Instruct-GGUF&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;Qwen3-VL-8B-Instruct-Q4_K_M.gguf&lt;/code&gt; / &lt;code&gt;Q8_0&lt;/code&gt;&lt;/td&gt;&lt;td&gt;4.68 GiB / 8.11 GiB&lt;/td&gt;&lt;td&gt;Shared &lt;code&gt;Qwen3-VL-8B-Instruct&lt;/code&gt; encoder&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;VAE (FLUX.2-dev)&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;black-forest-labs/FLUX.2-dev&lt;/code&gt;&lt;/td&gt;&lt;td&gt;&lt;code&gt;ae.safetensors&lt;/code&gt;&lt;/td&gt;&lt;td&gt;320.6 MiB&lt;/td&gt;&lt;td&gt;Or &lt;code&gt;vae/diffusion_pytorch_model.safetensors&lt;/code&gt; (160.3 MiB)&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/05-ideogram-46-dev-files.png&quot; alt=&quot;Hugging Face Files and versions tab for leejet/Ideogram-4.6-dev-GGUF&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/06-ideogram-46-dev-comfy-files.png&quot; alt=&quot;Hugging Face Files and versions tab for ideogram-ai/Ideogram-4.6-dev-Comfy&quot; /&gt;&lt;/p&gt;
+&lt;h2 id=&quot;5-download-weights-and-run-text-to-image-or-editing&quot;&gt;5. Download weights and run text-to-image or editing&lt;/h2&gt;
+&lt;p&gt;Use the Hugging Face CLI (&lt;code&gt;hf download&lt;/code&gt;) to pull the diffusion model, &lt;code&gt;Qwen3-VL-8B-Instruct&lt;/code&gt; text encoder, and FLUX.2 VAE, then run &lt;code&gt;sd-cli&lt;/code&gt;. Ideogram 4.6 dev defaults to &lt;strong&gt;12 Euler steps&lt;/strong&gt;, the &lt;code&gt;logit_normal&lt;/code&gt; scheduler, and &lt;strong&gt;CFG scale 1&lt;/strong&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;mkdir -p models/diffusion_models models/text_encoders models/vae
+
+# Download the Q4_K_M GGUF diffusion model
+hf download leejet/Ideogram-4.6-dev-GGUF \
+  ideogram_4.6-Q4_K_M.gguf \
+  --local-dir models/diffusion_models
+
+# Download the Qwen3-VL-8B-Instruct text encoder
+hf download unsloth/Qwen3-VL-8B-Instruct-GGUF \
+  Qwen3-VL-8B-Instruct-Q4_K_M.gguf \
+  --local-dir models/text_encoders
+
+# Download the FLUX.2-dev VAE
+hf download black-forest-labs/FLUX.2-dev \
+  ae.safetensors \
+  --local-dir models/vae
+
+# Generate a 1024x1024 image in 12 steps
+./sd-cli \
+  --diffusion-model models/diffusion_models/ideogram_4.6-Q4_K_M.gguf \
+  --llm models/text_encoders/Qwen3-VL-8B-Instruct-Q4_K_M.gguf \
+  --vae models/vae/ae.safetensors \
+  -p &amp;#39;A ginger cat in a tiny wizard hat reading a spellbook&amp;#39; \
+  --steps 12 -W 1024 -H 1024 --offload-to-cpu -s 42 -o ideogram4-6.png
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;To edit an existing image, pass &lt;code&gt;--ref-image&lt;/code&gt; (repeat &lt;code&gt;--ref-image&lt;/code&gt; to supply multiple reference images), describe the edit in &lt;code&gt;-p&lt;/code&gt;, and choose a new output filename:&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;bash&quot;&gt;./sd-cli \
+  --diffusion-model models/diffusion_models/ideogram_4.6-Q4_K_M.gguf \
+  --llm models/text_encoders/Qwen3-VL-8B-Instruct-Q4_K_M.gguf \
+  --vae models/vae/ae.safetensors \
+  --ref-image ideogram4-6.png \
+  -p &amp;#39;Change the wizard hat to deep emerald green with gold stars&amp;#39; \
+  --steps 12 -W 1024 -H 1024 --offload-to-cpu -s 42 -o ideogram4-6-edit.png
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src=&quot;/media/sdcpp-ideogram-4-6-dev/08-terminal-ideogram-46-dev-run.png&quot; alt=&quot;Terminal showing hf download and sd-cli commands for Ideogram 4.6 dev text-to-image and editing&quot; /&gt;&lt;/p&gt;
+&lt;h3 id=&quot;notes-and-limitations&quot;&gt;Notes and limitations&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Defaults&lt;/strong&gt;: 12 Euler steps with the &lt;code&gt;logit_normal&lt;/code&gt; scheduler and CFG scale &lt;code&gt;1&lt;/code&gt; (one conditional prediction per step). Override with &lt;code&gt;--steps&lt;/code&gt; and &lt;code&gt;--cfg-scale&lt;/code&gt; if needed.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Resolution &amp;amp; aspect ratio&lt;/strong&gt;: Width and height must be divisible by &lt;code&gt;16&lt;/code&gt;, with each side between &lt;code&gt;256&lt;/code&gt; and &lt;code&gt;8192&lt;/code&gt; pixels, a maximum total area of &lt;code&gt;4096 × 4096&lt;/code&gt; pixels, and an aspect ratio up to &lt;code&gt;6:1&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Reference images&lt;/strong&gt;: CLI &lt;code&gt;--ref-image&lt;/code&gt; inputs are resized to multiples of &lt;code&gt;32&lt;/code&gt; on each side, with a combined reference budget of &lt;code&gt;20,480&lt;/code&gt; tokens (one token per &lt;code&gt;32 × 32&lt;/code&gt; pixels).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Prompts &amp;amp; unsupported features&lt;/strong&gt;: Accepts both natural-language prompts and structured JSON captions directly; official Magic Prompt and Snapback features are not available in &lt;code&gt;stable-diffusion.cpp&lt;/code&gt;, and official NF4 checkpoints are unsupported.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Comparing Local Open-Weight Video Generation Models (2026)</title>
         <published>2026-12-09T03:35:00+00:00</published>
