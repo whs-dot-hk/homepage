@@ -112,7 +112,7 @@
 
 .story-desc-lead {
   font-size: 1.08rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--color-muted);
 }
 
 .story-card .story-desc,
@@ -4574,8 +4574,4 @@ a.euclid-cite:hover {
 
 .story-cat[data-cat="screen"] {
   color: #8a2452;
-}
-
-.story-lead.has-poster .story-cat[data-cat="screen"] {
-  color: #f4cbe0;
 }
