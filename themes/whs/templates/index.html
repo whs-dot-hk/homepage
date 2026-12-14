@@ -19,6 +19,7 @@
 {% set ko_root = get_section(path="korean/_index.md", required=false) %}
 {% set cm_root = get_section(path="classical-music/_index.md", required=false) %}
 {% set watch_root = get_section(path="watch-movement/_index.md", required=false) %}
+{% set mj_root = get_section(path="mahjong-efficiency/_index.md", required=false) %}
 
 <div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
@@ -61,16 +62,16 @@
   {% endif %}
 </div>
 
-{% if cj_root or euclid_p1 or jp_root or ko_root or cm_root or watch_root %}
+{% if cj_root or euclid_p1 or jp_root or ko_root or cm_root or watch_root or mj_root %}
 <section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="editions-shelf-heading">
   <div class="editions-shelf">
     <div class="editions-shelf-intro">
       <div>
         <p class="euclid-eyebrow">Interactive Library</p>
         <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
-        <p class="editions-shelf-deck">Classical texts, audio grammar books, 3D horology, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 and Korean 50 lessons, inspect a mechanical watch movement, or trace Euclidean proofs.</p>
+        <p class="editions-shelf-deck">Classical texts, audio grammar books, 3D horology, game theory, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 and Korean 50 lessons, inspect a mechanical watch movement, explore Mahjong tile efficiency, or trace Euclidean proofs.</p>
       </div>
-      <p class="editions-shelf-meta">6 Editions · Free in Browser</p>
+      <p class="editions-shelf-meta">7 Editions · Free in Browser</p>
     </div>
 
     {% if cj_root %}
@@ -247,6 +248,34 @@
             <a class="euclid-home-chip" href="/watch-movement/">Launch 3D</a>
           </div>
           <span class="euclid-home-cta" aria-hidden="true">Inspect →</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if mj_root %}
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">牌効率 · 5-Block Theory</span>
+          <span class="euclid-home-plate-count">Live Shanten Lab</span>
+        </div>
+        <div class="jp-home-plate">
+          <span class="jp-home-kanji">🀄 Mahjong</span>
+          <span class="jp-home-sub">Wait Shapes · Ukeire Math · 10 Drills</span>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">Interactive Game Theory</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/mahjong-efficiency/">Mahjong Efficiency</a>
+        </h3>
+        <p class="euclid-home-desc">Learn 5-block theory, wait shapes, and shanten &amp; ukeire math with a live hand analyzer and guided drills.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/mahjong-efficiency/">Start Lesson</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Practice →</span>
         </div>
       </div>
     </div>
