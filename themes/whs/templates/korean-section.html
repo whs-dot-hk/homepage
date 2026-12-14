@@ -243,218 +243,13 @@
     finSel.addEventListener("change", updateSyllable);
     updateSyllable();
 
-    // Web Audio API Korean syllable formant synthesizer (avoids noisy OS speechSynthesis)
-    var VOWEL_FORMANTS = {
-      a: [730, 1090, 2440, false],
-      ya: [730, 1090, 2440, true],
-      eo: [600, 1000, 2400, false],
-      yeo: [600, 1000, 2400, true],
-      o: [450, 800, 2400, false],
-      yo: [450, 800, 2400, true],
-      u: [320, 800, 2250, false],
-      yu: [320, 800, 2250, true],
-      eu: [350, 1350, 2300, false],
-      i: [280, 2250, 2900, false],
-      ae: [620, 1800, 2550, false],
-      e: [500, 1900, 2550, false]
-    };
+    var currentAudio = null;
 
-    var INIT_LOCUS = {
-      g: 1600, n: 1700, d: 1700, r: 1600, m: 850, b: 800,
-      s: 1700, j: 2100, ch: 2100, k: 1600, t: 1700, p: 800, h: null
-    };
-
-    var audioCtx = null;
-    var masterOut = null;
-    var noiseBuffer = null;
-    var activeStop = null;
-    var speakTimer = null;
-
-    function ensureAudio() {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) {
-        audioCtx = new Ctx();
-        var comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -12;
-        comp.knee.value = 12;
-        comp.ratio.value = 12;
-        comp.attack.value = 0.003;
-        comp.release.value = 0.15;
-
-        masterOut = audioCtx.createGain();
-        masterOut.gain.value = 0.28;
-        comp.connect(masterOut);
-        masterOut.connect(audioCtx.destination);
-        audioCtx._comp = comp;
-
-        var len = Math.floor(audioCtx.sampleRate * 0.25);
-        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        var data = noiseBuffer.getChannelData(0);
-        for (var idx = 0; idx < len; idx++) {
-          data[idx] = Math.random() * 2 - 1;
-        }
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    function playNoiseBurst(ctx, start, dur, freq, q, peakGain) {
-      var src = ctx.createBufferSource();
-      src.buffer = noiseBuffer;
-      var bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(freq, start);
-      bp.Q.setValueAtTime(q, start);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.linearRampToValueAtTime(peakGain, start + Math.min(0.012, dur * 0.3));
-      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-      src.connect(bp);
-      bp.connect(g);
-      g.connect(ctx._comp);
-      src.start(start);
-      src.stop(start + dur + 0.01);
-      return g;
-    }
-
-    function speakSyllable(initRom, medRom, finRom) {
-      var ctx = ensureAudio();
-      if (!ctx) return 0;
-      if (activeStop) activeStop();
-
-      var formants = VOWEL_FORMANTS[medRom] || VOWEL_FORMANTS.a;
-      var f1T = formants[0];
-      var f2T = formants[1];
-      var f3T = formants[2];
-      var glideY = formants[3];
-
-      var now = ctx.currentTime + 0.01;
-      var vowelStart = now;
-
-      // Initial consonant
-      if (initRom === "h") {
-        playNoiseBurst(ctx, now, 0.075, f2T, 2.5, 0.07);
-        vowelStart = now + 0.05;
-      } else if (initRom === "s") {
-        playNoiseBurst(ctx, now, 0.075, 4800, 3.5, 0.055);
-        vowelStart = now + 0.05;
-      } else if (initRom === "k" || initRom === "t" || initRom === "p" || initRom === "ch") {
-        var aspFreq = initRom === "ch" ? 3200 : initRom === "p" ? 900 : 1700;
-        playNoiseBurst(ctx, now, 0.014, aspFreq, 2.0, 0.06);
-        playNoiseBurst(ctx, now + 0.012, 0.055, f2T, 2.2, 0.065);
-        vowelStart = now + 0.052;
-      } else if (initRom === "g" || initRom === "d" || initRom === "b" || initRom === "j") {
-        var burstFreq = initRom === "j" ? 3200 : initRom === "b" ? 750 : 1650;
-        playNoiseBurst(ctx, now, 0.014, burstFreq, 2.0, 0.05);
-        vowelStart = now + 0.008;
-      }
-
-      var hasNasalFin = finRom === "n" || finRom === "m" || finRom === "ng";
-      var hasLiquidFin = finRom === "l";
-      var hasStopFin = finRom === "k" || finRom === "t" || finRom === "p";
-      var vowelDur = (hasNasalFin || hasLiquidFin) ? 0.18 : (hasStopFin ? 0.16 : 0.24);
-      var tailDur = (hasNasalFin || hasLiquidFin) ? 0.09 : (hasStopFin ? 0.025 : 0.06);
-      var totalEnd = vowelStart + vowelDur + tailDur;
-
-      // Glottal pulse source (low-passed sawtooth for warm vocal tone)
-      var osc = ctx.createOscillator();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(152, vowelStart);
-      osc.frequency.linearRampToValueAtTime(140, vowelStart + vowelDur * 0.6);
-      osc.frequency.linearRampToValueAtTime(128, totalEnd);
-
-      var preLP = ctx.createBiquadFilter();
-      preLP.type = "lowpass";
-      preLP.frequency.setValueAtTime(2800, vowelStart);
-      osc.connect(preLP);
-
-      // Three parallel formant bandpass filters
-      var f1 = ctx.createBiquadFilter();
-      var f2 = ctx.createBiquadFilter();
-      var f3 = ctx.createBiquadFilter();
-      f1.type = "bandpass"; f1.Q.value = 8;
-      f2.type = "bandpass"; f2.Q.value = 10;
-      f3.type = "bandpass"; f3.Q.value = 12;
-
-      var initLocus = INIT_LOCUS[initRom];
-      var startF1 = glideY ? 280 : ((initRom === "n" || initRom === "m") ? 260 : f1T);
-      var startF2 = glideY ? 2250 : (initLocus || f2T);
-      var startF3 = initRom === "r" ? 1750 : f3T;
-
-      f1.frequency.setValueAtTime(startF1, vowelStart);
-      f2.frequency.setValueAtTime(startF2, vowelStart);
-      f3.frequency.setValueAtTime(startF3, vowelStart);
-
-      var transTime = glideY ? 0.075 : 0.045;
-      f1.frequency.exponentialRampToValueAtTime(f1T, vowelStart + transTime);
-      f2.frequency.exponentialRampToValueAtTime(f2T, vowelStart + transTime);
-      f3.frequency.exponentialRampToValueAtTime(f3T, vowelStart + transTime);
-
-      // Final batchim formant transitions
-      if (hasNasalFin) {
-        var finF2 = finRom === "m" ? 850 : (finRom === "n" ? 1600 : 1200);
-        f1.frequency.setValueAtTime(f1T, vowelStart + vowelDur - 0.03);
-        f1.frequency.exponentialRampToValueAtTime(260, totalEnd - 0.02);
-        f2.frequency.setValueAtTime(f2T, vowelStart + vowelDur - 0.03);
-        f2.frequency.exponentialRampToValueAtTime(finF2, totalEnd - 0.02);
-      } else if (hasLiquidFin) {
-        f2.frequency.setValueAtTime(f2T, vowelStart + vowelDur - 0.03);
-        f2.frequency.exponentialRampToValueAtTime(1550, totalEnd - 0.02);
-        f3.frequency.setValueAtTime(f3T, vowelStart + vowelDur - 0.03);
-        f3.frequency.exponentialRampToValueAtTime(1800, totalEnd - 0.02);
-      } else if (hasStopFin) {
-        var stopF2 = finRom === "p" ? 800 : (finRom === "t" ? 1700 : 1400);
-        f2.frequency.setValueAtTime(f2T, vowelStart + vowelDur - 0.035);
-        f2.frequency.exponentialRampToValueAtTime(stopF2, totalEnd);
-      }
-
-      var g1 = ctx.createGain(); g1.gain.value = 1.0;
-      var g2 = ctx.createGain(); g2.gain.value = 0.55;
-      var g3 = ctx.createGain(); g3.gain.value = 0.22;
-
-      var voiceEnv = ctx.createGain();
-      voiceEnv.gain.setValueAtTime(0.0001, now);
-      if (initRom === "n" || initRom === "m") {
-        voiceEnv.gain.linearRampToValueAtTime(0.45, now + 0.015);
-        voiceEnv.gain.linearRampToValueAtTime(0.85, vowelStart + 0.055);
-      } else if (initRom === "r") {
-        voiceEnv.gain.linearRampToValueAtTime(0.35, vowelStart + 0.015);
-        voiceEnv.gain.linearRampToValueAtTime(0.85, vowelStart + 0.045);
-      } else {
-        voiceEnv.gain.setValueAtTime(0.0001, vowelStart);
-        voiceEnv.gain.linearRampToValueAtTime(0.85, vowelStart + 0.025);
-      }
-
-      if (hasNasalFin || hasLiquidFin) {
-        voiceEnv.gain.setValueAtTime(0.85, vowelStart + vowelDur - 0.02);
-        voiceEnv.gain.linearRampToValueAtTime(0.45, vowelStart + vowelDur + 0.02);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.0001, totalEnd);
-      } else {
-        voiceEnv.gain.setValueAtTime(0.85, vowelStart + vowelDur);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.0001, totalEnd);
-      }
-
-      preLP.connect(f1); f1.connect(g1); g1.connect(voiceEnv);
-      preLP.connect(f2); f2.connect(g2); g2.connect(voiceEnv);
-      preLP.connect(f3); f3.connect(g3); g3.connect(voiceEnv);
-      voiceEnv.connect(ctx._comp);
-
-      osc.start(now);
-      osc.stop(totalEnd + 0.02);
-
-      activeStop = function () {
-        var t = ctx.currentTime;
-        voiceEnv.gain.cancelScheduledValues(t);
-        voiceEnv.gain.setValueAtTime(Math.max(voiceEnv.gain.value, 0.0001), t);
-        voiceEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
-        try { osc.stop(t + 0.02); } catch (e) {}
-        activeStop = null;
-      };
-
-      return (totalEnd - now) * 1000;
+    function resetSpeakBtn() {
+      if (!speakBtn) return;
+      var label = speakBtn.querySelector(".jp-audio-label");
+      speakBtn.classList.remove("is-playing");
+      if (label) label.textContent = "Speak";
     }
 
     if (speakBtn) {
@@ -462,15 +257,39 @@
         var i = INITS[Number(initSel.value)];
         var m = MEDS[Number(medSel.value)];
         var f = FINS[Number(finSel.value)];
-        var durMs = speakSyllable(i[1], m[1], f[1]);
-        if (speakTimer) clearTimeout(speakTimer);
+        var code = 0xAC00 + (i[2] * 21 + m[2]) * 28 + f[2];
+        var src = "/media/korean/syllables/" + code.toString(16) + ".mp3";
+
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
+
+        var audio = new Audio(src);
+        currentAudio = audio;
         var label = speakBtn.querySelector(".jp-audio-label");
         speakBtn.classList.add("is-playing");
         if (label) label.textContent = "Playing";
-        speakTimer = setTimeout(function () {
-          speakBtn.classList.remove("is-playing");
-          if (label) label.textContent = "Speak";
-        }, Math.max(220, Math.round(durMs)));
+
+        audio.addEventListener("ended", function () {
+          if (currentAudio === audio) {
+            currentAudio = null;
+            resetSpeakBtn();
+          }
+        });
+        audio.addEventListener("error", function () {
+          if (currentAudio === audio) {
+            currentAudio = null;
+            resetSpeakBtn();
+          }
+        });
+        audio.play().catch(function () {
+          if (currentAudio === audio) {
+            currentAudio = null;
+            resetSpeakBtn();
+          }
+        });
       });
     }
   }
