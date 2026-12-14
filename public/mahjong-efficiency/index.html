@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>Mahjong Efficiency Theory — Interactive Lesson &amp; Lab — WHS</title>
+  <meta name="description" content="An interactive, visual guide to Mahjong tile efficiency (牌効率): learn 5-block theory, wait shapes, shanten &amp; ukeire math, and practice with a live hand analyzer and guided drills.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Mahjong Efficiency Theory">
+  <meta property="og:description" content="An interactive, visual guide to Mahjong tile efficiency (牌効率): learn 5-block theory, wait shapes, shanten &amp; ukeire math, and practice with a live hand analyzer and guided drills.">
+  <meta property="og:type" content="website">
+  
+  <link rel="canonical" href="https://whs.hk/mahjong-efficiency/">
+  <meta property="og:url" content="https://whs.hk/mahjong-efficiency/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<link rel="stylesheet" href="/mahjong/mahjong-efficiency.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Mahjong Efficiency Theory",
+  "description": "An interactive, visual guide to Mahjong tile efficiency (牌効率): learn 5-block theory, wait shapes, shanten & ukeire math, and practice with a live hand analyzer and guided drills.",
+  "educationalLevel": "Beginner to Advanced",
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+
+      <nav class="site-nav-desktop" aria-label="Primary sections">
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+              
+            
+          
+          <details class="nav-dropdown" data-nav-group="interactive">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted" data-active="true">
+              <span>Interactive Learning</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Interactive Learning">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/cangjie-daily/">
+                  <span class="nav-dropdown-item-title">Cangjie Daily</span>
+                  <span class="nav-dropdown-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/japanese-n5/">
+                  <span class="nav-dropdown-item-title">Japanese N5</span>
+                  <span class="nav-dropdown-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/korean/">
+                  <span class="nav-dropdown-item-title">Korean 50</span>
+                  <span class="nav-dropdown-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/euclids-element/">
+                  <span class="nav-dropdown-item-title">Euclid’s Element</span>
+                  <span class="nav-dropdown-item-desc">64 interactive geometric proofs across Books I–III</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/classical-music/">
+                  <span class="nav-dropdown-item-title">Classical Music</span>
+                  <span class="nav-dropdown-item-desc">241 essential classical works across 7 eras with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/watch-movement/">
+                  <span class="nav-dropdown-item-title">Watch Movement</span>
+                  <span class="nav-dropdown-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/mahjong-efficiency/" aria-current="page">
+                  <span class="nav-dropdown-item-title">Mahjong Efficiency</span>
+                  <span class="nav-dropdown-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="tech">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Tech &amp; AI</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Tech &amp; AI">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/ai/">
+                  <span class="nav-dropdown-item-title">AI</span>
+                  <span class="nav-dropdown-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/technology/">
+                  <span class="nav-dropdown-item-title">Technology</span>
+                  <span class="nav-dropdown-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="essays">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Essays &amp; Society</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Essays &amp; Society">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/psychology/">
+                  <span class="nav-dropdown-item-title">Psychology</span>
+                  <span class="nav-dropdown-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/essays/">
+                  <span class="nav-dropdown-item-title">Society &amp; Ideas</span>
+                  <span class="nav-dropdown-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="screen">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Screen &amp; Culture</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel is-right" role="group" aria-label="Screen &amp; Culture">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/movies/">
+                  <span class="nav-dropdown-item-title">Movies</span>
+                  <span class="nav-dropdown-item-desc">Classic cinema history, director craft &amp; modern animation</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/screen/">
+                  <span class="nav-dropdown-item-title">Drama &amp; Pop</span>
+                  <span class="nav-dropdown-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
+                </a>
+              
+            </div>
+          </details>
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/about/" >About</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary class="mobile-nav-trigger" aria-label="Toggle navigation menu">
+          <span>Sections</span>
+          <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+        </summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile sections">
+          <div class="mobile-nav-inner">
+            <div class="mobile-nav-top">
+              <a class="mobile-nav-pill no-underline" href="/" >Home</a>
+              <a class="mobile-nav-pill no-underline" href="/about/" >About WHS</a>
+              <a class="mobile-nav-pill no-underline" href="/contact/" >Contact</a>
+            </div>
+            <div class="mobile-nav-groups">
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Interactive Learning</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/cangjie-daily/">
+                      <span class="mobile-nav-item-title">Cangjie Daily</span>
+                      <span class="mobile-nav-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/japanese-n5/">
+                      <span class="mobile-nav-item-title">Japanese N5</span>
+                      <span class="mobile-nav-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/korean/">
+                      <span class="mobile-nav-item-title">Korean 50</span>
+                      <span class="mobile-nav-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/euclids-element/">
+                      <span class="mobile-nav-item-title">Euclid’s Element</span>
+                      <span class="mobile-nav-item-desc">64 interactive geometric proofs across Books I–III</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/classical-music/">
+                      <span class="mobile-nav-item-title">Classical Music</span>
+                      <span class="mobile-nav-item-desc">241 essential classical works across 7 eras with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/watch-movement/">
+                      <span class="mobile-nav-item-title">Watch Movement</span>
+                      <span class="mobile-nav-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/mahjong-efficiency/" aria-current="page">
+                      <span class="mobile-nav-item-title">Mahjong Efficiency</span>
+                      <span class="mobile-nav-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Tech &amp; AI</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/ai/">
+                      <span class="mobile-nav-item-title">AI</span>
+                      <span class="mobile-nav-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/technology/">
+                      <span class="mobile-nav-item-title">Technology</span>
+                      <span class="mobile-nav-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Essays &amp; Society</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/psychology/">
+                      <span class="mobile-nav-item-title">Psychology</span>
+                      <span class="mobile-nav-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/essays/">
+                      <span class="mobile-nav-item-title">Society &amp; Ideas</span>
+                      <span class="mobile-nav-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Screen &amp; Culture</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/movies/">
+                      <span class="mobile-nav-item-title">Movies</span>
+                      <span class="mobile-nav-item-desc">Classic cinema history, director craft &amp; modern animation</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/screen/">
+                      <span class="mobile-nav-item-title">Drama &amp; Pop</span>
+                      <span class="mobile-nav-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="content">
+    
+<div class="mj-shell">
+  <nav class="mj-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span>Mahjong Efficiency Theory</span>
+  </nav>
+
+  <section class="euclid-hero" style="margin-bottom: 1.25rem;">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Interactive Game Theory · 牌効率 (Paikouritsu)</p>
+      <h1 class="euclid-hero-title">Mahjong Efficiency Theory</h1>
+      <p class="euclid-hero-deck">An interactive, visual guide to Mahjong tile efficiency (牌効率): learn 5-block theory, wait shapes, shanten &amp; ukeire math, and practice with a live hand analyzer and guided drills.</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>5-Block</strong> Theory</span>
+        <span class="euclid-stat-pill"><strong>8 Wait</strong> Shapes</span>
+        <span class="euclid-stat-pill"><strong>Live</strong> Shanten &amp; Ukeire Lab</span>
+        <span class="euclid-stat-pill"><strong>10</strong> Guided Drills</span>
+      </div>
+    </div>
+    <div class="cm-hero-stage" aria-hidden="true">
+      <div class="mj-hero-tiles" id="mj-hero-tiles"></div>
+    </div>
+  </section>
+
+  <!-- Module Navigation -->
+  <div class="mj-tabs" role="tablist" aria-label="Lesson Modules">
+    <button type="button" class="mj-tab-btn is-active" data-tab="shapes" role="tab">
+      <span class="mj-tab-num">1</span>
+      <span class="mj-tab-label">
+        <strong>5-Block &amp; Shapes</strong>
+        <span>How winning hands form</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="rules" role="tab">
+      <span class="mj-tab-num">2</span>
+      <span class="mj-tab-label">
+        <strong>5 Core Rules</strong>
+        <span>Fastest path to Tenpai</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="lab" role="tab">
+      <span class="mj-tab-num">3</span>
+      <span class="mj-tab-label">
+        <strong>Live Ukeire Lab</strong>
+        <span>Real-time shanten solver</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="drills" role="tab">
+      <span class="mj-tab-num">4</span>
+      <span class="mj-tab-label">
+        <strong>Discard Drills</strong>
+        <span>10 interactive puzzles</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- MODULE 1: 5-BLOCK THEORY & WAIT SHAPES -->
+  <section class="mj-panel is-active" id="panel-shapes" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">The Big Idea: 4 Melds + 1 Pair = 5 Blocks</h2>
+        <span class="mj-badge">Core Concept</span>
+      </div>
+      <p class="mj-lead">
+        Every standard Mahjong winning hand (14 tiles) is built from exactly <strong>5 blocks</strong>:
+        <strong>four 3-tile melds</strong> (sequences like <code>234</code> or triplets like <code>777</code>)
+        plus <strong>one 2-tile pair</strong> (the head). Tile efficiency is simply the art of choosing discards
+        that complete your 5 blocks in the fewest draws possible.
+      </p>
+
+      <div class="mj-formula" aria-label="4 Melds plus 1 Pair equals Winning Hand">
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="234m" data-mj-size="xs"></div>
+          <span>Meld 1</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="567p" data-mj-size="xs"></div>
+          <span>Meld 2</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="345s" data-mj-size="xs"></div>
+          <span>Meld 3</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="888s" data-mj-size="xs"></div>
+          <span>Meld 4</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="55z" data-mj-size="xs"></div>
+          <span>Pair (Head)</span>
+        </div>
+      </div>
+
+      <p class="mj-lead" style="margin-bottom:0;">
+        Two key terms make everything click:
+        <strong>Shanten</strong> is how many tiles away you are from <em>Tenpai</em> (1 tile away from winning).
+        <strong>Ukeire</strong> (acceptance) is the exact number of remaining tiles in the wall that reduce your shanten.
+      </p>
+    </div>
+
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">Interactive Wait Shape Explorer</h2>
+        <span class="mj-badge">Click Any Shape</span>
+      </div>
+      <p class="mj-lead">
+        Not all partial blocks (<em>taatsu</em>) are equal. Click any shape below to see which tiles complete it and why some waits are twice as strong as others.
+      </p>
+      <div class="mj-shape-grid" id="mj-shape-grid"></div>
+      <div class="mj-shape-detail" id="mj-shape-detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: THE 5 CORE RULES -->
+  <section class="mj-panel" id="panel-rules" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">5 Research-Backed Rules of Tile Efficiency</h2>
+        <span class="mj-badge">Practical Heuristics</span>
+      </div>
+      <p class="mj-lead">
+        Instead of memorizing thousands of hands, strong players rely on five simple principles derived from shanten and ukeire math.
+      </p>
+
+      <div class="mj-rules-list">
+        <!-- Rule 1 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>1. Count Your Blocks (The 5-Block Rule)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m2356p4578s117z">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            If you already have 5 solid blocks (melds, pairs, or two-sided waits), keeping a weak 6th block wastes space. Cut the weakest 6th block so your hand stays compact and fast.
+          </p>
+          <div class="mj-compare-grid">
+            <div class="mj-compare-col is-good">
+              <div class="mj-compare-title"><span>✓ Keep 5 strong blocks</span><span class="mj-badge">Optimal</span></div>
+              <div class="mj-hand-row" data-mj-tiles="234m2356p4578s11z" data-mj-size="xs"></div>
+            </div>
+            <div class="mj-compare-col is-bad">
+              <div class="mj-compare-title"><span>✗ Isolated 7z adds 0 melds</span><span class="mj-badge is-warn">Discard 7z</span></div>
+              <div class="mj-hand-row" data-mj-tiles="7z" data-mj-size="xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>2. Middle Tiles (3–7) Beat Terminals (1, 9) &amp; Honors</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m456p789s22m5p9s">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            A lone <strong>5</strong> can connect with 3, 4, 6, or 7 to form a two-sided wait (4 possibilities). A lone <strong>1</strong> or <strong>9</strong> only connects to two neighbors and makes edge waits. Honors only form pairs or triplets.
+          </p>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>3. Ryanmen (8 tiles) &gt; Kanchan / Penchan (4 tiles)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m45p678s24m66s99p">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            Always prefer two-sided waits (<code>45p</code> → 3p/6p = 8 tiles) over gap waits (<code>24m</code> → 3m = 4 tiles) or edge waits (<code>12m</code> → 3m = 4 tiles).
+          </p>
+        </div>
+
+        <!-- Rule 4 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>4. Avoid Overlap (Self-Kabe / Duplicate Waits)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="2335m456p3478s55z">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            In <code>2335m</code>, both <code>23m</code> and <code>35m</code> need <code>4m</code>. Keeping both blocks overlaps on the exact same tile, cutting your true ukeire. Cut <code>5m</code> to keep <code>23m</code> + a pair-ready <code>3m</code>!
+          </p>
+        </div>
+
+        <!-- Rule 5 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>5. Respect "Headless" vs. "Two-Pair" Hands</h3>
+            <button type="button" class="mj-btn" data-lab-hand="2345m34p567s2367p9s">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0;">
+            If you have <strong>0 pairs</strong> (headless), 4-tile stretches like <code>2345m</code> are gold because either end creates your pair. If you have <strong>2 pairs</strong>, keep both—one becomes a triplet or both give a shanpon wait. If you have <strong>3+ pairs</strong>, usually break the weakest pair unless going for Seven Pairs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: LIVE EFFICIENCY LAB -->
+  <section class="mj-panel" id="panel-lab" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">Live Shanten &amp; Ukeire Calculator</h2>
+        <span class="mj-badge">Exact Browser Engine</span>
+      </div>
+      <p class="mj-lead">
+        Load a research preset, deal a random 14-tile hand, or click tiles to build your own hand. Every possible discard is ranked by exact <strong>shanten</strong> and remaining <strong>ukeire</strong> tiles.
+      </p>
+
+      <div class="mj-toolbar" id="mj-lab-presets">
+        <button type="button" class="mj-btn is-primary" id="mj-lab-random">Deal Random 14</button>
+        <button type="button" class="mj-btn" id="mj-lab-clear">Clear Hand</button>
+      </div>
+
+      <div class="mj-table">
+        <div class="mj-table-label">
+          <span>Your 14-Tile Hand (click any tile to remove it)</span>
+          <span>Green outline = Optimal discard</span>
+        </div>
+        <div class="mj-hand-row" id="mj-lab-hand"></div>
+      </div>
+
+      <div class="mj-picker-panel" aria-label="Tile Picker">
+        <div style="font-size:0.78rem;font-weight:700;color:#5b5666;margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.04em;">
+          Add Tiles to Hand
+        </div>
+        <div id="mj-lab-picker"></div>
+      </div>
+
+      <div class="mj-stat-strip" id="mj-lab-stats"></div>
+      <div class="mj-ukeire-list" id="mj-lab-results"></div>
+    </div>
+  </section>
+
+  <!-- MODULE 4: GUIDED DISCARD DRILLS -->
+  <section class="mj-panel" id="panel-drills" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">What Would You Discard? (何切る Drills)</h2>
+        <span class="mj-badge">Interactive Quiz</span>
+      </div>
+      <p class="mj-lead">
+        Click the tile you would discard to maximize tile efficiency. You'll get instant shanten &amp; ukeire feedback with a plain-English explanation.
+      </p>
+
+      <div class="mj-quiz-progress" id="mj-drill-progress"></div>
+
+      <div class="mj-table">
+        <div class="mj-table-label">
+          <span>Click a tile to discard</span>
+          <span>14 tiles · Standard Riichi / MCR efficiency</span>
+        </div>
+        <div class="mj-hand-row" id="mj-drill-hand"></div>
+      </div>
+
+      <div class="mj-feedback" id="mj-drill-feedback" style="display:none;" aria-live="polite"></div>
+
+      <div class="mj-toolbar" style="margin-top:1rem;margin-bottom:0;justify-content:space-between;">
+        <button type="button" class="mj-btn" id="mj-drill-prev">← Previous Puzzle</button>
+        <button type="button" class="mj-btn is-primary" id="mj-drill-next">Next Puzzle →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/mahjong/mahjong-efficiency.js" defer></script>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner site-footer-grid mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <div class="site-footer-brand-col">
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="site-footer-blurb">Independent digital publication and interactive study library—uniting browser-based editions for geometry, languages, music, and horology with essays on AI, society, and cinema.</p>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+
+      
+      
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Interactive Learning">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Interactive Learning</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/japanese-n5/">Japanese N5</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/korean/">Korean 50</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid’s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/classical-music/">Classical Music</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/watch-movement/">Watch Movement</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/mahjong-efficiency/">Mahjong Efficiency</a>
+        
+      </nav>
+      
+      
+      
+      
+      
+      
+      
+      
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Editorial Desks">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Editorial Desks</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/essays/">Society &amp; Ideas</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/screen/">Drama &amp; Pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+      </nav>
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Publication">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Publication</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About WHS</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/privacy/" >Privacy Policy</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/atom.xml">Atom Feed</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".nav-dropdown"));
+      var mobileNav = document.querySelector(".mobile-nav");
+      var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      function closeAllExcept(keep) {
+        dropdowns.forEach(function (d) {
+          if (d !== keep) d.removeAttribute("open");
+        });
+      }
+
+      dropdowns.forEach(function (dd) {
+        var timer = null;
+        dd.addEventListener("toggle", function () {
+          if (dd.open) closeAllExcept(dd);
+        });
+        if (canHover) {
+          dd.addEventListener("mouseenter", function () {
+            if (timer) { clearTimeout(timer); timer = null; }
+            closeAllExcept(dd);
+            dd.setAttribute("open", "");
+          });
+          dd.addEventListener("mouseleave", function () {
+            timer = setTimeout(function () {
+              dd.removeAttribute("open");
+            }, 140);
+          });
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        dropdowns.forEach(function (dd) {
+          if (dd.open && !dd.contains(e.target)) dd.removeAttribute("open");
+        });
+        if (mobileNav && mobileNav.open && !mobileNav.contains(e.target)) {
+          mobileNav.removeAttribute("open");
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllExcept(null);
+          if (mobileNav && mobileNav.open) mobileNav.removeAttribute("open");
+        }
+      });
+    })();
+  </script>
+  
+</body>
+</html>

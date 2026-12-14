@@ -1,0 +1,704 @@
+/* Mahjong Efficiency Theory — WHS Interactive Edition */
+
+.mj-shell {
+  width: min(76rem, calc(100% - 1.5rem));
+  margin: 1.5rem auto 4rem;
+}
+
+@media (min-width: 640px) {
+  .mj-shell {
+    width: min(76rem, calc(100% - 2.5rem));
+  }
+}
+
+.mj-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.875rem;
+  color: var(--color-muted, #666170);
+}
+
+.mj-breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mj-breadcrumbs a:hover {
+  color: var(--color-accent-dark, #0f52ba);
+  text-decoration: underline;
+}
+
+/* Hero stage preview */
+.mj-hero-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(145deg, #16593f, #0f3f2c);
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(15, 63, 44, 0.18);
+}
+
+/* Module Tabs */
+.mj-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 1.25rem;
+  padding: 0.4rem;
+  background: #ffffff;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.mj-tab-btn {
+  flex: 1 1 11rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 0.72rem;
+  background: transparent;
+  color: var(--color-ink, #17151f);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.mj-tab-btn:hover {
+  background: #f5f3ee;
+}
+
+.mj-tab-btn.is-active {
+  background: #14533a;
+  color: #ffffff;
+  border-color: #0f3f2c;
+  box-shadow: 0 3px 10px rgba(20, 83, 58, 0.22);
+}
+
+.mj-tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: rgba(20, 83, 58, 0.1);
+  color: #14533a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.mj-tab-btn.is-active .mj-tab-num {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.mj-tab-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.mj-tab-label strong {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.mj-tab-label span {
+  font-size: 0.76rem;
+  opacity: 0.78;
+}
+
+.mj-panel {
+  display: none;
+}
+
+.mj-panel.is-active {
+  display: block;
+  animation: mjFadeIn 180ms ease-out;
+}
+
+@keyframes mjFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards & Editorial Blocks */
+.mj-card {
+  background: #ffffff;
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  border-radius: 1.15rem;
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.25rem;
+}
+
+.mj-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.mj-card-title {
+  margin: 0;
+  font-family: var(--font-serif, "Newsreader", Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--color-ink, #17151f);
+}
+
+.mj-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  background: #eef6f1;
+  color: #14533a;
+  border: 1px solid #cce3d6;
+}
+
+.mj-badge.is-gold {
+  background: #fef7e6;
+  color: #8a5a00;
+  border-color: #f3dca4;
+}
+
+.mj-badge.is-warn {
+  background: #fdf0ef;
+  color: #9e2a2b;
+  border-color: #f2c6c5;
+}
+
+.mj-lead {
+  margin: 0 0 1rem;
+  color: #3d3948;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* Mahjong Table Felt */
+.mj-table {
+  position: relative;
+  background: radial-gradient(circle at 50% 35%, #1d6b4c 0%, #134a34 72%, #0e3827 100%);
+  border: 2px solid #0b2d1f;
+  border-radius: 1rem;
+  padding: 1.2rem 1rem;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.28), 0 6px 18px rgba(14, 56, 39, 0.16);
+  color: #f3f7f4;
+}
+
+.mj-table-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(243, 247, 244, 0.85);
+}
+
+/* Mahjong Tiles (Crisp Ivory SVG/HTML Tiles) */
+.mj-hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.38rem;
+  justify-content: center;
+}
+
+.mj-tile {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 3.9rem;
+  padding: 0.2rem;
+  border-radius: 0.42rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f3ea 84%, #e8e1d1 100%);
+  border: 1px solid #d2c9b6;
+  box-shadow:
+    0 3px 0 #1f6e4e,
+    0 4px 0 #154e37,
+    0 6px 10px rgba(0, 0, 0, 0.28);
+  user-select: none;
+  transition: transform 130ms ease, box-shadow 130ms ease, outline 130ms ease;
+  flex-shrink: 0;
+}
+
+.mj-tile.is-sm {
+  width: 2.15rem;
+  height: 2.95rem;
+  border-radius: 0.34rem;
+  box-shadow:
+    0 2px 0 #1f6e4e,
+    0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+.mj-tile.is-xs {
+  width: 1.75rem;
+  height: 2.4rem;
+  border-radius: 0.28rem;
+  box-shadow: 0 2px 0 #cfc6b2, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.mj-tile.is-clickable {
+  cursor: pointer;
+}
+
+.mj-tile.is-clickable:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 5px 0 #1f6e4e,
+    0 7px 0 #154e37,
+    0 12px 18px rgba(0, 0, 0, 0.34);
+}
+
+.mj-tile.is-selected {
+  transform: translateY(-8px);
+  outline: 2.5px solid #f7c948;
+  outline-offset: 1px;
+}
+
+.mj-tile.is-best {
+  outline: 2.5px solid #5eead4;
+  outline-offset: 1px;
+}
+
+.mj-tile.is-tsumo {
+  margin-left: 0.6rem;
+}
+
+.mj-tile svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .mj-tile {
+    width: 2.25rem;
+    height: 3.1rem;
+  }
+  .mj-tile.is-tsumo {
+    margin-left: 0.35rem;
+  }
+}
+
+/* 5-Block Formula Visual */
+.mj-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f8f7f3;
+  border: 1px dashed #d6d0c4;
+  border-radius: 0.85rem;
+}
+
+.mj-block-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  background: #ffffff;
+  border: 1px solid #e4dfd5;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 5px rgba(23, 21, 31, 0.04);
+}
+
+.mj-block-chip span {
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: #5b5666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mj-plus {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #8b8596;
+}
+
+/* Shape Explorer Grid */
+.mj-shape-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.mj-shape-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border: 1.5px solid #e6e2d9;
+  border-radius: 0.9rem;
+  background: #fcfbf9;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.mj-shape-card:hover {
+  border-color: #14533a;
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.mj-shape-card.is-active {
+  border-color: #14533a;
+  background: #f1f8f4;
+  box-shadow: 0 4px 12px rgba(20, 83, 58, 0.1);
+}
+
+.mj-shape-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mj-shape-top strong {
+  font-size: 0.98rem;
+  color: var(--color-ink, #17151f);
+}
+
+.mj-shape-detail {
+  margin-top: 1rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 0.95rem;
+  background: #f7faf8;
+  border: 1px solid #cde2d6;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .mj-shape-detail {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+  }
+}
+
+/* Core Rules Accordion / Interactive Cards */
+.mj-rules-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.mj-rule-box {
+  border: 1px solid var(--color-line-soft, #e9e6df);
+  border-radius: 0.95rem;
+  padding: 1.15rem 1.25rem;
+  background: #fcfbf9;
+}
+
+.mj-rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.mj-rule-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-ink, #17151f);
+}
+
+.mj-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+  margin-top: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .mj-compare-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.mj-compare-col {
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #e6e2d8;
+}
+
+.mj-compare-col.is-good {
+  border-color: #9dd4b8;
+  background: #f4fbf7;
+}
+
+.mj-compare-col.is-bad {
+  border-color: #eab8b7;
+  background: #fdf6f6;
+}
+
+.mj-compare-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+/* Lab Controls & Tile Picker */
+.mj-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.mj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 0.6rem;
+  border: 1px solid #d8d2c6;
+  background: #ffffff;
+  color: var(--color-ink, #17151f);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.mj-btn:hover {
+  background: #f3f0e8;
+  border-color: #bfb7a8;
+}
+
+.mj-btn.is-primary {
+  background: #14533a;
+  color: #ffffff;
+  border-color: #0f3f2c;
+}
+
+.mj-btn.is-primary:hover {
+  background: #196849;
+}
+
+.mj-btn.is-active {
+  background: #eef6f1;
+  color: #14533a;
+  border-color: #14533a;
+}
+
+.mj-picker-panel {
+  margin-top: 1rem;
+  padding: 0.95rem 1rem;
+  background: #f8f7f3;
+  border: 1px solid #e4dfd4;
+  border-radius: 0.85rem;
+}
+
+.mj-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  margin-bottom: 0.45rem;
+}
+
+.mj-picker-row:last-child {
+  margin-bottom: 0;
+}
+
+.mj-picker-suit {
+  width: 3.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5b5666;
+  text-transform: uppercase;
+}
+
+.mj-picker-tile-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 0.3rem;
+  transition: transform 110ms ease, opacity 110ms ease;
+}
+
+.mj-picker-tile-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+
+.mj-picker-tile-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Lab Analysis Table */
+.mj-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.mj-stat-box {
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.8rem;
+  background: #f8f7f3;
+  border: 1px solid #e6e1d6;
+}
+
+.mj-stat-box span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #666170;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mj-stat-box strong {
+  font-size: 1.25rem;
+  font-weight: 750;
+  color: #14533a;
+}
+
+.mj-ukeire-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.mj-ukeire-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e6e2d8;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.mj-ukeire-row:hover {
+  border-color: #14533a;
+  background: #f9fcfa;
+}
+
+.mj-ukeire-row.is-optimal {
+  border-color: #7bc4a0;
+  background: #f2faf5;
+}
+
+.mj-ukeire-row.is-selected {
+  outline: 2px solid #14533a;
+}
+
+.mj-ukeire-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.mj-ukeire-count {
+  text-align: right;
+  min-width: 5.5rem;
+}
+
+.mj-ukeire-count strong {
+  display: block;
+  font-size: 1.05rem;
+  color: #14533a;
+}
+
+.mj-ukeire-count span {
+  font-size: 0.74rem;
+  color: #666170;
+}
+
+.mj-bar-track {
+  width: 100%;
+  height: 0.36rem;
+  background: #ece8de;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.35rem;
+}
+
+.mj-bar-fill {
+  height: 100%;
+  background: #197550;
+  border-radius: 999px;
+}
+
+/* Drill Feedback Box */
+.mj-feedback {
+  margin-top: 1rem;
+  padding: 1.05rem 1.2rem;
+  border-radius: 0.9rem;
+  border: 1px solid #cce3d6;
+  background: #f4fbf7;
+}
+
+.mj-feedback.is-wrong {
+  border-color: #f0c4c3;
+  background: #fdf6f6;
+}
+
+.mj-feedback h4 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.mj-quiz-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #4f4a5a;
+}

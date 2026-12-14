@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Redirect</title>
+<script>
+  const target = "https://whs.hk/screen/";
+  const hash = window.location.hash || "";
+  window.location.replace(target + hash);
+</script>
+<noscript>
+  <meta http-equiv="refresh" content="0; url=https://whs.hk/screen/">
+</noscript>
+<p><a href="https://whs.hk/screen/">Click here</a> to be redirected.</p>

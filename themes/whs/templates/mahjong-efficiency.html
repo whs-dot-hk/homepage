@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — Interactive Lesson &amp; Lab — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }}{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/mahjong/mahjong-efficiency.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "educationalLevel": "Beginner to Advanced",
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="mj-shell">
+  <nav class="mj-breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ section.title }}</span>
+  </nav>
+
+  <section class="euclid-hero" style="margin-bottom: 1.25rem;">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Interactive Game Theory · 牌効率 (Paikouritsu)</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>5-Block</strong> Theory</span>
+        <span class="euclid-stat-pill"><strong>8 Wait</strong> Shapes</span>
+        <span class="euclid-stat-pill"><strong>Live</strong> Shanten &amp; Ukeire Lab</span>
+        <span class="euclid-stat-pill"><strong>10</strong> Guided Drills</span>
+      </div>
+    </div>
+    <div class="cm-hero-stage" aria-hidden="true">
+      <div class="mj-hero-tiles" id="mj-hero-tiles"></div>
+    </div>
+  </section>
+
+  <!-- Module Navigation -->
+  <div class="mj-tabs" role="tablist" aria-label="Lesson Modules">
+    <button type="button" class="mj-tab-btn is-active" data-tab="shapes" role="tab">
+      <span class="mj-tab-num">1</span>
+      <span class="mj-tab-label">
+        <strong>5-Block &amp; Shapes</strong>
+        <span>How winning hands form</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="rules" role="tab">
+      <span class="mj-tab-num">2</span>
+      <span class="mj-tab-label">
+        <strong>5 Core Rules</strong>
+        <span>Fastest path to Tenpai</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="lab" role="tab">
+      <span class="mj-tab-num">3</span>
+      <span class="mj-tab-label">
+        <strong>Live Ukeire Lab</strong>
+        <span>Real-time shanten solver</span>
+      </span>
+    </button>
+    <button type="button" class="mj-tab-btn" data-tab="drills" role="tab">
+      <span class="mj-tab-num">4</span>
+      <span class="mj-tab-label">
+        <strong>Discard Drills</strong>
+        <span>10 interactive puzzles</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- MODULE 1: 5-BLOCK THEORY & WAIT SHAPES -->
+  <section class="mj-panel is-active" id="panel-shapes" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">The Big Idea: 4 Melds + 1 Pair = 5 Blocks</h2>
+        <span class="mj-badge">Core Concept</span>
+      </div>
+      <p class="mj-lead">
+        Every standard Mahjong winning hand (14 tiles) is built from exactly <strong>5 blocks</strong>:
+        <strong>four 3-tile melds</strong> (sequences like <code>234</code> or triplets like <code>777</code>)
+        plus <strong>one 2-tile pair</strong> (the head). Tile efficiency is simply the art of choosing discards
+        that complete your 5 blocks in the fewest draws possible.
+      </p>
+
+      <div class="mj-formula" aria-label="4 Melds plus 1 Pair equals Winning Hand">
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="234m" data-mj-size="xs"></div>
+          <span>Meld 1</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="567p" data-mj-size="xs"></div>
+          <span>Meld 2</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="345s" data-mj-size="xs"></div>
+          <span>Meld 3</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="888s" data-mj-size="xs"></div>
+          <span>Meld 4</span>
+        </div>
+        <span class="mj-plus">+</span>
+        <div class="mj-block-chip">
+          <div class="mj-hand-row" data-mj-tiles="55z" data-mj-size="xs"></div>
+          <span>Pair (Head)</span>
+        </div>
+      </div>
+
+      <p class="mj-lead" style="margin-bottom:0;">
+        Two key terms make everything click:
+        <strong>Shanten</strong> is how many tiles away you are from <em>Tenpai</em> (1 tile away from winning).
+        <strong>Ukeire</strong> (acceptance) is the exact number of remaining tiles in the wall that reduce your shanten.
+      </p>
+    </div>
+
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">Interactive Wait Shape Explorer</h2>
+        <span class="mj-badge">Click Any Shape</span>
+      </div>
+      <p class="mj-lead">
+        Not all partial blocks (<em>taatsu</em>) are equal. Click any shape below to see which tiles complete it and why some waits are twice as strong as others.
+      </p>
+      <div class="mj-shape-grid" id="mj-shape-grid"></div>
+      <div class="mj-shape-detail" id="mj-shape-detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- MODULE 2: THE 5 CORE RULES -->
+  <section class="mj-panel" id="panel-rules" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">5 Research-Backed Rules of Tile Efficiency</h2>
+        <span class="mj-badge">Practical Heuristics</span>
+      </div>
+      <p class="mj-lead">
+        Instead of memorizing thousands of hands, strong players rely on five simple principles derived from shanten and ukeire math.
+      </p>
+
+      <div class="mj-rules-list">
+        <!-- Rule 1 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>1. Count Your Blocks (The 5-Block Rule)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m2356p4578s117z">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            If you already have 5 solid blocks (melds, pairs, or two-sided waits), keeping a weak 6th block wastes space. Cut the weakest 6th block so your hand stays compact and fast.
+          </p>
+          <div class="mj-compare-grid">
+            <div class="mj-compare-col is-good">
+              <div class="mj-compare-title"><span>✓ Keep 5 strong blocks</span><span class="mj-badge">Optimal</span></div>
+              <div class="mj-hand-row" data-mj-tiles="234m2356p4578s11z" data-mj-size="xs"></div>
+            </div>
+            <div class="mj-compare-col is-bad">
+              <div class="mj-compare-title"><span>✗ Isolated 7z adds 0 melds</span><span class="mj-badge is-warn">Discard 7z</span></div>
+              <div class="mj-hand-row" data-mj-tiles="7z" data-mj-size="xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>2. Middle Tiles (3–7) Beat Terminals (1, 9) &amp; Honors</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m456p789s22m5p9s">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            A lone <strong>5</strong> can connect with 3, 4, 6, or 7 to form a two-sided wait (4 possibilities). A lone <strong>1</strong> or <strong>9</strong> only connects to two neighbors and makes edge waits. Honors only form pairs or triplets.
+          </p>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>3. Ryanmen (8 tiles) &gt; Kanchan / Penchan (4 tiles)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="234m45p678s24m66s99p">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            Always prefer two-sided waits (<code>45p</code> → 3p/6p = 8 tiles) over gap waits (<code>24m</code> → 3m = 4 tiles) or edge waits (<code>12m</code> → 3m = 4 tiles).
+          </p>
+        </div>
+
+        <!-- Rule 4 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>4. Avoid Overlap (Self-Kabe / Duplicate Waits)</h3>
+            <button type="button" class="mj-btn" data-lab-hand="2335m456p3478s55z">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0.5rem;">
+            In <code>2335m</code>, both <code>23m</code> and <code>35m</code> need <code>4m</code>. Keeping both blocks overlaps on the exact same tile, cutting your true ukeire. Cut <code>5m</code> to keep <code>23m</code> + a pair-ready <code>3m</code>!
+          </p>
+        </div>
+
+        <!-- Rule 5 -->
+        <div class="mj-rule-box">
+          <div class="mj-rule-head">
+            <h3>5. Respect "Headless" vs. "Two-Pair" Hands</h3>
+            <button type="button" class="mj-btn" data-lab-hand="2345m34p567s2367p9s">Test in Lab →</button>
+          </div>
+          <p class="mj-lead" style="margin-bottom:0;">
+            If you have <strong>0 pairs</strong> (headless), 4-tile stretches like <code>2345m</code> are gold because either end creates your pair. If you have <strong>2 pairs</strong>, keep both—one becomes a triplet or both give a shanpon wait. If you have <strong>3+ pairs</strong>, usually break the weakest pair unless going for Seven Pairs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3: LIVE EFFICIENCY LAB -->
+  <section class="mj-panel" id="panel-lab" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">Live Shanten &amp; Ukeire Calculator</h2>
+        <span class="mj-badge">Exact Browser Engine</span>
+      </div>
+      <p class="mj-lead">
+        Load a research preset, deal a random 14-tile hand, or click tiles to build your own hand. Every possible discard is ranked by exact <strong>shanten</strong> and remaining <strong>ukeire</strong> tiles.
+      </p>
+
+      <div class="mj-toolbar" id="mj-lab-presets">
+        <button type="button" class="mj-btn is-primary" id="mj-lab-random">Deal Random 14</button>
+        <button type="button" class="mj-btn" id="mj-lab-clear">Clear Hand</button>
+      </div>
+
+      <div class="mj-table">
+        <div class="mj-table-label">
+          <span>Your 14-Tile Hand (click any tile to remove it)</span>
+          <span>Green outline = Optimal discard</span>
+        </div>
+        <div class="mj-hand-row" id="mj-lab-hand"></div>
+      </div>
+
+      <div class="mj-picker-panel" aria-label="Tile Picker">
+        <div style="font-size:0.78rem;font-weight:700;color:#5b5666;margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.04em;">
+          Add Tiles to Hand
+        </div>
+        <div id="mj-lab-picker"></div>
+      </div>
+
+      <div class="mj-stat-strip" id="mj-lab-stats"></div>
+      <div class="mj-ukeire-list" id="mj-lab-results"></div>
+    </div>
+  </section>
+
+  <!-- MODULE 4: GUIDED DISCARD DRILLS -->
+  <section class="mj-panel" id="panel-drills" role="tabpanel">
+    <div class="mj-card">
+      <div class="mj-card-head">
+        <h2 class="mj-card-title">What Would You Discard? (何切る Drills)</h2>
+        <span class="mj-badge">Interactive Quiz</span>
+      </div>
+      <p class="mj-lead">
+        Click the tile you would discard to maximize tile efficiency. You'll get instant shanten &amp; ukeire feedback with a plain-English explanation.
+      </p>
+
+      <div class="mj-quiz-progress" id="mj-drill-progress"></div>
+
+      <div class="mj-table">
+        <div class="mj-table-label">
+          <span>Click a tile to discard</span>
+          <span>14 tiles · Standard Riichi / MCR efficiency</span>
+        </div>
+        <div class="mj-hand-row" id="mj-drill-hand"></div>
+      </div>
+
+      <div class="mj-feedback" id="mj-drill-feedback" style="display:none;" aria-live="polite"></div>
+
+      <div class="mj-toolbar" style="margin-top:1rem;margin-bottom:0;justify-content:space-between;">
+        <button type="button" class="mj-btn" id="mj-drill-prev">← Previous Puzzle</button>
+        <button type="button" class="mj-btn is-primary" id="mj-drill-next">Next Puzzle →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/mahjong/mahjong-efficiency.js" defer></script>
+{% endblock %}
