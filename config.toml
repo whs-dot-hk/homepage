@@ -29,6 +29,7 @@ id = "interactive"
 items = [
   { title = "Cangjie Daily", slug = "cangjie-daily", desc = "Daily Traditional Chinese decomposition drill & 20,910-char lookup" },
   { title = "Japanese N5", slug = "japanese-n5", desc = "10 structured JLPT N5 grammar lessons with audio" },
+  { title = "Korean 50", slug = "korean", desc = "50 interactive Korean lessons from Hangul to TOPIK I with audio" },
   { title = "Euclid’s Element", slug = "euclids-element", desc = "64 interactive geometric proofs across Books I–III" },
   { title = "Classical Music", slug = "classical-music", desc = "241 essential classical works across 7 eras with audio" },
   { title = "Watch Movement", slug = "watch-movement", desc = "Real-time 3D Swiss lever mechanical watch caliber" },
