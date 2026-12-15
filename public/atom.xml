@@ -5,8 +5,102 @@
     <link rel="self" type="application/atom+xml" href="https://whs.hk/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://whs.hk"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-15T03:15:00+00:00</updated>
+    <updated>2026-12-15T04:00:00+00:00</updated>
     <id>https://whs.hk/atom.xml</id>
+    <entry xml:lang="en">
+        <title>The Best Anki Decks to Learn Japanese: From Zero to Sentence Mining</title>
+        <published>2026-12-15T04:00:00+00:00</published>
+        <updated>2026-12-15T04:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://whs.hk/essays/anki-decks-learn-japanese/"/>
+        <id>https://whs.hk/essays/anki-decks-learn-japanese/</id>
+        
+        <content type="html" xml:base="https://whs.hk/essays/anki-decks-learn-japanese/">&lt;p&gt;&lt;img src=&quot;/media/anki-decks-learn-japanese/hero.jpg&quot; alt=&quot;A sunlit minimalist wooden study desk with a tablet showing a Japanese Anki flashcard, paper vocabulary cards, a kanji notebook, a brass fountain pen, and a cup of green tea&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Ask almost any self-taught Japanese learner how they built a working vocabulary, and &lt;strong&gt;Anki&lt;/strong&gt;—the open-source spaced repetition system (SRS)—will sit near the center of their routine. By scheduling flashcards right before you are about to forget them, Anki lets a single learner retain thousands of words in 20 to 30 minutes a day.&lt;/p&gt;
+&lt;p&gt;The trap for beginners is &lt;strong&gt;deck overload&lt;/strong&gt;. Search AnkiWeb for “Japanese” and you will find thousands of shared decks: outdated Core 2k/6k clones with broken audio, bloated JLPT lists with zero context, and overlapping kanji decks that quickly turn a 20-minute habit into a two-hour daily chore.&lt;/p&gt;
+&lt;p&gt;Drawing on current Japanese self-study communities (including Refold and TheMoeWay) and deck documentation, this guide breaks down the strongest Anki decks available today, how they fit together, and how to configure Anki’s modern &lt;strong&gt;FSRS&lt;/strong&gt; algorithm so you spend less time grinding cards and more time reading and listening.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;1-core-vocabulary-decks-start-here&quot;&gt;1. Core Vocabulary Decks (Start Here)&lt;/h2&gt;
+&lt;p&gt;For most learners, the fastest path into real Japanese is a single &lt;strong&gt;frequency-ordered vocabulary deck&lt;/strong&gt; paired with basic grammar study. You want cards that include &lt;strong&gt;native audio&lt;/strong&gt;, &lt;strong&gt;example sentences&lt;/strong&gt;, and clean formatting.&lt;/p&gt;
+&lt;h3 id=&quot;kaishi-1-5k-top-pick-for-beginners&quot;&gt;Kaishi 1.5k (Top Pick for Beginners)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Size:&lt;/strong&gt; ~1,500 words&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Best for:&lt;/strong&gt; Complete beginners (Zero to N5/N4)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Why it stands out:&lt;/strong&gt; Maintained by &lt;em&gt;donkuri&lt;/em&gt; and widely recommended across modern immersion communities, &lt;strong&gt;Kaishi 1.5k&lt;/strong&gt; was built specifically to replace aging, messy beginner decks. It covers the 1,500 most practical everyday words with crisp typography, native audio for both the target word and example sentence, pitch-accent indicators, and zero duplicate clutter. At 15 new cards a day, you can finish the entire deck in roughly three months and immediately start reading graded material or watching beginner immersion content.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;core-2-3k-v3-optimized&quot;&gt;Core 2.3k (V3 / Optimized)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Size:&lt;/strong&gt; ~2,300 words&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Best for:&lt;/strong&gt; Beginners who want a slightly longer pre-made runway before mining their own cards&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Why it stands out:&lt;/strong&gt; Derived from the classic iKnow vocabulary database and re-sorted by modern frequency, &lt;strong&gt;Core 2.3k&lt;/strong&gt; bridges the gap between basic survival Japanese and early intermediate comprehension. Like Kaishi 1.5k, it pairs each word with native audio and a contextual sentence. If you choose this route, make sure to download a community-vetted &lt;strong&gt;Core 2.3k&lt;/strong&gt; or &lt;strong&gt;Core 2k/6k Optimized&lt;/strong&gt; release rather than legacy unoptimized uploads.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;core-2k-6k-optimized&quot;&gt;Core 2k/6k Optimized&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Size:&lt;/strong&gt; 2,000 to 6,000 words&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Best for:&lt;/strong&gt; Learners who prefer one continuous pre-made deck from N5 through N3&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Why it stands out:&lt;/strong&gt; Extending the Core 2k base out to 6,000 words gives you broad coverage without needing to switch decks or set up mining tools right away.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The caveat:&lt;/strong&gt; Beyond the first 2,000–2,500 words, frequency lists start introducing dry newspaper nouns and formal terms you rarely hear in casual speech or slice-of-life media. Most learners get better mileage by stopping around 2,000 words and switching to custom sentence mining.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;nayr-s-core-5000-revised&quot;&gt;Nayr’s Core 5000 (Revised)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Size:&lt;/strong&gt; ~5,000 words&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Best for:&lt;/strong&gt; Lower-intermediate to upper-intermediate learners (N4–N2)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Why it stands out:&lt;/strong&gt; Based loosely on &lt;em&gt;A Frequency Dictionary of Japanese&lt;/em&gt;, &lt;strong&gt;Nayr’s Core 5000&lt;/strong&gt; targets learners pushing past the beginner plateau. Stick to community-cleaned editions (often listed as &lt;em&gt;“Nayr’s 5k Revised”&lt;/em&gt; on AnkiWeb) that fix formatting bugs and audio issues from the original release.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;jlpt-tango-n5-n4&quot;&gt;JLPT Tango N5 &amp;amp; N4&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Size:&lt;/strong&gt; ~1,000 words (N5) / ~1,500 words (N4)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Best for:&lt;/strong&gt; Learners following the &lt;em&gt;JLPT Tango&lt;/em&gt; book series or wanting strict &lt;em&gt;i+1&lt;/em&gt; sentence progression&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Why it stands out:&lt;/strong&gt; Unlike isolated word lists, Tango decks introduce vocabulary inside short sentences where only one word is new at a time. While &lt;strong&gt;Kaishi 1.5k&lt;/strong&gt; has largely overtaken Tango N5 as the default free recommendation, Tango remains a well-structured alternative if you already own the companion books.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;2-kanji-only-decks-do-you-still-need-one&quot;&gt;2. Kanji-Only Decks: Do You Still Need One?&lt;/h2&gt;
+&lt;p&gt;One of the biggest sources of SRS burnout comes from studying kanji three different ways at once—running &lt;strong&gt;WaniKani&lt;/strong&gt;, an &lt;strong&gt;RTK&lt;/strong&gt; Anki deck, and a &lt;strong&gt;Core&lt;/strong&gt; vocabulary deck simultaneously. Pick &lt;strong&gt;one&lt;/strong&gt; strategy:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Option A — Learn Kanji Inside Vocabulary (Recommended for Most):&lt;/strong&gt; Skip standalone kanji decks altogether. As you review &lt;strong&gt;Kaishi 1.5k&lt;/strong&gt; or &lt;strong&gt;Core 2.3k&lt;/strong&gt;, you naturally learn kanji readings and shapes in the context of real words.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Option B — Recognition RTK (RRTK):&lt;/strong&gt; Based on James Heisig’s &lt;em&gt;Remembering the Kanji&lt;/em&gt;, &lt;strong&gt;RRTK&lt;/strong&gt; trims the traditional 2,200+ kanji list down to the ~1,000 most common characters and focuses purely on &lt;strong&gt;visual recognition and an English keyword&lt;/strong&gt; (no Japanese readings). Done at 20–25 cards a day for 6 weeks, it acts as a fast visual primer so kanji stop looking like indistinguishable blurs when you start vocabulary.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Option C — Traditional RTK or WaniKani:&lt;/strong&gt; Traditional RTK covers all ~2,200 &lt;em&gt;jōyō&lt;/em&gt; kanji (including stroke order/writing), which is overkill unless you specifically want to handwrite from memory. &lt;strong&gt;WaniKani&lt;/strong&gt;, meanwhile, is a standalone gamified web app rather than an Anki deck—great if you love structured level-ups, but redundant if you are already grinding heavy Anki kanji decks.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;3-grammar-textbook-immersion-bridge-decks&quot;&gt;3. Grammar, Textbook &amp;amp; Immersion-Bridge Decks&lt;/h2&gt;
+&lt;p&gt;Anki excels at &lt;strong&gt;discrete memory&lt;/strong&gt; (words, readings, meanings), not deep grammatical intuition. Still, a few specialized decks work well as companions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Genki / Quartet Companion Decks:&lt;/strong&gt; If you are studying with &lt;em&gt;Genki I &amp;amp; II&lt;/em&gt; (or our interactive &lt;a href=&quot;/japanese-n5/&quot;&gt;Japanese N5 Grammar Book&lt;/a&gt;), a chapter-matched vocabulary deck keeps your textbook drills synchronized with your daily SRS reviews.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Tae Kim’s Grammar Guide / Jlab:&lt;/strong&gt; These decks turn Tae Kim’s popular free grammar guide or structured beginner dialogues into sentence cards. They are useful for reinforcing particle patterns, but &lt;strong&gt;do not rely on flashcards alone to teach grammar&lt;/strong&gt;—read the explanations first, then let reading and listening cement the patterns.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Animecards &amp;amp; Sentence Mining (Post-1.5k):&lt;/strong&gt; Once you finish Kaishi 1.5k or Core 2.3k, stop adding pre-made decks. Instead, install the &lt;strong&gt;Yomitan&lt;/strong&gt; browser extension alongside the &lt;strong&gt;AnkiConnect&lt;/strong&gt; add-on (and &lt;strong&gt;asbplayer&lt;/strong&gt; if you watch shows or &lt;a href=&quot;/essays/youtube-channels-learn-japanese/&quot;&gt;Japanese YouTube channels&lt;/a&gt;). Whenever you encounter an unknown word while reading manga, web articles, or video subtitles, one click generates a custom flashcard complete with the exact sentence, definition, and audio from the media you were actually enjoying.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;4-quick-comparison-table&quot;&gt;4. Quick Comparison Table&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;Deck&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Approx. Size&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Best Level&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Primary Focus&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Audio &amp;amp; Context&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Kaishi 1.5k&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;1,500&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Zero–N4&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Modern core vocabulary&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Native word + sentence audio&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Core 2.3k (Optimized)&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;2,300&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Zero–N4&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Everyday &amp;amp; conversational base&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Native word + sentence audio&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Core 2k/6k (Optimized)&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;6,000&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Zero–N2&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Long-run pre-made vocabulary&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Native word + sentence audio&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Nayr’s Core 5000 (Revised)&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;5,000&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;N4–N2&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Intermediate/advanced frequency&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Sentence-focused audio&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;JLPT Tango N5 / N4&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;1,000–1,500&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Zero–N4&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;em&gt;i+1&lt;/em&gt; structured sentences&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Native sentence audio&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Recognition RTK (RRTK)&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;~1,000&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Zero&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Kanji shape &amp;amp; keyword primer&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Visual only (no readings)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Personal Yomitan Mining&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Unlimited&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;N4–N1&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Words from your own immersion&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Custom sentence + media audio&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;5-recommended-fsrs-settings-for-japanese&quot;&gt;5. Recommended FSRS Settings for Japanese&lt;/h2&gt;
+&lt;p&gt;Modern Anki (version 23.10 and newer) includes &lt;strong&gt;FSRS (Free Spaced Repetition Scheduler)&lt;/strong&gt; built in. Compared to the legacy SM-2 algorithm, FSRS models your memory curve much more accurately—typically cutting daily review counts by 15–30% for the same retention.&lt;/p&gt;
+&lt;p&gt;To set up a clean, sustainable Japanese deck:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Enable FSRS:&lt;/strong&gt; Open &lt;strong&gt;Tools → Preferences → Review&lt;/strong&gt; and check &lt;strong&gt;Enable FSRS&lt;/strong&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Desired Retention (&lt;code&gt;0.88&lt;/code&gt; to &lt;code&gt;0.90&lt;/code&gt;):&lt;/strong&gt; Aiming for 88–90% recall is the sweet spot for language learning. Pushing retention to &lt;code&gt;0.95&lt;/code&gt; looks tempting, but it can double your daily review load for very little real-world gain.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;New Cards/Day (&lt;code&gt;10&lt;/code&gt; to &lt;code&gt;15&lt;/code&gt;):&lt;/strong&gt; Set &lt;code&gt;10–15&lt;/code&gt; new cards per day if you are balancing grammar study and listening, or &lt;code&gt;20&lt;/code&gt; if you want to clear Kaishi 1.5k in about 75 days. Keep &lt;strong&gt;New card sort order&lt;/strong&gt; on &lt;code&gt;Order added&lt;/code&gt; so high-frequency words appear first.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Leach Action (&lt;code&gt;Suspend Card&lt;/code&gt; at &lt;code&gt;4&lt;/code&gt; lapses):&lt;/strong&gt; If a word keeps failing four times, let Anki suspend it automatically rather than letting one stubborn card clog your queue. You will naturally re-encounter it later in real reading.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Optimize After 1,000+ Reviews:&lt;/strong&gt; Leave the FSRS weights at their defaults at first. Once you have logged a few thousand reviews, click &lt;strong&gt;Optimize&lt;/strong&gt; in Deck Options so Anki tunes the schedule to your actual recall habits.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;6-putting-it-together-without-burnout&quot;&gt;6. Putting It Together Without Burnout&lt;/h2&gt;
+&lt;p&gt;The most common mistake in Japanese self-study is treating Anki as the &lt;em&gt;entire&lt;/em&gt; study session. Anki is a memory multiplier, not a language simulator. Keep your daily reviews capped at &lt;strong&gt;20 to 30 minutes&lt;/strong&gt;, pair them with structured beginner grammar (such as our &lt;a href=&quot;/japanese-n5/&quot;&gt;Japanese N5&lt;/a&gt; lessons), and spend the majority of your time actually hearing and reading Japanese through &lt;a href=&quot;/essays/youtube-channels-learn-japanese/&quot;&gt;curated YouTube immersion&lt;/a&gt;, graded readers, and native media.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>The Best YouTube Channels to Learn Japanese: From Zero to Natural Immersion</title>
         <published>2026-12-15T03:15:00+00:00</published>
