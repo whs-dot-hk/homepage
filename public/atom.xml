@@ -5,8 +5,160 @@
     <link rel="self" type="application/atom+xml" href="https://whs.hk/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://whs.hk"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-15T04:13:00+00:00</updated>
+    <updated>2026-12-15T09:35:00+00:00</updated>
     <id>https://whs.hk/atom.xml</id>
+    <entry xml:lang="en">
+        <title>How to Save AI Tokens and Video Credits Using Blender Pre-Visualization</title>
+        <published>2026-12-15T09:35:00+00:00</published>
+        <updated>2026-12-15T09:35:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/save-ai-tokens-blender/"/>
+        <id>https://whs.hk/ai/save-ai-tokens-blender/</id>
+        
+        <content type="html" xml:base="https://whs.hk/ai/save-ai-tokens-blender/">&lt;p&gt;&lt;img src=&quot;/media/save-ai-tokens-blender/hero.png&quot; alt=&quot;Split illustration showing a Blender 3D gray-box blockout with camera frustum on the left and a stylized dusk AI render of the exact same framing on the right&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Every failed AI video reroll and every bloated LLM coding turn costs tokens. When creators try to brute-force complex camera movements—such as a sweeping tracking shot through an alleyway, a tight orbit around a subject, or a multi-beat action sequence—using text prompts alone, it is common to burn 10 or more paid generations before the framing even resembles the shot in your head.&lt;/p&gt;
+&lt;p&gt;The &lt;strong&gt;Blender-to-AI pre-visualization (“pre-vis”) workflow&lt;/strong&gt; flips that equation. Instead of asking an AI video model to invent 3D space, camera physics, and surface lighting all at once, you lock the &lt;strong&gt;geometry, timing, and camera path locally in Blender for zero tokens&lt;/strong&gt;, export a lightweight gray-box pass, and let the AI model focus purely on texture, lighting, and realism.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;why-pure-text-prompting-wastes-ai-tokens&quot;&gt;Why pure text prompting wastes AI tokens&lt;/h2&gt;
+&lt;p&gt;Text-to-video models (and even image-to-video pipelines) are weakest at &lt;strong&gt;3D spatial consistency&lt;/strong&gt; and &lt;strong&gt;camera choreography&lt;/strong&gt;. Telling a prompt to &lt;em&gt;“dolly smoothly around the crate, push through the stone archway, and tilt up toward the monolith”&lt;/em&gt; leaves dozens of variables ambiguous: focal length, camera speed, foreground occlusion, and parallax.&lt;/p&gt;
+&lt;p&gt;The same waste happens on the LLM coding side when people ask an AI assistant to generate 3D scenes in Blender Python (&lt;code&gt;bpy&lt;/code&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Over-specified geometry:&lt;/strong&gt; Asking an LLM to procedurally sculpt detailed buildings or characters in raw Python produces 600+ line scripts that burn thousands of output tokens and break easily.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Context bloat:&lt;/strong&gt; Pasting entire project files or full Blender API references on every turn inflates input tokens unnecessarily.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Unbounded reasoning:&lt;/strong&gt; Letting reasoning models over-think simple 3D transforms wastes hidden reasoning tokens before a single mesh is created.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;the-4-step-blender-token-saving-workflow&quot;&gt;The 4-step Blender token-saving workflow&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Block out with primitives (zero tokens / minimal LLM tokens):&lt;/strong&gt; Represent buildings, props, and characters with simple boxes, cylinders, and planes. Keep the script or manual blockout focused purely on scale and sightlines.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Separate silhouettes with flat mid-gray values:&lt;/strong&gt; Avoid noisy procedural shaders or high-res textures in your pre-vis pass. Assign 3–5 distinct flat gray diffuse values (foreground props, mid-ground walls, hero subject) so downstream video models read depth and motion cleanly without wasting latent capacity on visual clutter.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Lock camera motion on a Bezier path:&lt;/strong&gt; Animate your camera along a &lt;code&gt;Curve&lt;/code&gt; with a &lt;code&gt;Track To&lt;/code&gt; constraint so speed ramps and framing are mathematically repeatable.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Render a 480p draft playblast first:&lt;/strong&gt; Export a fast &lt;strong&gt;Workbench&lt;/strong&gt; or &lt;strong&gt;EEVEE&lt;/strong&gt; viewport animation (see our &lt;a href=&quot;/technology/blender-generate-movie/&quot;&gt;Blender movie generation guide&lt;/a&gt;) and feed it as a structural/motion reference into your video model—whether cloud-based (Seedance 2.5, Kling) or local open-weight models like &lt;strong&gt;Wan 2.2&lt;/strong&gt;, &lt;strong&gt;LTX-2.5&lt;/strong&gt;, or &lt;strong&gt;MiniMax-H3&lt;/strong&gt; (compared in &lt;a href=&quot;/ai/local-video-generation-models-comparison/&quot;&gt;Comparing Local Open-Weight Video Generation Models&lt;/a&gt;). Only upscale to 1080p or 4K once the motion locks on the first try.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;generate-our-own-scene-lean-bpy-blockout-script&quot;&gt;Generate our own scene: lean &lt;code&gt;bpy&lt;/code&gt; blockout script&lt;/h2&gt;
+&lt;p&gt;To put this into practice without bloating an LLM’s context window, here is a complete, self-contained &lt;strong&gt;~115-line&lt;/strong&gt; Blender Python (&lt;code&gt;bpy&lt;/code&gt;) script that builds our own original &lt;strong&gt;alleyway-to-monolith tracking shot&lt;/strong&gt;: six flanking buildings, an archway, foreground crates, a hero monolith on a pedestal, distinct flat mid-gray materials, and a camera gliding along a cubic Bezier rail.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;/media/save-ai-tokens-blender/blockout-camera-path.png&quot; alt=&quot;Elevated Blender viewport overview of our custom gray-box alley blockout showing flanking buildings, archway, hero pedestal, and the cyan Bezier camera rail with orange keyframe frustums&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;Open Blender’s &lt;strong&gt;Scripting&lt;/strong&gt; workspace, paste the script into a new text block, and click &lt;strong&gt;Run Script&lt;/strong&gt; (or run headless via &lt;code&gt;blender -b -P blockout_scene.py&lt;/code&gt;):&lt;/p&gt;
+&lt;pre&gt;&lt;code data-lang=&quot;python&quot;&gt;import bpy
+
+# 1. Reset scene cleanly
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.frame_start, scene.frame_end = 1, 96
+
+# 2. Helper: flat mid-gray materials for clean AI silhouette separation
+def make_gray_mat(name, value):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get(&amp;quot;Principled BSDF&amp;quot;)
+    if bsdf:
+        bsdf.inputs[&amp;quot;Base Color&amp;quot;].default_value = (value, value, value, 1.0)
+        bsdf.inputs[&amp;quot;Roughness&amp;quot;].default_value = 0.9
+    return mat
+
+mat_prop = make_gray_mat(&amp;quot;Gray_Prop&amp;quot;, 0.18)
+mat_left = make_gray_mat(&amp;quot;Gray_Wall_L&amp;quot;, 0.28)
+mat_right = make_gray_mat(&amp;quot;Gray_Wall_R&amp;quot;, 0.36)
+mat_arch = make_gray_mat(&amp;quot;Gray_Arch&amp;quot;, 0.48)
+mat_hero = make_gray_mat(&amp;quot;Gray_Hero&amp;quot;, 0.72)
+
+def add_box(name, loc, size, mat):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.scale = size
+    obj.data.materials.append(mat)
+    return obj
+
+# 3. Ground plane &amp;amp; flanking alley buildings
+bpy.ops.mesh.primitive_plane_add(size=40.0, location=(0.0, 8.0, 0.0))
+bpy.context.active_object.data.materials.append(make_gray_mat(&amp;quot;Gray_Floor&amp;quot;, 0.12))
+
+for idx, (x, y, w, d, h) in enumerate([
+    (-4.2, 2.0, 2.8, 4.0, 5.0), (-4.0, 7.0, 2.6, 4.5, 6.4), (-4.4, 12.5, 3.0, 4.5, 5.6)
+]):
+    add_box(f&amp;quot;Bldg_L_{idx}&amp;quot;, (x, y, h / 2), (w, d, h), mat_left)
+
+for idx, (x, y, w, d, h) in enumerate([
+    (4.2, 2.5, 2.8, 4.2, 5.6), (4.0, 8.0, 2.6, 4.8, 7.2), (4.3, 13.5, 2.8, 4.0, 4.8)
+]):
+    add_box(f&amp;quot;Bldg_R_{idx}&amp;quot;, (x, y, h / 2), (w, d, h), mat_right)
+
+# 4. Archway, foreground crates, and hero monolith target
+add_box(&amp;quot;Arch_L&amp;quot;, (-2.0, 10.2, 1.8), (1.2, 1.0, 3.6), mat_arch)
+add_box(&amp;quot;Arch_R&amp;quot;, (2.0, 10.2, 1.8), (1.2, 1.0, 3.6), mat_arch)
+add_box(&amp;quot;Arch_Top&amp;quot;, (0.0, 10.2, 4.0), (5.2, 1.1, 0.9), mat_arch)
+add_box(&amp;quot;Crate_1&amp;quot;, (-1.8, 4.2, 0.45), (0.9, 0.9, 0.9), mat_prop)
+add_box(&amp;quot;Crate_2&amp;quot;, (1.9, 6.0, 0.6), (1.1, 1.1, 1.2), mat_prop)
+add_box(&amp;quot;Pedestal&amp;quot;, (0.0, 15.0, 0.3), (2.4, 2.4, 0.6), mat_prop)
+hero = add_box(&amp;quot;Hero_Monolith&amp;quot;, (0.0, 15.0, 1.7), (1.1, 1.1, 2.2), mat_hero)
+
+# 5. Bezier camera rail + tracked camera
+curve_data = bpy.data.curves.new(&amp;quot;CameraRail&amp;quot;, type=&amp;quot;CURVE&amp;quot;)
+curve_data.dimensions = &amp;quot;3D&amp;quot;
+spline = curve_data.splines.new(&amp;quot;BEZIER&amp;quot;)
+pts = [(-0.8, 0.0, 1.3), (1.1, 4.5, 1.5), (-0.9, 8.5, 2.2), (0.0, 12.2, 1.8)]
+spline.bezier_points.add(len(pts) - 1)
+for bp, co in zip(spline.bezier_points, pts):
+    bp.co = co
+    bp.handle_left_type = bp.handle_right_type = &amp;quot;AUTO&amp;quot;
+
+rail = bpy.data.objects.new(&amp;quot;CameraRail&amp;quot;, curve_data)
+scene.collection.objects.link(rail)
+
+cam_data = bpy.data.cameras.new(&amp;quot;PrevisCam&amp;quot;)
+cam_data.lens = 28.0
+cam = bpy.data.objects.new(&amp;quot;PrevisCam&amp;quot;, cam_data)
+scene.collection.objects.link(cam)
+scene.camera = cam
+
+follow = cam.constraints.new(&amp;quot;FOLLOW_PATH&amp;quot;)
+follow.target = rail
+follow.use_fixed_location = True
+follow.offset_factor = 0.0
+follow.keyframe_insert(&amp;quot;offset_factor&amp;quot;, frame=1)
+follow.offset_factor = 1.0
+follow.keyframe_insert(&amp;quot;offset_factor&amp;quot;, frame=96)
+
+track = cam.constraints.new(&amp;quot;TRACK_TO&amp;quot;)
+track.target = hero
+track.track_axis = &amp;quot;TRACK_NEGATIVE_Z&amp;quot;
+track.up_axis = &amp;quot;UP_Y&amp;quot;
+
+# 6. Fast 480p Workbench/EEVEE draft settings for cheap AI video reference
+scene.render.engine = &amp;quot;BLENDER_WORKBENCH&amp;quot;
+scene.render.resolution_x, scene.render.resolution_y = 854, 480
+scene.render.fps = 24
+scene.render.filepath = &amp;quot;//previs_draft/&amp;quot;
+scene.render.image_settings.file_format = &amp;quot;PNG&amp;quot;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Notice how compact this is: &lt;strong&gt;zero external assets, zero heavy modifiers, and ~100 lines of readable Python&lt;/strong&gt;. If you want to iterate on the camera curve or building spacing with an LLM, you only need to pass or edit a handful of coordinate tuples—costing a fraction of a cent in API tokens.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;extra-habits-that-cut-ai-token-spend-further&quot;&gt;Extra habits that cut AI token spend further&lt;/h2&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Bottleneck&lt;/th&gt;&lt;th&gt;What wastes tokens&lt;/th&gt;&lt;th&gt;Token-saving fix&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Video rerolls&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Describing camera motion in text prompts&lt;/td&gt;&lt;td&gt;Export a 480p &lt;code&gt;BLENDER_WORKBENCH&lt;/code&gt; gray-box playblast first&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Resolution&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Generating 1080p/4K AI drafts while testing timing&lt;/td&gt;&lt;td&gt;Draft at 480p; upscale only the winning seed&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;LLM reasoning&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;High reasoning effort on simple &lt;code&gt;bpy&lt;/code&gt; transforms&lt;/td&gt;&lt;td&gt;Cap reasoning effort to &lt;code&gt;low&lt;/code&gt; for primitive blockouts&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;MCP / Context&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Dumping entire &lt;code&gt;.blend&lt;/code&gt; dumps or full API docs&lt;/td&gt;&lt;td&gt;Keep modular short instructions and concise helper functions&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;AI-generated 3D assets&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;Re-importing bloated, non-manifold meshes&lt;/td&gt;&lt;td&gt;Run &lt;strong&gt;Decimate&lt;/strong&gt;, remove interior faces, and &lt;code&gt;File &amp;gt; Clean Up&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;By treating Blender as your &lt;strong&gt;deterministic camera and staging layer&lt;/strong&gt;—and AI models strictly as your &lt;strong&gt;rendering and stylization layer&lt;/strong&gt;—you get predictable shots on the first pass instead of paying for slot-machine rerolls.&lt;/p&gt;
+&lt;hr /&gt;
+&lt;h2 id=&quot;references&quot;&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://www.youtube.com/results?search_query=save+ai+token+blender&quot;&gt;YouTube Search — Save AI Token Blender Workflows&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://docs.blender.org/api/current/index.html&quot;&gt;Blender Python API (&lt;code&gt;bpy&lt;/code&gt;) Documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://docs.blender.org/manual/en/latest/render/workbench/index.html&quot;&gt;Blender Manual — Workbench Render Engine&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a rel=&quot;noopener noreferrer external&quot; target=&quot;_blank&quot; href=&quot;https://docs.blender.org/manual/en/latest/animation/constraints/relationship/follow_path.html&quot;&gt;Blender Manual — Follow Path Constraint&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>How to Use Blender to Generate a Movie: Step-by-Step Guide</title>
         <published>2026-12-15T04:13:00+00:00</published>
