@@ -21,6 +21,7 @@
 {% set watch_root = get_section(path="watch-movement/_index.md", required=false) %}
 {% set mj_root = get_section(path="mahjong-efficiency/_index.md", required=false) %}
 {% set imdb_root = get_section(path="imdb-top-250/_index.md", required=false) %}
+{% set mesh_root = get_section(path="agent-mesh/_index.md", required=false) %}
 
 <div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))]{% if total > 1 %} lg:grid-cols-[minmax(0,1fr)_19.5rem]{% endif %}">
   <div>
@@ -309,6 +310,47 @@
       </div>
     </div>
     {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if mesh_root %}
+<section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="pocs-shelf-heading">
+  <div class="editions-shelf">
+    <div class="editions-shelf-intro">
+      <div>
+        <p class="euclid-eyebrow">Engineering &amp; AI Prototypes</p>
+        <h2 id="pocs-shelf-heading" class="editions-shelf-title">Proofs of Concept</h2>
+        <p class="editions-shelf-deck">Experimental system architectures and interactive control-plane dashboards—testing local-first AI orchestration, shared agent memory, and pooled GPU media pipelines.</p>
+      </div>
+      <p class="editions-shelf-meta">1 Active POC</p>
+    </div>
+
+    <div class="euclid-home-card">
+      <div class="euclid-home-stage" aria-hidden="true">
+        <div class="euclid-home-stage-meta">
+          <span class="euclid-home-plate-tag">MCP Control Plane · v0.1 POC</span>
+          <span class="euclid-home-plate-count">4 UI Mockups</span>
+        </div>
+        <div class="jp-home-plate">
+          <span class="jp-home-kanji">🕸️ NexusMCP</span>
+          <span class="jp-home-sub">Agent Mesh · Memory Profiles · Local AI Pool</span>
+        </div>
+      </div>
+      <div class="euclid-home-body">
+        <span class="euclid-eyebrow">AI Infrastructure POC</span>
+        <h3 class="euclid-home-title">
+          <a class="euclid-home-main-link" href="/agent-mesh/">NexusMCP Control Plane</a>
+        </h3>
+        <p class="euclid-home-desc">Architecture &amp; dashboard mockups for connecting all AI agents via MCP, switching isolated memory profiles, mounting shared skills, and pooling local image, video &amp; GPU resources.</p>
+        <div class="euclid-home-foot">
+          <div class="euclid-home-quick">
+            <a class="euclid-home-chip" href="/agent-mesh/">View Mockups</a>
+          </div>
+          <span class="euclid-home-cta" aria-hidden="true">Explore →</span>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 {% endif %}

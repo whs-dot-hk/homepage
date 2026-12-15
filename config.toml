@@ -46,6 +46,13 @@ items = [
 ]
 
 [[extra.nav_groups]]
+title = "POCs"
+id = "pocs"
+items = [
+  { title = "NexusMCP Hub", slug = "agent-mesh", desc = "Unified MCP control plane for multi-agent memory profiles, skills & local AI media" },
+]
+
+[[extra.nav_groups]]
 title = "Essays & Society"
 id = "essays"
 items = [

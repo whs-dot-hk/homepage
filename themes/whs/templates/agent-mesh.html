@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — WHS POC{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — WHS POC{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/agent-mesh/agent-mesh.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell poc-shell">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>POCs</span>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">NexusMCP</span>
+    </nav>
+    <span class="poc-status-pill">Concept &amp; UI Mockups · v0.1</span>
+  </div>
+
+  <section class="euclid-hero poc-hero">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Proof of Concept · Local-First AI Infrastructure</p>
+      <h1 class="euclid-hero-title">NexusMCP</h1>
+      <p class="euclid-hero-deck">
+        A unified local AI service and MCP gateway that connects all your agents—Antigravity, Claude Code, Cursor, and local LLMs—under one roof. Switch between isolated <strong>memory profiles</strong>, mount <strong>shared skills</strong> once, and pool <strong>local image, video, and GPU compute resources</strong> across every agent.
+      </p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>1</strong> Unified MCP Hub</span>
+        <span class="euclid-stat-pill"><strong>Multi-Profile</strong> Memory &amp; ACLs</span>
+        <span class="euclid-stat-pill"><strong>Shared</strong> Skills Registry</span>
+        <span class="euclid-stat-pill"><strong>Local</strong> Image, Video &amp; GPU Pool</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Architecture Pillars -->
+  <section class="poc-pillars" aria-label="Core Architecture Pillars">
+    <article class="poc-pillar-card">
+      <span class="poc-pillar-num">01</span>
+      <h2>Connect Every Agent</h2>
+      <p>Expose one <code>mcp://nexus.local:7420</code> endpoint over stdio or streamable HTTP so IDE agents, terminal CLIs, and local <code>llama.cpp</code> workers share context without custom glue code.</p>
+    </article>
+    <article class="poc-pillar-card">
+      <span class="poc-pillar-num">02</span>
+      <h2>Multiple Memory Profiles</h2>
+      <p>Keep <em>Engineering</em>, <em>Media Studio</em>, and <em>Personal &amp; HomeLab</em> cleanly separated with per-agent Read/Write, Read-Only, or Blocked access control lists.</p>
+    </article>
+    <article class="poc-pillar-card">
+      <span class="poc-pillar-num">03</span>
+      <h2>Shared Skills &amp; Tools</h2>
+      <p>Author <code>SKILL.md</code> workflows and tool schemas once in the hub, then mount them per profile so any connected agent gains the capability immediately.</p>
+    </article>
+    <article class="poc-pillar-card">
+      <span class="poc-pillar-num">04</span>
+      <h2>Local AI &amp; Media Pool</h2>
+      <p>Pool local GPUs (<code>sd.cpp</code>, <code>Wan2.1</code>, <code>Whisper</code>) and address generated images, 4s video clips, LoRAs, and audio stems via <code>mcp://media/...</code> URIs.</p>
+    </article>
+  </section>
+
+  <!-- Dashboard Mockups Showcase -->
+  <section class="poc-gallery" aria-label="Dashboard UI Mockups">
+    <header class="poc-gallery-head">
+      <p class="euclid-eyebrow">Visual Architecture</p>
+      <h2 class="poc-section-title">Control Plane Dashboard Mockups</h2>
+      <p class="poc-section-deck">Four screens illustrating how NexusMCP unifies agent orchestration, scoped memory profiles, shared skills, and local GPU media generation.</p>
+    </header>
+
+    <figure class="poc-mockup-figure">
+      <div class="poc-mockup-frame">
+        <img src="/media/agent-mesh/control-plane-overview.jpg" alt="NexusMCP Control Plane Overview dashboard mockup showing connected agents, active profile, system topology, and GPU VRAM allocation" loading="eager">
+      </div>
+      <figcaption class="poc-mockup-caption">
+        <div class="poc-mockup-meta">
+          <span class="poc-mockup-tag">Screen 01</span>
+          <h3>Control Plane Overview &amp; System Topology</h3>
+        </div>
+        <p>At-a-glance view of the gateway health (<code>mcp://nexus.local:7420</code>), active memory profile switcher, connected agent topology linking IDE and local workers, and real-time GPU VRAM allocation across nodes.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="poc-mockup-figure">
+      <div class="poc-mockup-frame">
+        <img src="/media/agent-mesh/memory-profiles-acl.jpg" alt="NexusMCP Memory Profiles and Agent Access Control Matrix mockup" loading="lazy">
+      </div>
+      <figcaption class="poc-mockup-caption">
+        <div class="poc-mockup-meta">
+          <span class="poc-mockup-tag">Screen 02</span>
+          <h3>Multiple Memory Profiles &amp; Agent ACL Matrix</h3>
+        </div>
+        <p>Switch between isolated namespaces (<em>Engineering</em>, <em>Media Studio</em>, <em>Personal &amp; HomeLab</em>), inspect scoped key-value rules and visual preferences, and control which agents have Read/Write, Read-Only, or Blocked permissions.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="poc-mockup-figure">
+      <div class="poc-mockup-frame">
+        <img src="/media/agent-mesh/local-ai-media-pool.jpg" alt="NexusMCP Local AI Compute Cluster and Shared Media Pool mockup" loading="lazy">
+      </div>
+      <figcaption class="poc-mockup-caption">
+        <div class="poc-mockup-meta">
+          <span class="poc-mockup-tag">Screen 03</span>
+          <h3>Local AI Compute Cluster &amp; Shared Image/Video Pool</h3>
+        </div>
+        <p>Monitor local workstation and render-node GPUs running <code>llama.cpp</code>, <code>sd.cpp</code>, <code>Wan2.1</code>, and <code>Whisper</code>, alongside a shared vault of generated images, video clips, LoRAs, and audio stems addressed by <code>mcp://media/...</code>.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="poc-mockup-figure">
+      <div class="poc-mockup-frame">
+        <img src="/media/agent-mesh/shared-skills-gateway.jpg" alt="NexusMCP Shared Skills Registry and MCP Gateway configuration mockup" loading="lazy">
+      </div>
+      <figcaption class="poc-mockup-caption">
+        <div class="poc-mockup-meta">
+          <span class="poc-mockup-tag">Screen 04</span>
+          <h3>Shared Skills Registry &amp; MCP Gateway Config</h3>
+        </div>
+        <p>Mount reusable skills per profile (such as <code>sdcpp-character-lora</code> or <code>blender-previs-render</code>) and export a single <code>mcp_config.json</code> snippet that wires any MCP-compatible client into the shared mesh.</p>
+      </figcaption>
+    </figure>
+  </section>
+</div>
+{% endblock %}
