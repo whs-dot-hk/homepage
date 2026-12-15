@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — 250 Highest-Rated Films — WHS{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — 250 Highest-Rated Films{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/imdb-top-250/imdb-top-250.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="euclid-shell imdb-shell" id="imdb-app">
+  <div class="euclid-topbar">
+    <nav class="euclid-crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="is-current">IMDb Top 250</span>
+    </nav>
+    <div class="imdb-top-actions">
+      <button type="button" class="imdb-btn imdb-btn-primary" id="imdb-random-btn" title="Pick a random unwatched film">
+        <span aria-hidden="true">🎲</span> Random Pick
+      </button>
+      <div class="imdb-view-toggle" role="group" aria-label="View mode">
+        <button type="button" class="imdb-view-btn is-active" data-view="grid" aria-pressed="true">Cards</button>
+        <button type="button" class="imdb-view-btn" data-view="table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="euclid-hero imdb-hero">
+    <div class="euclid-hero-copy">
+      <p class="euclid-eyebrow">Interactive Cinema Archive · 1921 – Present</p>
+      <h1 class="euclid-hero-title">{{ section.title }}</h1>
+      <p class="euclid-hero-deck">{{ section.description }}</p>
+      <div class="euclid-stat-row">
+        <span class="euclid-stat-pill"><strong>250</strong> Films</span>
+        <span class="euclid-stat-pill"><strong>11</strong> Decades</span>
+        <span class="euclid-stat-pill"><strong>21</strong> Genres</span>
+        <span class="euclid-stat-pill"><strong>8.0 – 9.3★</strong></span>
+      </div>
+    </div>
+
+    <aside class="imdb-tracker-card" aria-label="Personal Watchlist Progress">
+      <div class="imdb-tracker-head">
+        <span class="imdb-tracker-label">Your Watchlist Progress</span>
+        <span class="imdb-tracker-pct" id="imdb-progress-pct">0%</span>
+      </div>
+      <div class="imdb-tracker-count">
+        <strong id="imdb-watched-count">0</strong>
+        <span>/ 250 watched</span>
+      </div>
+      <div class="imdb-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0" id="imdb-progress-bar">
+        <div class="imdb-progress-fill" id="imdb-progress-fill"></div>
+      </div>
+      <div class="imdb-tracker-meta">
+        <span id="imdb-watched-hours">0h watched</span>
+        <span id="imdb-watched-avg">Avg rating: —</span>
+      </div>
+      <div class="imdb-tracker-actions">
+        <button type="button" class="imdb-link-btn" id="imdb-reset-watched" hidden>Reset Watchlist</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="imdb-analytics" aria-label="Dataset insights">
+    <div class="imdb-insight-card">
+      <div class="imdb-insight-head">
+        <h2 class="imdb-insight-title">Films by Decade</h2>
+        <span class="imdb-insight-hint">Click a bar to filter</span>
+      </div>
+      <div class="imdb-decade-chart" id="imdb-decade-chart"></div>
+    </div>
+
+    <div class="imdb-insight-card">
+      <div class="imdb-insight-head">
+        <h2 class="imdb-insight-title">Most Featured Directors</h2>
+        <span class="imdb-insight-hint">Click to filter</span>
+      </div>
+      <div class="imdb-director-chips" id="imdb-director-chips"></div>
+    </div>
+  </section>
+
+  <section class="imdb-controls" aria-label="Search, filter, and sort films">
+    <div class="imdb-controls-row">
+      <input
+        id="imdb-search"
+        class="imdb-search-input"
+        type="search"
+        placeholder="Search title, director, actor, keyword, or IMDb ID…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search IMDb Top 250"
+      >
+      <select id="imdb-decade-filter" class="imdb-select" aria-label="Filter by decade">
+        <option value="all">All Decades</option>
+      </select>
+      <select id="imdb-genre-filter" class="imdb-select" aria-label="Filter by genre">
+        <option value="all">All Genres</option>
+      </select>
+      <select id="imdb-sort" class="imdb-select" aria-label="Sort films">
+        <option value="rank-asc">Sort: Rank (#1 – #250)</option>
+        <option value="rating-desc">Sort: Rating (High → Low)</option>
+        <option value="votes-desc">Sort: Most Votes</option>
+        <option value="year-desc">Sort: Year (Newest)</option>
+        <option value="year-asc">Sort: Year (Oldest)</option>
+        <option value="runtime-asc">Sort: Runtime (Shortest)</option>
+        <option value="runtime-desc">Sort: Runtime (Longest)</option>
+        <option value="title-asc">Sort: Title (A – Z)</option>
+      </select>
+      <button type="button" class="imdb-btn imdb-btn-ghost" id="imdb-reset-btn">Reset</button>
+    </div>
+
+    <div class="imdb-subcontrols">
+      <div class="imdb-watch-tabs" role="tablist" aria-label="Filter by watch status">
+        <button type="button" class="imdb-watch-tab is-active" data-watch="all" role="tab" aria-selected="true">All <span class="imdb-tab-count" id="imdb-tab-all">250</span></button>
+        <button type="button" class="imdb-watch-tab" data-watch="unwatched" role="tab" aria-selected="false">Unwatched <span class="imdb-tab-count" id="imdb-tab-unwatched">250</span></button>
+        <button type="button" class="imdb-watch-tab" data-watch="watched" role="tab" aria-selected="false">Watched <span class="imdb-tab-count" id="imdb-tab-watched">0</span></button>
+      </div>
+      <div class="imdb-active-filters" id="imdb-active-filters"></div>
+      <p class="imdb-results-count" id="imdb-results-count">Loading 250 films…</p>
+    </div>
+  </section>
+
+  <section aria-label="IMDb Top 250 catalog">
+    <div id="imdb-catalog" class="imdb-grid"></div>
+  </section>
+</div>
+
+<div class="imdb-modal-backdrop" id="imdb-modal" hidden>
+  <div class="imdb-modal" role="dialog" aria-modal="true" aria-labelledby="imdb-modal-title">
+    <button type="button" class="imdb-modal-close" id="imdb-modal-close" aria-label="Close film details">✕</button>
+    <div id="imdb-modal-body"></div>
+  </div>
+</div>
+
+<script src="/imdb-top-250/imdb-top-250.js" defer></script>
+{% endblock %}

@@ -34,6 +34,7 @@ items = [
   { title = "Classical Music", slug = "classical-music", desc = "241 essential classical works across 7 eras with audio" },
   { title = "Watch Movement", slug = "watch-movement", desc = "Real-time 3D Swiss lever mechanical watch caliber" },
   { title = "Mahjong Efficiency", slug = "mahjong-efficiency", desc = "Interactive tile-efficiency theory, shanten & ukeire lab, and drills" },
+  { title = "IMDb Top 250", slug = "imdb-top-250", desc = "250 highest-rated films with decade analytics & personal watchlist" },
 ]
 
 [[extra.nav_groups]]
