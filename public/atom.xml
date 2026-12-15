@@ -5,8 +5,51 @@
     <link rel="self" type="application/atom+xml" href="https://whs.hk/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://whs.hk"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-12-14T04:55:00+00:00</updated>
+    <updated>2026-12-14T15:05:00+00:00</updated>
     <id>https://whs.hk/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Meta&#39;s Muse AI Agent Launches in Hong Kong</title>
+        <published>2026-12-14T15:05:00+00:00</published>
+        <updated>2026-12-14T15:05:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://whs.hk/ai/muse-from-meta-hong-kong/"/>
+        <id>https://whs.hk/ai/muse-from-meta-hong-kong/</id>
+        
+        <content type="html" xml:base="https://whs.hk/ai/muse-from-meta-hong-kong/">&lt;p&gt;&lt;img src=&quot;/media/muse-from-meta-hong-kong/hero-hk-muse.jpg&quot; alt=&quot;Jolly, Muse’s default digital pet mascot, with Hong Kong’s Victoria Harbour at dusk&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;On &lt;strong&gt;December 10, 2026&lt;/strong&gt;, Meta officially launched its personal AI agent &lt;strong&gt;Muse&lt;/strong&gt; (&lt;strong&gt;Muse from Meta&lt;/strong&gt;) in &lt;strong&gt;Hong Kong&lt;/strong&gt;. Unlike conventional chatbots that stop at text replies, Muse is built as an &lt;strong&gt;agentic AI&lt;/strong&gt; capable of planning and executing multi-step tasks in the background across apps and websites—personified by its default fuzzy, rosy-cheeked digital pet mascot, &lt;strong&gt;Jolly&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Hong Kong users can access the service natively on local networks without a VPN.&lt;/p&gt;
+&lt;h2 id=&quot;platforms-cantonese-support-and-muse-ai-email&quot;&gt;Platforms, Cantonese Support, and &lt;code&gt;@muse.ai&lt;/code&gt; Email&lt;/h2&gt;
+&lt;p&gt;Muse is available across &lt;strong&gt;iOS&lt;/strong&gt; (App Store, requiring iOS 18+), &lt;strong&gt;Android&lt;/strong&gt; (Google Play), &lt;strong&gt;Mac&lt;/strong&gt;, the official web portal at &lt;strong&gt;&lt;code&gt;muse.ai&lt;/code&gt;&lt;/strong&gt;, and &lt;strong&gt;WhatsApp&lt;/strong&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Cantonese &amp;amp; Code-Switching&lt;/strong&gt;: The Hong Kong rollout supports natural &lt;strong&gt;Cantonese&lt;/strong&gt; as well as everyday &lt;strong&gt;Cantonese–English mixed&lt;/strong&gt; prompts.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Dedicated Muse Mail (&lt;code&gt;@muse.ai&lt;/code&gt;)&lt;/strong&gt;: Users aged &lt;strong&gt;18 or older&lt;/strong&gt; who sign in with a Meta account can claim a free &lt;code&gt;@muse.ai&lt;/code&gt; email address. This gives the agent its own inbox to receive newsletters, organize schedules, add calendar events, and follow up on tasks, with all correspondence visible and revocable inside the app.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;eight-local-hong-kong-launch-partners&quot;&gt;Eight Local Hong Kong Launch Partners&lt;/h2&gt;
+&lt;p&gt;To make the agent practical for everyday life in the city, Meta partnered with eight widely used local dining, entertainment, and travel platforms at launch:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Dining &amp;amp; Food Delivery&lt;/strong&gt;: &lt;strong&gt;OpenRice&lt;/strong&gt; (filtering restaurants by district, cuisine, or budget and booking tables), &lt;strong&gt;THE GULU&lt;/strong&gt; (checking live queues and taking remote tickets), and &lt;strong&gt;KeeTa&lt;/strong&gt; (searching and ordering delivery).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Entertainment&lt;/strong&gt;: &lt;strong&gt;HKMovie&lt;/strong&gt; (checking cinema showtimes and comparing ticket prices).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Travel &amp;amp; Experiences&lt;/strong&gt;: &lt;strong&gt;Klook&lt;/strong&gt;, &lt;strong&gt;KKday&lt;/strong&gt;, &lt;strong&gt;Agoda&lt;/strong&gt;, and &lt;strong&gt;Trip.com&lt;/strong&gt; (comparing flights, hotels, attraction passes, and day tours).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Beyond local partners, Muse also connects with &lt;strong&gt;Instagram&lt;/strong&gt;, &lt;strong&gt;Facebook&lt;/strong&gt;, personal email, and calendars—for example, turning a saved recipe Reel into a structured shopping list.&lt;/p&gt;
+&lt;h2 id=&quot;hong-kong-plans-and-pricing&quot;&gt;Hong Kong Plans and Pricing&lt;/h2&gt;
+&lt;p&gt;Muse follows a freemium model with weekly &lt;strong&gt;Muse token&lt;/strong&gt; allocations. Paid tiers upgrade tasks to Meta’s higher-capacity &lt;strong&gt;Muse Wonder&lt;/strong&gt; reasoning model, with lower pricing on the web than through mobile in-app purchases:&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: left&quot;&gt;Plan / Option&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Web Price (HKD)&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Mobile In-App Price&lt;/th&gt;&lt;th style=&quot;text-align: left&quot;&gt;Allocation &amp;amp; Access&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Free&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;HK$0&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;HK$0&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Core daily features, basic weekly tokens, free &lt;code&gt;@muse.ai&lt;/code&gt; email&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Power&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;HK$128 / mo&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;HK$158 / mo&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;500 million&lt;/strong&gt; Muse tokens/week, Muse Wonder access&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Maximum&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;HK$628 / mo&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;HK$788 / mo&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;3 billion&lt;/strong&gt; Muse tokens/week, Muse Wonder access for heavy workflows&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: left&quot;&gt;&lt;strong&gt;Token Top-Ups&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;From &lt;strong&gt;HK$68&lt;/strong&gt;&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;From ~HK$78&lt;/td&gt;&lt;td style=&quot;text-align: left&quot;&gt;Non-expiring packs (500 million tokens from HK$68, up to 12 billion for HK$628)&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;security-guardrails-and-what-to-watch&quot;&gt;Security Guardrails and What to Watch&lt;/h2&gt;
+&lt;p&gt;Meta runs Muse inside an isolated cloud container environment (&lt;strong&gt;Muse Secure VM&lt;/strong&gt;) so the agent does not directly expose raw passwords or payment credentials, and requires explicit user confirmation before completing sensitive actions such as sending emails, confirming bookings, or making payments.&lt;/p&gt;
+&lt;p&gt;Even with those guardrails, local cybersecurity advisories recommend granting account permissions selectively—particularly for email and messaging—and verifying that any download comes directly from &lt;code&gt;muse.ai&lt;/code&gt; or official app store listings published by &lt;strong&gt;Meta Platforms, Inc.&lt;/strong&gt;, as lookalike apps and phishing ads have already targeted Hong Kong users following the launch.&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>How to Eat Eggs Correctly: Cooking Science, Nutrient Retention, and Best Practices</title>
         <published>2026-12-14T04:55:00+00:00</published>
