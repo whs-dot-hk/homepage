@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  
+  <title>How to Use Blender to Generate a Movie: Step-by-Step Guide — WHS</title>
+  <meta name="description" content="Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="How to Use Blender to Generate a Movie: Step-by-Step Guide">
+  <meta property="og:description" content="Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/technology/blender-generate-movie/">
+  <meta property="og:url" content="https://whs.hk/technology/blender-generate-movie/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/enhance.css">
+  
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to Use Blender to Generate a Movie: Step-by-Step Guide",
+  "description": "Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.",
+  "datePublished": "2026-12-15T04:13:00Z",
+  "dateModified": "2026-12-15T04:13:00Z",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "WHS" },
+  "publisher": { "@type": "Organization", "name": "WHS" }
+}
+</script>
+
+</head>
+<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
+  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
+  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
+    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
+        <span class="flex text-accent" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+        </span>
+        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+      </a>
+
+      <nav class="site-nav-desktop" aria-label="Primary sections">
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" >Home</a>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="interactive">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Interactive Learning</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Interactive Learning">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/cangjie-daily/">
+                  <span class="nav-dropdown-item-title">Cangjie Daily</span>
+                  <span class="nav-dropdown-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/japanese-n5/">
+                  <span class="nav-dropdown-item-title">Japanese N5</span>
+                  <span class="nav-dropdown-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/korean/">
+                  <span class="nav-dropdown-item-title">Korean 50</span>
+                  <span class="nav-dropdown-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/euclids-element/">
+                  <span class="nav-dropdown-item-title">Euclid’s Element</span>
+                  <span class="nav-dropdown-item-desc">64 interactive geometric proofs across Books I–III</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/classical-music/">
+                  <span class="nav-dropdown-item-title">Classical Music</span>
+                  <span class="nav-dropdown-item-desc">241 essential classical works across 7 eras with audio</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/watch-movement/">
+                  <span class="nav-dropdown-item-title">Watch Movement</span>
+                  <span class="nav-dropdown-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/mahjong-efficiency/">
+                  <span class="nav-dropdown-item-title">Mahjong Efficiency</span>
+                  <span class="nav-dropdown-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+              
+            
+          
+          <details class="nav-dropdown" data-nav-group="tech">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted" data-active="true">
+              <span>Tech &amp; AI</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Tech &amp; AI">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/ai/">
+                  <span class="nav-dropdown-item-title">AI</span>
+                  <span class="nav-dropdown-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/technology/" aria-current="page">
+                  <span class="nav-dropdown-item-title">Technology</span>
+                  <span class="nav-dropdown-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="essays">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Essays &amp; Society</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel" role="group" aria-label="Essays &amp; Society">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/psychology/">
+                  <span class="nav-dropdown-item-title">Psychology</span>
+                  <span class="nav-dropdown-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/essays/">
+                  <span class="nav-dropdown-item-title">Society &amp; Ideas</span>
+                  <span class="nav-dropdown-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
+                </a>
+              
+            </div>
+          </details>
+        
+          
+          
+            
+            
+          
+            
+            
+          
+          <details class="nav-dropdown" data-nav-group="screen">
+            <summary class="site-nav-link nav-dropdown-trigger text-muted">
+              <span>Screen &amp; Culture</span>
+              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+            </summary>
+            <div class="nav-dropdown-panel is-right" role="group" aria-label="Screen &amp; Culture">
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/movies/">
+                  <span class="nav-dropdown-item-title">Movies</span>
+                  <span class="nav-dropdown-item-desc">Classic cinema history, director craft &amp; modern animation</span>
+                </a>
+              
+                
+                <a class="nav-dropdown-item no-underline" href="/screen/">
+                  <span class="nav-dropdown-item-title">Drama &amp; Pop</span>
+                  <span class="nav-dropdown-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
+                </a>
+              
+            </div>
+          </details>
+        
+        <a class="site-nav-link shrink-0 text-muted no-underline" href="/about/" >About</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary class="mobile-nav-trigger" aria-label="Toggle navigation menu">
+          <span>Sections</span>
+          <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
+        </summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile sections">
+          <div class="mobile-nav-inner">
+            <div class="mobile-nav-top">
+              <a class="mobile-nav-pill no-underline" href="/" >Home</a>
+              <a class="mobile-nav-pill no-underline" href="/about/" >About WHS</a>
+              <a class="mobile-nav-pill no-underline" href="/contact/" >Contact</a>
+            </div>
+            <div class="mobile-nav-groups">
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Interactive Learning</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/cangjie-daily/">
+                      <span class="mobile-nav-item-title">Cangjie Daily</span>
+                      <span class="mobile-nav-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/japanese-n5/">
+                      <span class="mobile-nav-item-title">Japanese N5</span>
+                      <span class="mobile-nav-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/korean/">
+                      <span class="mobile-nav-item-title">Korean 50</span>
+                      <span class="mobile-nav-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/euclids-element/">
+                      <span class="mobile-nav-item-title">Euclid’s Element</span>
+                      <span class="mobile-nav-item-desc">64 interactive geometric proofs across Books I–III</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/classical-music/">
+                      <span class="mobile-nav-item-title">Classical Music</span>
+                      <span class="mobile-nav-item-desc">241 essential classical works across 7 eras with audio</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/watch-movement/">
+                      <span class="mobile-nav-item-title">Watch Movement</span>
+                      <span class="mobile-nav-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/mahjong-efficiency/">
+                      <span class="mobile-nav-item-title">Mahjong Efficiency</span>
+                      <span class="mobile-nav-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Tech &amp; AI</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/ai/">
+                      <span class="mobile-nav-item-title">AI</span>
+                      <span class="mobile-nav-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/technology/" aria-current="page">
+                      <span class="mobile-nav-item-title">Technology</span>
+                      <span class="mobile-nav-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Essays &amp; Society</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/psychology/">
+                      <span class="mobile-nav-item-title">Psychology</span>
+                      <span class="mobile-nav-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/essays/">
+                      <span class="mobile-nav-item-title">Society &amp; Ideas</span>
+                      <span class="mobile-nav-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+              <div class="mobile-nav-group">
+                <p class="mobile-nav-heading">Screen &amp; Culture</p>
+                <div class="mobile-nav-links">
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/movies/">
+                      <span class="mobile-nav-item-title">Movies</span>
+                      <span class="mobile-nav-item-desc">Classic cinema history, director craft &amp; modern animation</span>
+                    </a>
+                  
+                    
+                    <a class="mobile-nav-item no-underline" href="/screen/">
+                      <span class="mobile-nav-item-title">Drama &amp; Pop</span>
+                      <span class="mobile-nav-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
+                    </a>
+                  
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="content">
+    
+<article class="mx-auto w-[min(43rem,calc(100%-1.5rem))] pb-16 sm:w-[min(43rem,calc(100%-2.5rem))]">
+  <header class="article-header pt-8 sm:pt-13">
+    <p class="mb-3"><a class="text-xs font-bold tracking-[0.07em] text-accent-dark uppercase no-underline" href="/technology/">Technology</a></p>
+    <h1 class="m-0 font-serif text-[clamp(2.2rem,4.6vw,3.15rem)] leading-[1.08] font-[650] tracking-[-0.035em] text-balance">How to Use Blender to Generate a Movie: Step-by-Step Guide</h1>
+    
+    <p class="article-deck mt-4 text-[#3c3848]">Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.</p>
+    
+    <p class="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-[0.92rem] text-muted">
+      
+  
+
+
+<time datetime="2026-12-15">Dec 15, 2026</time>
+
+
+      <span aria-hidden="true">·</span>
+      <span>6 min read</span>
+    </p>
+  </header>
+
+  <div>
+    
+    <nav class="article-toc mt-7 rounded-2xl border border-line bg-white px-5 pt-4 pb-3" aria-label="On this page">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">On this page</p>
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-5 p-0 sm:grid-cols-2">
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#1-prepare-your-animation-and-set-the-frame-range">1. Prepare your animation and set the frame range</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#2-configure-resolution-aspect-ratio-and-frame-rate">2. Configure Resolution, Aspect Ratio, and Frame Rate</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#3-render-an-image-sequence-first-recommended">3. Render an Image Sequence first (Recommended)</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#4-assemble-the-frames-and-audio-in-the-video-sequencer">4. Assemble the frames and audio in the Video Sequencer</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#5-configure-ffmpeg-video-encoding-and-export-the-mp4">5. Configure FFmpeg Video Encoding and export the MP4</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#quick-reference-direct-to-mp4-shortcut-troubleshooting">Quick-reference: Direct-to-MP4 shortcut &amp; troubleshooting</a></li>
+          
+        
+          
+          <li><a class="block py-1 text-[0.94rem] leading-snug font-medium text-[#2c2938] no-underline hover:text-accent-dark [&.is-active]:text-accent-dark" href="#references">References</a></li>
+          
+        
+      </ol>
+    </nav>
+    
+    <div class="prose">
+      <p>Whether you are rendering a 3D animated short or cutting together existing video clips, <strong>Blender</strong> includes a complete built-in pipeline for generating playable movie files (such as <code>.mp4</code>, <code>.mkv</code>, or <code>.mov</code>) using its integrated <strong>FFmpeg</strong> encoder and <strong>Video Sequencer</strong>.</p>
+<p>According to the official <a rel="noopener noreferrer external" target="_blank" href="https://docs.blender.org/manual/en/latest/render/output/animation.html">Blender Manual</a>, there are two ways to generate a movie:</p>
+<ol>
+<li><strong>Frame Sequence Approach (Recommended):</strong> Render your 3D animation as individual still images (such as <code>PNG</code> or <code>OpenEXR</code>) first, then assemble and encode them into a movie file in Blender’s <strong>Video Sequencer</strong>.</li>
+<li><strong>Direct Video Approach:</strong> Configure <code>Output</code> directly to a video container and render straight to a movie file.</li>
+</ol>
+<p>Unless your render takes under an hour on a stable power supply, the <strong>Frame Sequence Approach</strong> is strongly recommended. If Blender crashes or your machine loses power mid-render, a direct video file can be corrupted and unplayable—whereas an image sequence preserves every completed frame and lets you resume from where you left off.</p>
+<p><img src="/media/blender-generate-movie/01-blender-manual-workflow.png" alt="Blender 5.3 Manual Frame Sequence Approach and Workflow" /></p>
+<hr />
+<h2 id="1-prepare-your-animation-and-set-the-frame-range">1. Prepare your animation and set the frame range</h2>
+<p>Before rendering, confirm the exact start and end frames of your movie in the <strong>Timeline</strong> editor:</p>
+<ul>
+<li>The blue vertical <strong>Playhead</strong> marks the current frame, and diamond markers show <strong>Keyframes</strong> (<code>G</code> to move, <code>S</code> to scale, <code>MMB</code> to pan, <code>Ctrl-MMB</code> or scroll wheel to zoom).</li>
+<li>Set the <strong>Start</strong> and <strong>End</strong> frame fields in the top-right of the Timeline header (Blender defaults to <code>1</code>–<code>250</code>).</li>
+<li>Use the transport controls (or press <code>Spacebar</code>) to play back your animation and verify timing before committing to a full render.</li>
+</ul>
+<p><img src="/media/blender-generate-movie/02-blender-timeline-keyframes.png" alt="Blender Timeline editor showing Playhead, Keyframes, and Start/End frame range" /></p>
+<hr />
+<h2 id="2-configure-resolution-aspect-ratio-and-frame-rate">2. Configure Resolution, Aspect Ratio, and Frame Rate</h2>
+<p>In the <strong>Properties</strong> editor on the right, open the <strong>Output Properties</strong> tab (the printer icon) and expand the <strong>Format</strong> panel:</p>
+<ul>
+<li><strong>Resolution X / Y:</strong> Set your target dimensions, such as <code>1920 px</code> × <code>1080 px</code> for 1080p HD (or <code>3840</code> × <code>2160</code> for 4K). Keep <strong>%</strong> (<code>Percentage</code>) at <code>100%</code> for the final movie (use <code>25%</code> or <code>50%</code> for quick draft tests).
+<ul>
+<li><em>Important:</em> Common video codecs like <strong>H.264</strong> require both width and height to be divisible by <strong>2</strong>. Odd pixel dimensions will cause encoding errors.</li>
+</ul>
+</li>
+<li><strong>Aspect X / Y:</strong> Leave at <code>1.000</code> / <code>1.000</code> for standard square pixels.</li>
+<li><strong>Frame Rate:</strong> Choose your project frame rate (for example <code>24 fps</code> for cinema, <code>30 fps</code>, or <code>60 fps</code>), or select <code>Custom</code> to set <code>FPS</code> and <code>Base</code> manually.</li>
+</ul>
+<hr />
+<h2 id="3-render-an-image-sequence-first-recommended">3. Render an Image Sequence first (Recommended)</h2>
+<p>Still in <strong>Output Properties</strong>, expand the <strong>Output</strong> panel:</p>
+<ol>
+<li><strong>Save Output (panel header checkbox):</strong> Leave this checked so animation renders (<code>Ctrl-F12</code>) save frames automatically to disk (single-frame renders with <code>F12</code> are not auto-saved).</li>
+<li><strong>File Path:</strong> Click the folder icon and choose an empty output folder (for example <code>//frames/</code> using <code>//</code> for a relative path next to your <code>.blend</code> file). Blender appends four zero-padded digits by default (e.g., <code>0001.png</code>), or you can use <code>#</code> characters for custom padding.</li>
+<li><strong>File Format / Media Type:</strong> Set this to <strong><code>PNG</code></strong> (with <code>RGB</code> or <code>RGBA</code> if you need transparency, <code>8</code>-bit or <code>16</code>-bit color depth) for general work, or <code>OpenEXR</code> for high-dynamic-range compositing.</li>
+<li><strong>Overwrite:</strong> Keep checked for a fresh render; <strong>uncheck <code>Overwrite</code></strong> if you ever need to resume an interrupted render so Blender skips already-finished frames.</li>
+<li><strong>Save your <code>.blend</code> file</strong> (<code>Ctrl-S</code>).</li>
+<li>Start rendering from the top menu bar: <strong>Render ‣ Render Animation</strong> (shortcut: <code>Ctrl-F12</code>).</li>
+</ol>
+<p><img src="/media/blender-generate-movie/03-blender-output-panel.png" alt="Blender Output panel configured for PNG image sequence output" /></p>
+<p>Once finished, open your output folder to confirm all numbered frames (<code>0001.png</code> through your <code>End</code> frame) are present.</p>
+<p><em>(Note: If you rendered multi-layer EXR files, the Video Sequencer does not support multi-layer EXR directly; load them through an <strong>Image Input</strong> node in the Compositor instead.)</em></p>
+<hr />
+<h2 id="4-assemble-the-frames-and-audio-in-the-video-sequencer">4. Assemble the frames and audio in the Video Sequencer</h2>
+<p>Next, combine your rendered image sequence (and any soundtrack or voiceover) into a movie timeline:</p>
+<ol>
+<li>Switch to the <strong>Video Editing</strong> workspace from the top bar (or change an editor area to <strong>Video Sequencer</strong>).</li>
+<li>In Blender 5.3+, the Video Sequencer can use a dedicated <strong>Sequencer Scene</strong> data-block—click <strong>New</strong> in the Sequencer header if you want to keep your edit separate from your 3D scene.</li>
+<li>Add your rendered frames: click <strong>Add ‣ Image/Sequence</strong>, navigate to your frames folder, press <code>A</code> to select all frames (ensure <code>Import As</code> is set to <code>Auto Detect</code> or <code>Image Sequence</code>), and click <strong>Add Image Strip</strong>.</li>
+<li><em>(Optional)</em> Add music or sound effects via <strong>Add ‣ Sound</strong>.</li>
+<li>Confirm that the <strong>Start</strong> and <strong>End</strong> frame range in the Timeline/Output Properties matches the total length of your strips, and scrub through the timeline to verify playback in the <strong>Preview</strong> pane.</li>
+<li>Under <strong>Output Properties ‣ Post Processing</strong>, ensure <strong>Sequencer</strong> is enabled so Blender renders from the Video Sequencer timeline rather than the 3D Viewport camera.</li>
+</ol>
+<p><img src="/media/blender-generate-movie/04-blender-video-editing-workspace.png" alt="Blender Default Video Editing workspace showing File Browser, Preview, Sequencer timeline, and Output Properties" /></p>
+<hr />
+<h2 id="5-configure-ffmpeg-video-encoding-and-export-the-mp4">5. Configure FFmpeg Video Encoding and export the MP4</h2>
+<p>Now configure Blender’s <strong>Output</strong> and <strong>Encoding</strong> panels to export the final movie file:</p>
+<ol>
+<li>In <strong>Output Properties ‣ Output</strong>:
+<ul>
+<li>Set <strong>File Path</strong> to your final movie destination (for example <code>//movie/final-cut</code>).</li>
+<li>Change <strong>File Format</strong> (or <strong>Media Type: Video</strong> in Blender 5.3+) to <strong>FFmpeg video</strong>.</li>
+</ul>
+</li>
+<li>Expand the <strong>Encoding</strong> panel that appears underneath:
+<ul>
+<li><strong>Container:</strong> Select <strong><code>MPEG-4</code></strong> (produces a standard <code>.mp4</code> file; other options include <code>Matroska</code>, <code>WebM</code>, and <code>QuickTime</code>).</li>
+<li><strong>Autosplit Output:</strong> Enable if your exported video may exceed 2 GiB and needs splitting.</li>
+</ul>
+</li>
+<li>Expand the <strong>Video</strong> subpanel:
+<ul>
+<li><strong>Video Codec:</strong> Select <strong><code>H.264</code></strong> for maximum compatibility across browsers, phones, and media players (or <code>H.265 / HEVC</code>, <code>AV1</code>, or <code>ProRes</code> for editing masters).</li>
+<li><strong>Output quality:</strong> Choose <strong><code>High quality</code></strong> or <strong><code>Perceptually Lossless</code></strong> (or switch to <code>Custom Quality</code> and set <strong>CRF</strong> between <code>0</code> and <code>51</code>, where lower values mean higher quality and <code>0</code> is lossless).</li>
+<li><strong>Encoding speed:</strong> Leave on <code>Good</code> (or <code>Slowest</code> for slightly smaller files at the same quality).</li>
+</ul>
+</li>
+<li>Expand the <strong>Audio</strong> subpanel (if your movie has sound):
+<ul>
+<li><strong>Audio Codec:</strong> Select <strong><code>AAC</code></strong> (standard for <code>.mp4</code> containers; <code>No Audio</code> if silent).</li>
+<li><strong>Bitrate / Sample Rate / Channels:</strong> Leave defaults (<code>Stereo</code>, <code>192</code> kbps) or adjust as needed.</li>
+</ul>
+</li>
+<li>Export the final movie:
+<ul>
+<li>Click <strong>Render ‣ Render Animation</strong> (<code>Ctrl-F12</code>), or if using a separate Sequencer Scene in Blender 5.3+, click <strong>Render ‣ Render Sequencer Animation</strong> (<code>Ctrl-Alt-F12</code>).</li>
+<li>When the render completes, preview the finished movie directly inside Blender via <strong>Render ‣ View Animation</strong> (<code>Ctrl-F11</code>) or open the <code>.mp4</code> in your system media player.</li>
+</ul>
+</li>
+</ol>
+<p><img src="/media/blender-generate-movie/05-blender-ffmpeg-encoding.png" alt="Blender Output and Encoding panel configured for FFmpeg video with H.264" /></p>
+<hr />
+<h2 id="quick-reference-direct-to-mp4-shortcut-troubleshooting">Quick-reference: Direct-to-MP4 shortcut &amp; troubleshooting</h2>
+<p>If you only have a short 3D test animation (under an hour) and want to skip the image-sequence step:</p>
+<ol>
+<li>Set <strong>Resolution</strong> and <strong>Frame Rate</strong> in <strong>Output Properties ‣ Format</strong>.</li>
+<li>Set <strong>Output ‣ File Path</strong> and change <strong>File Format</strong> directly to <strong>FFmpeg video</strong>.</li>
+<li>Under <strong>Encoding</strong>, choose <strong>Container: <code>MPEG-4</code></strong>, <strong>Video Codec: <code>H.264</code></strong>, and <strong>Audio Codec: <code>AAC</code></strong> (if using audio).</li>
+<li>Press <code>Ctrl-F12</code> (<strong>Render ‣ Render Animation</strong>).</li>
+</ol>
+<h3 id="common-issues-to-check-if-export-fails">Common issues to check if export fails</h3>
+<ul>
+<li><strong>Encoder refuses to start:</strong> Check that <code>Resolution X</code> and <code>Resolution Y</code> are both even numbers (divisible by 2) and that <code>Percentage</code> (<code>%</code>) doesn’t scale them to an odd number.</li>
+<li><strong>No sound in the exported MP4:</strong> Make sure <strong>Audio Codec</strong> under <strong>Encoding ‣ Audio</strong> is set to <code>AAC</code> (not <code>No Audio</code>), and that your audio strips are unmuted in the Video Sequencer.</li>
+<li><strong>Wrong scene renders:</strong> If Blender renders your 3D camera instead of your Video Sequencer edit, check <strong>Output Properties ‣ Post Processing ‣ Sequencer</strong>, or use <strong>Render ‣ Render Sequencer Animation</strong> (<code>Ctrl-Alt-F12</code>) when working in a separate Sequencer Scene.</li>
+</ul>
+<hr />
+<h2 id="references">References</h2>
+<ul>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.blender.org/manual/en/latest/render/output/animation.html">Blender Manual — Rendering Animations</a></li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.blender.org/manual/en/latest/render/output/properties/output.html">Blender Manual — Output Panel &amp; FFmpeg Encoding</a></li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.blender.org/manual/en/latest/video_editing/index.html">Blender Manual — Video Editing &amp; Video Sequencer</a></li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.blender.org/manual/en/latest/editors/timeline.html">Blender Manual — Timeline Editor</a></li>
+</ul>
+
+    </div>
+    
+    <aside class="mt-10 border-t border-line pt-5">
+      <p class="mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">More in Technology</p>
+      <ul class="m-0 mt-2 list-none p-0">
+        
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="https://whs.hk/technology/motorola-signature-27/">Motorola Signature 27: Specs, Pricing, and Why Its GrapheneOS and 7,000 mAh Push Matters</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="https://whs.hk/technology/debian-fix-date-time/">How to Fix Debian System Date and Time When It Is a Few Days Behind</a></li>
+          
+        
+          
+          <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="https://whs.hk/technology/aws-local-zone-istanbul/">Get started with the AWS Local Zone in Istanbul</a></li>
+          
+        
+        <li class="my-2"><a class="font-semibold underline-offset-[0.16em]" href="/technology/">All Technology</a></li>
+      </ul>
+    </aside>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer border-t border-line bg-soft">
+    <div class="site-footer-inner site-footer-grid mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
+      <div class="site-footer-brand-col">
+        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
+          <span class="flex text-accent" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
+          </span>
+          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
+        </a>
+        <p class="site-footer-blurb">Independent digital publication and interactive study library—uniting browser-based editions for geometry, languages, music, and horology with essays on AI, society, and cinema.</p>
+        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+      </div>
+
+      
+      
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Interactive Learning">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Interactive Learning</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/japanese-n5/">Japanese N5</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/korean/">Korean 50</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid’s Element</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/classical-music/">Classical Music</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/watch-movement/">Watch Movement</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/mahjong-efficiency/">Mahjong Efficiency</a>
+        
+      </nav>
+      
+      
+      
+      
+      
+      
+      
+      
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Editorial Desks">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Editorial Desks</p>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/essays/">Society &amp; Ideas</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/screen/">Drama &amp; Pop</a>
+        
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
+        
+      </nav>
+
+      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Publication">
+        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Publication</p>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About WHS</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/privacy/" >Privacy Policy</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/atom.xml">Atom Feed</a>
+        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".nav-dropdown"));
+      var mobileNav = document.querySelector(".mobile-nav");
+      var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      function closeAllExcept(keep) {
+        dropdowns.forEach(function (d) {
+          if (d !== keep) d.removeAttribute("open");
+        });
+      }
+
+      dropdowns.forEach(function (dd) {
+        var timer = null;
+        dd.addEventListener("toggle", function () {
+          if (dd.open) closeAllExcept(dd);
+        });
+        if (canHover) {
+          dd.addEventListener("mouseenter", function () {
+            if (timer) { clearTimeout(timer); timer = null; }
+            closeAllExcept(dd);
+            dd.setAttribute("open", "");
+          });
+          dd.addEventListener("mouseleave", function () {
+            timer = setTimeout(function () {
+              dd.removeAttribute("open");
+            }, 140);
+          });
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        dropdowns.forEach(function (dd) {
+          if (dd.open && !dd.contains(e.target)) dd.removeAttribute("open");
+        });
+        if (mobileNav && mobileNav.open && !mobileNav.contains(e.target)) {
+          mobileNav.removeAttribute("open");
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllExcept(null);
+          if (mobileNav && mobileNav.open) mobileNav.removeAttribute("open");
+        }
+      });
+    })();
+  </script>
+  
+<script>
+  (function () {
+    var links = document.querySelectorAll("nav[aria-label='On this page'] a");
+    if (!links.length) return;
+    var heads = [];
+    links.forEach(function (link) {
+      var id = link.getAttribute("href").slice(1);
+      var el = document.getElementById(id);
+      if (el) heads.push(el);
+    });
+    if (!heads.length || !("IntersectionObserver" in window)) return;
+    var active = null;
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        active = entry.target.id;
+        links.forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("href") === "#" + active);
+        });
+      });
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    heads.forEach(function (el) { obs.observe(el); });
+  })();
+
+  (function () {
+    var imgs = document.querySelectorAll(".prose img");
+    if (!imgs.length) return;
+    var overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Zoomed image");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:9999;background:rgba(12,10,18,0.92);align-items:center;justify-content:center;padding:1.5rem;cursor:zoom-out;";
+    var zoomImg = document.createElement("img");
+    zoomImg.style.cssText = "max-width:96vw;max-height:94vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,0.6);object-fit:contain;";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.setAttribute("aria-label", "Close zoomed image");
+    closeBtn.style.cssText = "position:fixed;top:1rem;right:1.25rem;background:rgba(255,255,255,0.14);color:#fff;border:0;border-radius:9999px;width:2.5rem;height:2.5rem;font-size:1.5rem;line-height:1;cursor:pointer;";
+    overlay.appendChild(zoomImg);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    function close() {
+      overlay.style.display = "none";
+      zoomImg.removeAttribute("src");
+    }
+    overlay.addEventListener("click", close);
+    closeBtn.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.style.display === "flex") close();
+    });
+    imgs.forEach(function (img) {
+      img.style.cursor = "zoom-in";
+      img.title = "Click to zoom";
+      img.addEventListener("click", function () {
+        zoomImg.src = img.src;
+        zoomImg.alt = img.alt || "";
+        overlay.style.display = "flex";
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
