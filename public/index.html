@@ -4,1341 +4,523 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
-  
-  <title>WHS</title>
-  <meta name="description" content="An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema.">
-  <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="WHS">
-  <meta property="og:description" content="An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema.">
+  <title>WHS Lab — Local AI Inference, Generative Media &amp; Linux GPU Engineering</title>
+  <meta name="description" content="Practical systems engineering guides, memory benchmarks, and reproducible Linux workflows for local LLM inference, self-hosted generative media, and MCP coding agents.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="WHS Lab">
+  <meta property="og:description" content="Practical systems engineering guides, memory benchmarks, and reproducible Linux workflows for local LLM inference, self-hosted generative media, and MCP coding agents.">
   <meta property="og:type" content="website">
   
   <link rel="canonical" href="https://whs.hk/">
   <meta property="og:url" content="https://whs.hk/">
   
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/atom+xml" title="WHS Atom Feed" href="/atom.xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/enhance.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
   
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
   
   
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+KR:wght@500;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "WHS Lab",
+  "url": "https://whs.hk/",
+  "description": "Practical systems engineering guides, memory benchmarks, and reproducible Linux workflows for local LLM inference, self-hosted generative media, and MCP coding agents.",
+  "publisher": {
+    "@type": "Person",
+    "name": "Wong Heung Sang",
+    "jobTitle": "Systems & Local AI Engineer",
+    "url": "https://whs.hk/about/"
+  }
+}
+</script>
 
 </head>
-<body class="m-0 bg-canvas font-sans text-[1.0625rem] leading-[1.75] text-ink antialiased">
-  <a class="absolute top-[-4rem] left-4 z-30 rounded-lg bg-accent px-3 py-2 text-white no-underline focus:top-3" href="#content">Skip to content</a>
-  <header class="site-header sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-lg">
-    <div class="site-header-inner mx-auto flex w-[min(76rem,calc(100%-1.5rem))] items-center justify-between gap-4 sm:w-[min(76rem,calc(100%-2.5rem))]">
-      <a class="brand-link flex shrink-0 items-center gap-2 text-inherit no-underline" href="/">
-        <span class="flex text-accent" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
-        </span>
-        <strong class="text-base tracking-[-0.03em]">WHS</strong>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
       </a>
 
-      <nav class="site-nav-desktop" aria-label="Primary sections">
-        <a class="site-nav-link shrink-0 text-muted no-underline" href="/" aria-current="page">Home</a>
+      <nav class="desktop-nav" aria-label="Primary sections">
         
-          
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-            
-            
-          
-          <details class="nav-dropdown" data-nav-group="interactive">
-            <summary class="site-nav-link nav-dropdown-trigger text-muted">
-              <span>Interactive Learning</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-            </summary>
-            <div class="nav-dropdown-panel" role="group" aria-label="Interactive Learning">
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/cangjie-daily/">
-                  <span class="nav-dropdown-item-title">Cangjie Daily</span>
-                  <span class="nav-dropdown-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/japanese-n5/">
-                  <span class="nav-dropdown-item-title">Japanese N5</span>
-                  <span class="nav-dropdown-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/korean/">
-                  <span class="nav-dropdown-item-title">Korean 50</span>
-                  <span class="nav-dropdown-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/euclids-element/">
-                  <span class="nav-dropdown-item-title">Euclid’s Element</span>
-                  <span class="nav-dropdown-item-desc">64 interactive geometric proofs across Books I–III</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/classical-music/">
-                  <span class="nav-dropdown-item-title">Classical Music</span>
-                  <span class="nav-dropdown-item-desc">241 essential classical works across 7 eras with audio</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/watch-movement/">
-                  <span class="nav-dropdown-item-title">Watch Movement</span>
-                  <span class="nav-dropdown-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/mahjong-efficiency/">
-                  <span class="nav-dropdown-item-title">Mahjong Efficiency</span>
-                  <span class="nav-dropdown-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/imdb-top-250/">
-                  <span class="nav-dropdown-item-title">IMDb Top 250</span>
-                  <span class="nav-dropdown-item-desc">250 highest-rated films with decade analytics &amp; personal watchlist</span>
-                </a>
-              
-            </div>
-          </details>
         
-          
-          
-            
-            
-          
-            
-            
-          
-          <details class="nav-dropdown" data-nav-group="tech">
-            <summary class="site-nav-link nav-dropdown-trigger text-muted">
-              <span>Tech &amp; AI</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-            </summary>
-            <div class="nav-dropdown-panel" role="group" aria-label="Tech &amp; AI">
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/ai/">
-                  <span class="nav-dropdown-item-title">AI</span>
-                  <span class="nav-dropdown-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/technology/">
-                  <span class="nav-dropdown-item-title">Technology</span>
-                  <span class="nav-dropdown-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
-                </a>
-              
-            </div>
-          </details>
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
         
-          
-          
-            
-            
-          
-          <details class="nav-dropdown" data-nav-group="pocs">
-            <summary class="site-nav-link nav-dropdown-trigger text-muted">
-              <span>POCs</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-            </summary>
-            <div class="nav-dropdown-panel" role="group" aria-label="POCs">
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/agent-mesh/">
-                  <span class="nav-dropdown-item-title">NexusMCP Hub</span>
-                  <span class="nav-dropdown-item-desc">Unified MCP control plane for multi-agent memory profiles, skills &amp; local AI media</span>
-                </a>
-              
-            </div>
-          </details>
         
-          
-          
-            
-            
-          
-            
-            
-          
-          <details class="nav-dropdown" data-nav-group="essays">
-            <summary class="site-nav-link nav-dropdown-trigger text-muted">
-              <span>Essays &amp; Society</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-            </summary>
-            <div class="nav-dropdown-panel" role="group" aria-label="Essays &amp; Society">
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/psychology/">
-                  <span class="nav-dropdown-item-title">Psychology</span>
-                  <span class="nav-dropdown-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/essays/">
-                  <span class="nav-dropdown-item-title">Society &amp; Ideas</span>
-                  <span class="nav-dropdown-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
-                </a>
-              
-            </div>
-          </details>
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
         
-          
-          
-            
-            
-          
-            
-            
-          
-          <details class="nav-dropdown" data-nav-group="screen">
-            <summary class="site-nav-link nav-dropdown-trigger text-muted">
-              <span>Screen &amp; Culture</span>
-              <svg class="nav-chevron" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-            </summary>
-            <div class="nav-dropdown-panel is-right" role="group" aria-label="Screen &amp; Culture">
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/movies/">
-                  <span class="nav-dropdown-item-title">Movies</span>
-                  <span class="nav-dropdown-item-desc">Classic cinema history, director craft &amp; modern animation</span>
-                </a>
-              
-                
-                <a class="nav-dropdown-item no-underline" href="/screen/">
-                  <span class="nav-dropdown-item-title">Drama &amp; Pop</span>
-                  <span class="nav-dropdown-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
-                </a>
-              
-            </div>
-          </details>
         
-        <a class="site-nav-link shrink-0 text-muted no-underline" href="/about/" >About</a>
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
       </nav>
 
-      <details class="mobile-nav">
-        <summary class="mobile-nav-trigger" aria-label="Toggle navigation menu">
-          <span>Sections</span>
-          <svg class="nav-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6.25L8 10.25L12 6.25"/></svg>
-        </summary>
-        <nav class="mobile-nav-panel" aria-label="Mobile sections">
-          <div class="mobile-nav-inner">
-            <div class="mobile-nav-top">
-              <a class="mobile-nav-pill no-underline" href="/" aria-current="page">Home</a>
-              <a class="mobile-nav-pill no-underline" href="/about/" >About WHS</a>
-              <a class="mobile-nav-pill no-underline" href="/contact/" >Contact</a>
-            </div>
-            <div class="mobile-nav-groups">
-              
-              <div class="mobile-nav-group">
-                <p class="mobile-nav-heading">Interactive Learning</p>
-                <div class="mobile-nav-links">
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/cangjie-daily/">
-                      <span class="mobile-nav-item-title">Cangjie Daily</span>
-                      <span class="mobile-nav-item-desc">Daily Traditional Chinese decomposition drill &amp; 20,910-char lookup</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/japanese-n5/">
-                      <span class="mobile-nav-item-title">Japanese N5</span>
-                      <span class="mobile-nav-item-desc">10 structured JLPT N5 grammar lessons with audio</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/korean/">
-                      <span class="mobile-nav-item-title">Korean 50</span>
-                      <span class="mobile-nav-item-desc">50 interactive Korean lessons from Hangul to TOPIK I with audio</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/euclids-element/">
-                      <span class="mobile-nav-item-title">Euclid’s Element</span>
-                      <span class="mobile-nav-item-desc">64 interactive geometric proofs across Books I–III</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/classical-music/">
-                      <span class="mobile-nav-item-title">Classical Music</span>
-                      <span class="mobile-nav-item-desc">241 essential classical works across 7 eras with audio</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/watch-movement/">
-                      <span class="mobile-nav-item-title">Watch Movement</span>
-                      <span class="mobile-nav-item-desc">Real-time 3D Swiss lever mechanical watch caliber</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/mahjong-efficiency/">
-                      <span class="mobile-nav-item-title">Mahjong Efficiency</span>
-                      <span class="mobile-nav-item-desc">Interactive tile-efficiency theory, shanten &amp; ukeire lab, and drills</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/imdb-top-250/">
-                      <span class="mobile-nav-item-title">IMDb Top 250</span>
-                      <span class="mobile-nav-item-desc">250 highest-rated films with decade analytics &amp; personal watchlist</span>
-                    </a>
-                  
-                </div>
-              </div>
-              
-              <div class="mobile-nav-group">
-                <p class="mobile-nav-heading">Tech &amp; AI</p>
-                <div class="mobile-nav-links">
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/ai/">
-                      <span class="mobile-nav-item-title">AI</span>
-                      <span class="mobile-nav-item-desc">Local LLMs, open-weight video/image models &amp; inference benchmarks</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/technology/">
-                      <span class="mobile-nav-item-title">Technology</span>
-                      <span class="mobile-nav-item-desc">Cloud infrastructure, Linux systems &amp; hardware reviews</span>
-                    </a>
-                  
-                </div>
-              </div>
-              
-              <div class="mobile-nav-group">
-                <p class="mobile-nav-heading">POCs</p>
-                <div class="mobile-nav-links">
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/agent-mesh/">
-                      <span class="mobile-nav-item-title">NexusMCP Hub</span>
-                      <span class="mobile-nav-item-desc">Unified MCP control plane for multi-agent memory profiles, skills &amp; local AI media</span>
-                    </a>
-                  
-                </div>
-              </div>
-              
-              <div class="mobile-nav-group">
-                <p class="mobile-nav-heading">Essays &amp; Society</p>
-                <div class="mobile-nav-links">
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/psychology/">
-                      <span class="mobile-nav-item-title">Psychology</span>
-                      <span class="mobile-nav-item-desc">Personality science, psychometrics &amp; interpersonal dynamics</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/essays/">
-                      <span class="mobile-nav-item-title">Society &amp; Ideas</span>
-                      <span class="mobile-nav-item-desc">Classical philosophy, economic history &amp; Hong Kong urban life</span>
-                    </a>
-                  
-                </div>
-              </div>
-              
-              <div class="mobile-nav-group">
-                <p class="mobile-nav-heading">Screen &amp; Culture</p>
-                <div class="mobile-nav-links">
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/movies/">
-                      <span class="mobile-nav-item-title">Movies</span>
-                      <span class="mobile-nav-item-desc">Classic cinema history, director craft &amp; modern animation</span>
-                    </a>
-                  
-                    
-                    <a class="mobile-nav-item no-underline" href="/screen/">
-                      <span class="mobile-nav-item-title">Drama &amp; Pop</span>
-                      <span class="mobile-nav-item-desc">East Asian series, production design &amp; contemporary pop studies</span>
-                    </a>
-                  
-                </div>
-              </div>
-              
-            </div>
-          </div>
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
         </nav>
       </details>
     </div>
   </header>
-  <main id="content">
+
+  <main id="main-content">
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="mx-auto mt-6 grid w-[min(76rem,calc(100%-1.5rem))] grid-cols-1 items-start gap-10 sm:w-[min(76rem,calc(100%-2.5rem))] lg:grid-cols-[minmax(0,1fr)_19.5rem]">
-  <div>
-    <h1 class="sr-only">WHS</h1>
-    
-      
-      
-      
-<a class="story story-lead group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/enfj-career-research/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/enfj-career-research/hero.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-2 px-6 py-5">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a] text-[0.78rem]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[clamp(1.7rem,3.2vw,2.65rem)] max-w-[26ch]">ENFJ Career Research: What Empirical Studies Say About Work, Leadership, and Fit</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted story-desc-lead mt-0.5 max-w-[38rem]">A research-grounded look at ENFJ career patterns: MBTI self-selection ratios, Holland RIASEC vocational codes, Big Five predictors of leadership and earnings, and burnout risks.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-      
-      <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-6">
-        
-          
-        
-          
-            
-            
-<a class="story story-card group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/kanji-of-the-year-2026/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/kanji-of-the-year-2026/hero.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Japan&#39;s 2026 Kanji of the Year: Why &#39;Arashi&#39; (嵐) Defined a Tumultuous Year</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An in-depth look at 嵐 (arashi, &#39;storm&#39;), Japan&#39;s 2026 Kanji of the Year—covering the farewell of pop group Arashi, severe weather, cyber leaks, inflation, and the full top-10 vote breakdown.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-          
-        
-          
-            
-            
-<a class="story story-card group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/save-ai-tokens-blender/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/save-ai-tokens-blender/hero.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Save AI Tokens and Video Credits Using Blender Pre-Visualization</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Stop burning AI video credits and LLM tokens on trial-and-error prompts. Use Blender gray-box blockouts, lean bpy scene scripts, and draft viewport passes to lock camera motion on the first try.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-          
-        
-          
-            
-            
-<a class="story story-card group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/technology/blender-generate-movie/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/blender-generate-movie/04-blender-video-editing-workspace.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Use Blender to Generate a Movie: Step-by-Step Guide</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
-          
-        
+<section class="home-hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Independent Systems Engineering Publication · Hong Kong</p>
+        <h1 class="hero-title">Reproducible Local AI, Quantized Media Pipelines &amp; Linux GPU Infrastructure</h1>
+        <p class="hero-deck">
+          In-depth engineering guides, memory-bandwidth calculations, and failure-mode postmortems for running open-weight LLMs, C/C++ diffusion runtimes, and Model Context Protocol (MCP) coding agents on consumer and workstation hardware.
+        </p>
       </div>
+
+      <aside class="lab-card" aria-label="Author and Hardware Testbed">
+        <div class="lab-card-head">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h2>Wong Heung Sang</h2>
+            <p class="lab-card-role">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>
+          Every benchmark, systemd unit, and quantization table on WHS Lab is verified hands-on across headless Debian 13 (Trixie) CUDA/Vulkan nodes and unified-memory workstations—without cloud API lock-in or vendor sponsorship.
+        </p>
+        <div class="lab-links">
+          <a href="/about/">Hardware Testbed &amp; Bio →</a>
+          <a href="/editorial-policy/">Testing Methodology →</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pillars-grid" aria-label="Core technical desks">
       
-    
+      
+      <a class="pillar-box" href="/local-llms/">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.25rem;">Inference &amp; Quantization</span>
+          <h3>Local LLMs</h3>
+          <p>llama.cpp internals, GGUF quantization trade-offs, KV-cache memory math, MoE offloading, and production local serving.</p>
+        </div>
+        <span class="pillar-foot">6 Engineering Guides →</span>
+      </a>
+      
+      
+      <a class="pillar-box" href="/generative-media/">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.25rem;">Diffusion &amp; 3D Pipelines</span>
+          <h3>Generative Media</h3>
+          <p>stable-diffusion.cpp memory tuning, quantized DiT workflows, LoRA consistency, Blender camera pre-vis, and FFmpeg mastering.</p>
+        </div>
+        <span class="pillar-foot">6 Engineering Guides →</span>
+      </a>
+      
+      
+      <a class="pillar-box" href="/agent-systems/">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.25rem;">MCP &amp; Developer Workflows</span>
+          <h3>Agent Systems</h3>
+          <p>Model Context Protocol servers, sandboxed tool execution, local SQLite vector retrieval, and Git worktree automation.</p>
+        </div>
+        <span class="pillar-foot">6 Engineering Guides →</span>
+      </a>
+      
+      
+      <a class="pillar-box" href="/linux-gpu/">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.25rem;">Self-Hosted Infrastructure</span>
+          <h3>Linux &amp; GPU</h3>
+          <p>Headless Debian GPU nodes, CUDA vs. Vulkan vs. ROCm benchmarks, PCIe bandwidth bottlenecks, and 24/7 thermal/power tuning.</p>
+        </div>
+        <span class="pillar-foot">6 Engineering Guides →</span>
+      </a>
+      
+    </div>
   </div>
-  
-  <aside class="latest-rail static lg:sticky" aria-label="Latest">
-    <p class="latest-heading mb-3 text-xs font-bold tracking-[0.08em] text-muted uppercase">Latest</p>
-    <ol class="m-0 list-none p-0">
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/psychology/enfj-career-research/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-          <strong>ENFJ Career Research: What Empirical Studies Say About Work, Leadership, and Fit</strong>
-          
-  
+</section>
 
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/essays/kanji-of-the-year-2026/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-          <strong>Japan&#39;s 2026 Kanji of the Year: Why &#39;Arashi&#39; (嵐) Defined a Tumultuous Year</strong>
-          
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/ai/save-ai-tokens-blender/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-          <strong>How to Save AI Tokens and Video Credits Using Blender Pre-Visualization</strong>
-          
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/technology/blender-generate-movie/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-          <strong>How to Use Blender to Generate a Movie: Step-by-Step Guide</strong>
-          
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/essays/anki-decks-learn-japanese/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-          <strong>The Best Anki Decks to Learn Japanese: From Zero to Sentence Mining</strong>
-          
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/essays/youtube-channels-learn-japanese/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-          <strong>The Best YouTube Channels to Learn Japanese: From Zero to Natural Immersion</strong>
-          
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      <li class="latest-entry">
-        <a class="latest-item flex flex-col gap-1 text-inherit no-underline [&_strong]:text-base [&_strong]:leading-snug [&_strong]:tracking-[-0.02em] hover:[&_strong]:text-accent-dark" href="https://whs.hk/ai/muse-from-meta-hong-kong/">
-          <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-          <strong>Meta&#39;s Muse AI Agent Launches in Hong Kong</strong>
-          
-  
-
-
-<time datetime="2026-12-14">Dec 14, 2026</time>
-
-
-        </a>
-      </li>
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-    </ol>
+<div class="container">
+  <aside class="tool-callout" aria-label="Interactive VRAM Calculator">
+    <div>
+      <span class="eyebrow">Interactive Engineering Utility + Technical Reference</span>
+      <h2>Local LLM VRAM, KV-Cache &amp; Memory Bandwidth Calculator</h2>
+      <p>
+        Calculate exact GPU memory footprint across GGUF quantizations (Q4_K_M, IQ4_XS, Q6_K, Q8_0), GQA KV-cache compression, and context lengths up to 128K—paired with full derivation formulas and token/s bandwidth estimates.
+      </p>
+    </div>
+    <a class="btn-primary" href="/vram-calculator/">Open VRAM Calculator →</a>
   </aside>
+
   
-</div>
-
-
-<section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="editions-shelf-heading">
-  <div class="editions-shelf">
-    <div class="editions-shelf-intro">
+  
+  
+  <section class="section-block" aria-labelledby="heading-local-llms">
+    <div class="section-head">
       <div>
-        <p class="euclid-eyebrow">Interactive Library</p>
-        <h2 id="editions-shelf-heading" class="editions-shelf-title">Interactive Editions</h2>
-        <p class="editions-shelf-deck">Classical texts, audio grammar books, 3D horology, game theory, and daily drills built for active study — decompose Traditional Chinese characters, listen to Japanese N5 and Korean 50 lessons, inspect a mechanical watch movement, explore Mahjong tile efficiency, or trace Euclidean proofs.</p>
+        <span class="eyebrow" style="margin-bottom:0.2rem;">Inference &amp; Quantization</span>
+        <h2 id="heading-local-llms" class="section-title">
+          <a href="/local-llms/">Local LLMs</a>
+        </h2>
       </div>
-      <p class="editions-shelf-meta">8 Editions · Free in Browser</p>
+      <a style="font-size:0.9rem;font-weight:600;text-decoration:none;" href="/local-llms/">View all 6 guides in Local LLMs →</a>
     </div>
-
-    
-    <div class="euclid-home-card cj-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">倉頡五代 · Daily 10</span>
-          <span class="euclid-home-plate-count">26 Keys · 20,910 Chars</span>
-        </div>
-        <div class="cj-home-plate">
-          <div class="cj-home-glyph-box">
-            <span class="cj-home-glyph" lang="zh-Hant">倉</span>
-            <span class="cj-home-chop" lang="zh-Hant">日課</span>
-          </div>
-          <div class="cj-home-keys">
-            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">人</span><kbd>O</kbd></span>
-            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">戈</span><kbd>I</kbd></span>
-            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">日</span><kbd>A</kbd></span>
-            <span class="cj-home-keycap"><span class="cj-home-keycap-rad" lang="zh-Hant">口</span><kbd>R</kbd></span>
-          </div>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Daily Drill</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/cangjie-daily/">Cangjie Daily</a>
-        </h3>
-        <p class="euclid-home-desc">Ten Cangjie 5 characters a day from Rime 五倉世紀, with radical hints and full code lookup.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/cangjie-daily/radicals/">Radicals</a>
-            <a class="euclid-home-chip" href="/cangjie-daily/dictionary/">Lookup</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Practice →</span>
-        </div>
-      </div>
+    <div class="cards-grid cards-grid-3">
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
     </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">JLPT N5 · 10 Lessons</span>
-          <span class="euclid-home-plate-count">Audio Included</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji" lang="ja">日本語 N5</span>
-          <span class="jp-home-sub" lang="ja">AはBです · 〜ます · 〜て形</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Audio Grammar Book</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/japanese-n5/">Japanese N5</a>
-        </h3>
-        <p class="euclid-home-desc">Ten essential JLPT N5 grammar lessons with verified examples, mini dialogues, and generated Japanese audio.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/japanese-n5/lesson-01/">Lesson 1</a>
-            <a class="euclid-home-chip" href="/japanese-n5/lesson-08/">Te-form</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Study →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">TOPIK I · 50 Lessons</span>
-          <span class="euclid-home-plate-count">Audio &amp; Drills</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji" lang="ko">한국어 50</span>
-          <span class="jp-home-sub" lang="ko">한글 · 받침 · -아요/어요</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Audio Course</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/korean/">Korean 50</a>
-        </h3>
-        <p class="euclid-home-desc">Fifty structured lessons from Hangul &amp; batchim to honorifics, with native Korean audio and interactive quizzes.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/korean/lesson-01/">Hangul</a>
-            <a class="euclid-home-chip" href="/korean/lesson-12/">-아요/어요</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Study →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">Plate I.1</span>
-          <span class="euclid-home-plate-count">Books I–III · 64 Props</span>
-        </div>
-        <div class="euclid-home-diagram">
-          <svg class="euclid-thumb-svg" viewBox="0 0 1151.2 817.87" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g class="euclid-g-curves" fill="none" stroke-width="1.89"><circle class="euclid-mark circ" data-id="circ-bcd" cx="408.93" cy="408.93" r="333.33"/><circle class="euclid-mark circ" data-id="circ-ace" cx="742.27" cy="408.93" r="333.33"/></g><g class="euclid-g-segs" stroke-width="2.43" stroke-linecap="round"><line class="euclid-mark seg" data-id="ab" x1="408.93" y1="408.93" x2="742.27" y2="408.93"/><line class="euclid-mark seg" data-id="ac" x1="408.93" y1="408.93" x2="575.6" y2="120.26"/><line class="euclid-mark seg" data-id="bc" x1="742.27" y1="408.93" x2="575.6" y2="120.26"/></g><g class="euclid-g-dots"><circle class="euclid-mark dot" data-id="A" cx="408.93" cy="408.93" r="5.38"/><circle class="euclid-mark dot" data-id="B" cx="742.27" cy="408.93" r="5.38"/><circle class="euclid-mark dot" data-id="C" cx="575.6" cy="120.26" r="5.38"/></g></svg>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Edition</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/euclids-element/">Euclid’s Element</a>
-        </h3>
-        <p class="euclid-home-desc">Classical geometric proofs paired with interactive plates, citations, and postulates.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/euclids-element/book-1/proposition-1/">Prop. I.1</a>
-            <a class="euclid-home-chip" href="/euclids-element/book-1/proposition-47/">I.47</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Explore →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">7 Eras · 241 Works</span>
-          <span class="euclid-home-plate-count">Real Recordings</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji">𝄞 Classical</span>
-          <span class="jp-home-sub">Medieval → Contemporary · Audio Clips</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Music Archive</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/classical-music/">Classical Music</a>
-        </h3>
-        <p class="euclid-home-desc">Explore 241 essential classical works across all eras with verified public-domain audio samples.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/classical-music/">Browse 241</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Listen →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">Calibre WHS-6497</span>
-          <span class="euclid-home-plate-count">Three.js 3D</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji">⚙ Horology</span>
-          <span class="jp-home-sub">Going Train · Swiss Lever · Balance Wheel</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive 3D Simulation</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/watch-movement/">Watch Movement</a>
-        </h3>
-        <p class="euclid-home-desc">Real-time 3D mechanical watch caliber with exact gear ratios, escapement kinematics, and exploded view.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/watch-movement/">Launch 3D</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Inspect →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">牌効率 · 5-Block Theory</span>
-          <span class="euclid-home-plate-count">Live Shanten Lab</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji">🀄 Mahjong</span>
-          <span class="jp-home-sub">Wait Shapes · Ukeire Math · 10 Drills</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Game Theory</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/mahjong-efficiency/">Mahjong Efficiency</a>
-        </h3>
-        <p class="euclid-home-desc">Learn 5-block theory, wait shapes, and shanten &amp; ukeire math with a live hand analyzer and guided drills.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/mahjong-efficiency/">Start Lesson</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Practice →</span>
-        </div>
-      </div>
-    </div>
-    
-
-    
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">1921–2020s · 250 Films</span>
-          <span class="euclid-home-plate-count">Watchlist Tracker</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji">🎬 Top 250</span>
-          <span class="jp-home-sub">Decade Analytics · Directors · Watchlist</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">Interactive Cinema Archive</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/imdb-top-250/">IMDb Top 250</a>
-        </h3>
-        <p class="euclid-home-desc">Explore all 250 highest-rated films in cinema history with decade analytics, director filters, and a personal watchlist.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/imdb-top-250/">Explore 250</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Browse →</span>
-        </div>
-      </div>
-    </div>
-    
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
   </div>
-</section>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-<section class="editions-shelf-wrap mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]" aria-labelledby="pocs-shelf-heading">
-  <div class="editions-shelf">
-    <div class="editions-shelf-intro">
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama-server · systemd · Nginx</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</a>
+    </h3>
+    <p class="card-desc">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-02">Dec  2, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · CUDA / Vulkan</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/debugging-local-llm-oom-nan-token-loops/">Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops</a>
+    </h3>
+    <p class="card-desc">A postmortem field manual for triaging sudden prefill OOM crashes, FP16/Vulkan NaN logit explosions, Jinja double-BOS repetition loops, and silent GGUF mmap corruption.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-29">Nov 29, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+      
+      
+    </div>
+  </section>
+  
+  
+  
+  
+  <section class="section-block" aria-labelledby="heading-generative-media">
+    <div class="section-head">
       <div>
-        <p class="euclid-eyebrow">Engineering &amp; AI Prototypes</p>
-        <h2 id="pocs-shelf-heading" class="editions-shelf-title">Proofs of Concept</h2>
-        <p class="editions-shelf-deck">Experimental system architectures and interactive control-plane dashboards—testing local-first AI orchestration, shared agent memory, and pooled GPU media pipelines.</p>
+        <span class="eyebrow" style="margin-bottom:0.2rem;">Diffusion &amp; 3D Pipelines</span>
+        <h2 id="heading-generative-media" class="section-title">
+          <a href="/generative-media/">Generative Media</a>
+        </h2>
       </div>
-      <p class="editions-shelf-meta">1 Active POC</p>
+      <a style="font-size:0.9rem;font-weight:600;text-decoration:none;" href="/generative-media/">View all 6 guides in Generative Media →</a>
     </div>
-
-    <div class="euclid-home-card">
-      <div class="euclid-home-stage" aria-hidden="true">
-        <div class="euclid-home-stage-meta">
-          <span class="euclid-home-plate-tag">MCP Control Plane · v0.1 POC</span>
-          <span class="euclid-home-plate-count">4 UI Mockups</span>
-        </div>
-        <div class="jp-home-plate">
-          <span class="jp-home-kanji">🕸️ NexusMCP</span>
-          <span class="jp-home-sub">Agent Mesh · Memory Profiles · Local AI Pool</span>
-        </div>
-      </div>
-      <div class="euclid-home-body">
-        <span class="euclid-eyebrow">AI Infrastructure POC</span>
-        <h3 class="euclid-home-title">
-          <a class="euclid-home-main-link" href="/agent-mesh/">NexusMCP Control Plane</a>
-        </h3>
-        <p class="euclid-home-desc">Architecture &amp; dashboard mockups for connecting all AI agents via MCP, switching isolated memory profiles, mounting shared skills, and pooling local image, video &amp; GPU resources.</p>
-        <div class="euclid-home-foot">
-          <div class="euclid-home-quick">
-            <a class="euclid-home-chip" href="/agent-mesh/">View Mockups</a>
-          </div>
-          <span class="euclid-home-cta" aria-hidden="true">Explore →</span>
-        </div>
-      </div>
+    <div class="cards-grid cards-grid-3">
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · GGUF · CUDA/Vulkan</span>
+      
     </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Surviving 12 GB–16 GB VRAM in stable-diffusion.cpp: Tiled VAE Decoding, Text-Encoder Offloading, and Flash Diffusion</a>
+    </h3>
+    <p class="card-desc">A byte-level memory budget guide for running 12B–14B quantized Diffusion Transformers on 12 GB and 16 GB Linux GPUs using --clip-on-cpu, --diffusion-fa, and --vae-tiling without seam artifacts.</p>
   </div>
-</section>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-
-
-<div class="site-bands mx-auto mb-16 w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
-  
-  
-  
-  
-  
-  <section class="site-band" aria-label="AI">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/ai/">AI</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/ai/">See all (13) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/save-ai-tokens-blender/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/save-ai-tokens-blender/hero.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Save AI Tokens and Video Credits Using Blender Pre-Visualization</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Stop burning AI video credits and LLM tokens on trial-and-error prompts. Use Blender gray-box blockouts, lean bpy scene scripts, and draft viewport passes to lock camera motion on the first try.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/muse-from-meta-hong-kong/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/muse-from-meta-hong-kong/hero-hk-muse.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Meta&#39;s Muse AI Agent Launches in Hong Kong</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Meta&#39;s personal AI agent Muse is now available in Hong Kong without a VPN, integrating with eight local platforms including OpenRice, HKMovie, KeeTa, and Klook alongside Cantonese support.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-14">Dec 14, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>3 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/sdcpp-ideogram-4-6-dev/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/sdcpp-ideogram-4-6-dev/04-ideogram-46-dev-model-card.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Run Ideogram 4.6 dev locally with stable-diffusion.cpp</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide from downloading stable-diffusion.cpp (master-1218-1f84309) on GitHub to running Ideogram 4.6 dev locally with GGUF, INT8 ConvRot, or FP8 weights for text-to-image generation and reference-image editing.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
       
-  
-
-
-<time datetime="2026-12-10">Dec 10, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>5 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/local-video-generation-models-comparison/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/local-video-generation-models-comparison/hero.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Comparing Local Open-Weight Video Generation Models (2026)</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Side-by-side comparison of open-weight video generation models you can run locally in 2026—covering Wan 2.2, LTX-2.5, MiniMax-H3, HunyuanVideo 1.5, Kandinsky 5.0, LongCat-Video, SkyReels, Magi-1, CogVideoX 1.5, Mochi 1, and Step-Video.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+      <span class="stack-tag">ggml · Flux / Wan DiT · GGUF Q4_K–Q8_0</span>
       
-  
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">Quantizing Diffusion Transformers (DiT) to GGUF: Where 4-Bit Weights Hold Up and Where Typography Breaks</a>
+    </h3>
+    <p class="card-desc">An empirical layer-sensitivity study comparing BF16, Q8_0, Q5_K, and Q4_K GGUF checkpoints across modern flow-matching image and video DiTs—covering AdaLN timestep modulation drift, kerning collapse, and mixed-precision tensor rules.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-10">Dec 10, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-
-<time datetime="2026-12-09">Dec 09, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>8 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/antigravity-app-setup-mcp/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/antigravity-app-setup-mcp/01-customizations-installed.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Set Up MCP Servers in the Google Antigravity App</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide to adding, configuring, authenticating, and managing Model Context Protocol (MCP) servers in the Google Antigravity desktop app, with real UI screenshots and mcp_config.json examples.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-08">Dec 08, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/ai/llamacpp-qwen4/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/llamacpp-qwen4/05-terminal-llamacpp-install.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="ai">AI</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Run Qwen 4 locally with llama.cpp</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide from downloading a Qwen4-compatible llama.cpp build (b12977) on GitHub to downloading and running ggml-org/Qwen4-35B-A3B-GGUF with MTP speculative decoding and vision support.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">Blender 4.3 CLI · OpenEXR · Structure DiT</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/blender-previs-camera-depth-control-diffusion/">Deterministic Shot Blocking with Blender Workbench Passes to Eliminate Generative Video Prompt Drift</a>
+    </h3>
+    <p class="card-desc">Case study on replacing generative camera-prompt guesswork with 2-second headless Blender 4.x Mist/Z-depth and silhouette passes to cut local GPU video retries by 80%.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-07">Dec  7, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · Safetensors LoRA</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/character-consistency-lora-weight-stacking-pitfalls/">Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines</a>
+    </h3>
+    <p class="card-desc">A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-04">Dec  4, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-<time datetime="2026-12-07">Dec 07, 2026</time>
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">sd-cli · GNU Make · jq · exiftool</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/reproducible-headless-batch-rendering-sd-cli/">Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles</a>
+    </h3>
+    <p class="card-desc">A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-01">Dec  1, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">FFmpeg 7.1 · libzimg (zscale) · SVT-AV1 / FFV1</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/ffmpeg-color-space-temporal-mastering-local-video/">Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering</a>
+    </h3>
+    <p class="card-desc">A broadcast-grade FFmpeg reference for encoding raw sRGB diffusion PNG sequences without BT.601 luma/chroma shifts, avoiding optical-flow morph ghosting, and mastering 10-bit AV1, H.264, and archival FFV1.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-28">Nov 28, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
 
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
       
     </div>
   </section>
@@ -1346,211 +528,167 @@
   
   
   
-  
-  
-  
-  <section class="site-band" aria-label="Movies">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/movies/">Movies</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/movies/">See all (8) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <section class="section-block" aria-labelledby="heading-agent-systems">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.2rem;">MCP &amp; Developer Workflows</span>
+        <h2 id="heading-agent-systems" class="section-title">
+          <a href="/agent-systems/">Agent Systems</a>
+        </h2>
+      </div>
+      <a style="font-size:0.9rem;font-weight:600;text-decoration:none;" href="/agent-systems/">View all 6 guides in Agent Systems →</a>
+    </div>
+    <div class="cards-grid cards-grid-3">
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/city-lights/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/city-lights/poster-1931.jpg" style="object-position: center 20%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">City Lights (1931): Charlie Chaplin&#39;s Silent Masterpiece in the Age of Sound</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How Charlie Chaplin defied Hollywood&#39;s transition to talkies with City Lights—combining pantomime, a synchronized original score, and one of the most moving endings in cinema history.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/bicycle-thieves/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/bicycle-thieves/father-and-son.jpg" style="object-position: center 20%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Bicycle Thieves (1948): Vittorio De Sica&#39;s Neorealist Masterpiece on Postwar Rome</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How Vittorio De Sica and Cesare Zavattini cast non-professional actors on the streets of Rome to create Ladri di biciclette—a landmark of Italian neorealism and world cinema.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
       
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>5 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/the-matrix/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/the-matrix/rooftop-bullet-time.jpg" style="object-position: center 35%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">The Matrix (1999): Bullet Time, Wire-Fu, and the Philosophy of Simulated Reality</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How the Wachowskis blended Hong Kong martial arts, cyberpunk philosophy, green-tinted cinematography, and 120-camera bullet time into a landmark of modern science fiction.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>5 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+      <span class="stack-tag">llama.cpp · GBNF · OpenAI Tool API · Python 3.13</span>
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/its-a-wonderful-life/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/its-a-wonderful-life/poster-1946.jpg" style="object-position: center 20%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">It&#39;s a Wonderful Life (1946): How a Box-Office Disappointment Became Cinema&#39;s Greatest Holiday Classic</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">The story behind Frank Capra&#39;s 1946 masterpiece starring James Stewart and Donna Reed—from its origins as a self-published Christmas card and summer snowmaking to its 1974 copyright lapse and enduring legacy.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">Why Local Models Fail at Multi-Step Tool Calling: GBNF Grammar Constraints, Context Rot, and Loop Breakers</a>
+    </h3>
+    <p class="card-desc">A debugging postmortem on 1,200 multi-step local coding-agent trajectories—fixing broken JSON escapes, KV-cache quantization drift, context rot, and infinite tool-retry loops on llama-server.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
       
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/james-stewart/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/james-stewart/james-stewart-portrait.jpg" style="object-position: center 20%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">James Stewart: America&#39;s Everyman, War Hero, and Hollywood Icon</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Exploring the life, military service, and unforgettable filmography of James Stewart (1908–1997), from Frank Capra&#39;s idealist to Alfred Hitchcock&#39;s brooding everyman.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/movies/michael-caine-obituary/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/michael-caine/michael-caine-2012.jpg" style="object-position: center 22%;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="movies">Movies</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Sir Michael Caine, Screen Legend of British and World Cinema, Dies at 93</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Remembering the life, eight-decade career, and enduring cultural legacy of Sir Michael Caine (1933–2026).</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
       
-  
-
-
-<time datetime="2026-12-01">Dec 01, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>3 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
       
-        
       
-        
+      <span class="stack-tag">Git Worktrees · flock · uv · sccache</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</a>
+    </h3>
+    <p class="card-desc">A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">SQLite-vec · Tree-sitter · FTS5 · llama.cpp</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</a>
+    </h3>
+    <p class="card-desc">Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Bubblewrap · Linux Namespaces · AppArmor</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Sandboxing Local Coding Agents on Linux with Bubblewrap (bwrap), Read-Only Bind Mounts, and Network Isolation</a>
+    </h3>
+    <p class="card-desc">A Linux security runbook for containing MCP shell and test-runner tools inside unprivileged user, mount, PID, and network namespaces without root Docker daemons.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">MCP · Python 3.13 · JSON Schema</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/designing-token-efficient-deterministic-mcp-tools/">Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts</a>
+    </h3>
+    <p class="card-desc">Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">MCP 2025-03-26 · JSON-RPC 2.0 · Linux Pipes</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/mcp-transport-architecture-stdio-vs-streamable-http/">Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production</a>
+    </h3>
+    <p class="card-desc">A protocol and Linux systems breakdown of MCP JSON-RPC 2.0 wire framing, stdout pipe corruption, orphan process reaping, Streamable HTTP session lifecycles, and transport latency trade-offs.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-30">Nov 30, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+      
       
     </div>
   </section>
@@ -1558,906 +696,239 @@
   
   
   
-  
-  
-  
-  <section class="site-band" aria-label="Psychology">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/psychology/">Psychology</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/psychology/">See all (6) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  <section class="section-block" aria-labelledby="heading-linux-gpu">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.2rem;">Self-Hosted Infrastructure</span>
+        <h2 id="heading-linux-gpu" class="section-title">
+          <a href="/linux-gpu/">Linux &amp; GPU</a>
+        </h2>
+      </div>
+      <a style="font-size:0.9rem;font-weight:600;text-decoration:none;" href="/linux-gpu/">View all 6 guides in Linux &amp; GPU →</a>
+    </div>
+    <div class="cards-grid cards-grid-3">
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/enfj-career-research/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/enfj-career-research/hero.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">ENFJ Career Research: What Empirical Studies Say About Work, Leadership, and Fit</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">A research-grounded look at ENFJ career patterns: MBTI self-selection ratios, Holland RIASEC vocational codes, Big Five predictors of leadership and earnings, and burnout risks.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/covert-narcissist-mind-games/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/covert-narcissist-mind-games/hero-covert-narcissist-mind-games.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Covert Narcissist Mind Games: The Subtle Tactics Behind Hidden Control</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An independent, research-grounded guide to covert narcissist mind games—from DARVO, guilt-tripping, and silent treatment to triangulation, breadcrumbing, future faking, and reactive abuse.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
       
-  
-
-
-<time datetime="2026-12-05">Dec 05, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/covert-narcissist-traits/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/covert-narcissist-traits/hero-covert-narcissist-traits.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Covert Narcissist Traits: 10 Signs Beneath the Quiet Surface</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How to recognize covert narcissist traits—from thin-skinned defensiveness and chronic victimhood to quiet superiority, conditional generosity, and passive-aggressive control.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-05">Dec 05, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
+      <span class="stack-tag">Linux 6.12 VM · ext4 / ZFS · PCIe 4.0 NVMe</span>
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/covert-narcissism/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/covert-narcissism/hero-covert-narcissism.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Covert Narcissism: The Quiet Architecture of Vulnerable Grandiosity</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Why narcissistic entitlement does not always look loud or boastful—and what personality science reveals about hypersensitive self-esteem, chronic grievance, and hidden control.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</a>
+    </h3>
+    <p class="card-desc">Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-12">Dec 12, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
       
-  
-
-
-<time datetime="2026-12-04">Dec 04, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/common-manipulation-techniques/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/common-manipulation-techniques/hero-manipulation.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Common Psychological Manipulation Techniques: How Influence Crosses Into Control</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An evidence-based guide to common psychological manipulation tactics—from gaslighting, DARVO, and intermittent reinforcement to classic compliance strategies—and how to recognize them.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
       
-  
-
-
-<time datetime="2026-12-04">Dec 04, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
       
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/psychology/enfj/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/enfj-research/hero-enfj-research.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="psychology">Psychology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Understanding the ENFJ Personality Type</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">A grounded look at the ENFJ personality type: population prevalence, cognitive functions, Big Five trait correlations, psychometric limits, and leadership patterns.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
       
-  
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Podman 5 · CDI · systemd Quadlet</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</a>
+    </h3>
+    <p class="card-desc">Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">NVML / amdgpu · systemd · Debian 13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes: Cutting Wattage and Junction Temps by 30% for a 6% Speed Trade-Off</a>
+    </h3>
+    <p class="card-desc">Empirical wattage, tok/Joule, and GDDR6X memory-junction study showing why power-capping discrete GPUs trims heat and wall draw by ~30% with negligible LLM decode loss—plus persistent systemd boot automation.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-<time datetime="2026-12-04">Dec 04, 2026</time>
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">llama.cpp · PCIe 4.0 · Linux 6.12</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</a>
+    </h3>
+    <p class="card-desc">Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
 
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">ggml · CUDA 12.6 / ROCm 6.3 / Vulkan 1.3</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">CUDA vs. Vulkan vs. ROCm on ggml: Prompt-Prefill Compute vs. Memory-Bandwidth Generation Trade-Offs</a>
+    </h3>
+    <p class="card-desc">Empirical llama-bench study across CUDA, ROCm, and Vulkan backends on Debian 13—explaining why batch-1 token generation converges on VRAM bandwidth while 2,048-token prompt prefill and quantized Flash Attention diverge sharply.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-30">Nov 30, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
 
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
+      
+      
+      
+      
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Debian 13 · Linux 6.12 · DKMS</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/headless-debian-13-gpu-inference-server-setup/">Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU</a>
+    </h3>
+    <p class="card-desc">Production runbook for stripping desktop compositor VRAM allocations, pinning DKMS GPU kernel modules across Linux 6.12 updates, eliminating 2.5-second cold driver initialization delays, and hardening WireGuard/SSH access.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-27">Nov 27, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
 
-        
+      
       
     </div>
   </section>
-  
-  
-  
-  
-  
-  
-  
-  <section class="site-band" aria-label="Society &amp; Ideas">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/essays/">Society &amp; Ideas</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/essays/">See all (9) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/kanji-of-the-year-2026/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/kanji-of-the-year-2026/hero.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Japan&#39;s 2026 Kanji of the Year: Why &#39;Arashi&#39; (嵐) Defined a Tumultuous Year</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An in-depth look at 嵐 (arashi, &#39;storm&#39;), Japan&#39;s 2026 Kanji of the Year—covering the farewell of pop group Arashi, severe weather, cyber leaks, inflation, and the full top-10 vote breakdown.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/anki-decks-learn-japanese/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/anki-decks-learn-japanese/hero.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">The Best Anki Decks to Learn Japanese: From Zero to Sentence Mining</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">A researched guide to the best Anki decks for learning Japanese—comparing Kaishi 1.5k, Core 2.3k, Core 2k/6k, Nayr&#39;s Core 5000, RTK, and Tango decks, plus FSRS settings and Yomitan sentence mining.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/youtube-channels-learn-japanese/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/youtube-channels-learn-japanese/hero.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">The Best YouTube Channels to Learn Japanese: From Zero to Natural Immersion</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">A researched guide to the best YouTube channels for learning Japanese—organized by learning style and JLPT level, covering structured grammar, comprehensible input, podcasts, pitch accent, and gaming immersion.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>7 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/how-to-eat-eggs-correctly/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/how-to-eat-eggs-correctly/hero-eggs.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Eat Eggs Correctly: Cooking Science, Nutrient Retention, and Best Practices</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An evidence-based guide to eating eggs for maximum nutrition—covering protein bioavailability, avidin and biotin, lutein retention, oxysterols, and the healthiest cooking methods.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-14">Dec 14, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/chuang-tzu/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/chuang-tzu/hero-chuang-tzu.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Chuang Tzu (Zhuangzi): The Daoist Classic of Freedom, Paradox, and Spontaneous Living</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">An in-depth guide to the Chuang Tzu (Zhuangzi): its Warring States origins, Guo Xiang&#39;s 33-chapter edition, the Inner Chapters, famous parables, and influence on Chan Buddhism.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>8 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/essays/repulse-bay-hong-kong/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/repulse-bay-hong-kong/repulse-bay-beach.jpg" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="essays">Society &amp; Ideas</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Repulse Bay, Hong Kong: From Colonial Resort to Crescent Coastline</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Exploring Repulse Bay (淺水灣) on Hong Kong Island&#39;s Southside—from the 1920 Repulse Bay Hotel, WWII history, and Eileen Chang&#39;s Love in a Fallen City to the Kwun Yam Shrine, The Repulse Bay, and the Seaview Promenade.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-      
-        
-      
-        
-      
-    </div>
-  </section>
-  
-  
-  
-  
-  
-  
-  
-  <section class="site-band" aria-label="Drama &amp; Pop">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/screen/">Drama &amp; Pop</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/screen/">See all (7) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/harry-potter-hbo-tv-series/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/harry-potter-hbo-tv-series/hero.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">HBO’s Harry Potter TV Series: Cast, Release Date, and Season 1 Guide</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Everything confirmed ahead of the December 25, 2026 premiere of HBO’s eight-episode Philosopher’s Stone adaptation, from the new cast to Hans Zimmer’s score.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-11">Dec 11, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/chef-sung-anh-youtube-hiatus/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/chef-sung-anh/hero.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Why Chef Sung Anh Stopped Making YouTube Videos</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How a 2026 wine-pairing controversy at Mosu Seoul, criticism over upload timing, and a Studio Slam reorganization pause halted Chef Anh Sung-jae&#39;s million-subscriber YouTube channel.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-10">Dec 10, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>3 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/alice-in-borderland/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/alice-in-borderland/poster.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Alice in Borderland: Empty-Tokyo Scale and the Visual Grammar of Survival</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Examining how director Shinsuke Sato adapted Haro Aso&#39;s survival manga—turning an abandoned Shibuya Crossing and playing-card arenas into high-stakes psychological cinema.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-11-26">Nov 26, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>2 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/squid-game/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/squid-game/poster.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Squid Game: Childhood Geometry, Production Design, and Capitalist Allegory</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How writer-director Hwang Dong-hyuk used pastel Escher staircases, playground symmetry, and desperate debt mechanics to craft Netflix&#39;s defining Korean thriller.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-11-26">Nov 26, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>2 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/teach-you-a-lesson/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/teach-you-a-lesson/poster.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Teach You a Lesson (참교육): Classroom Collapse and Vigilante Bureaucracy</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">How director Hong Jong-chan adapts the hit Naver webtoon Get Schooled—starring Kim Mu-yeol, Lee Sung-min, Jin Ki-joo, and Pyo Ji-hoon in a fierce debate over school authority.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-11-24">Nov 24, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>2 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/screen/dead-end-job/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/dead-end-job/poster.jpg" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="screen">Drama &amp; Pop</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Dead-End Job (꿀알바): Surreal Gig-Economy Horror Meets Black Comedy</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Inside Netflix&#39;s 2026 Korean mystery-horror series starring Lee Jae-wook, Go Min-si, Kim Min-ha, and Lee Hee-jun—where part-time shifts pay 50x minimum wage at a supernatural cost.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-11-24">Nov 24, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>2 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-      
-    </div>
-  </section>
-  
-  
-  
-  
-  
-  
-  
-  <section class="site-band" aria-label="Technology">
-    <header class="site-band-header flex items-baseline justify-between gap-4">
-      <h2 class="site-band-title m-0 font-serif font-[650] tracking-[-0.03em]"><a class="text-inherit no-underline hover:text-accent-dark" href="/technology/">Technology</a></h2>
-      <a class="text-[0.92rem] font-[650] text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="/technology/">See all (4) →</a>
-    </header>
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/technology/blender-generate-movie/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/blender-generate-movie/04-blender-video-editing-workspace.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Use Blender to Generate a Movie: Step-by-Step Guide</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide to generating a movie in Blender—from setting your Timeline frame range and rendering a crash-safe PNG image sequence to assembling clips in the Video Sequencer and exporting an H.264 MP4 with FFmpeg.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-15">Dec 15, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>6 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/technology/motorola-signature-27/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/motorola-signature-27/hero.png" style="object-position: center center;" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Motorola Signature 27: Specs, Pricing, and Why Its GrapheneOS and 7,000 mAh Push Matters</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Everything to know about Motorola&#39;s late-2026 ultra-flagship: Snapdragon 8 Elite Extreme Gen 6, a 12,000-nit tandem OLED, 200 MP periscope camera with Event Vision Sensor, 7,000 mAh battery, Qira AI key, and official GrapheneOS support.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>5 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/technology/debian-fix-date-time/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/debian-fix-date-time/01-debian-wiki-ntp.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">How to Fix Debian System Date and Time When It Is a Few Days Behind</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step guide to diagnosing and fixing a Debian system clock that is days behind—from manual timedatectl overrides and APT clock-skew errors to systemd-timesyncd, chrony, and hardware RTC sync.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-12-07">Dec 07, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-        
-        
-        
-<a class="story story-band group flex min-w-0 flex-col items-start gap-2 text-inherit no-underline has-poster overflow-hidden rounded-2xl border border-line bg-white" href="https://whs.hk/technology/aws-local-zone-istanbul/">
-  
-  <span class="poster block aspect-video w-full overflow-hidden bg-soft" aria-hidden="true">
-    
-    <img class="poster-img block h-full w-full object-center motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.035]" src="/media/aws-local-zone-istanbul/10-instance-running.png" alt="" loading="lazy">
-    
-  </span>
-  
-  <span class="story-copy story-card-copy flex w-full flex-col gap-1.5 px-4 py-4">
-    <span class="story-cat inline-block text-xs font-bold tracking-[0.07em] text-accent-dark uppercase data-[cat=kpop]:text-[#6d28b0] data-[cat=kdrama]:text-[#9a2340] data-[cat=jdrama]:text-[#0e5f8a]" data-cat="technology">Technology</span>
-    <strong class="story-title font-serif font-[650] leading-[1.12] tracking-[-0.03em] text-balance group-hover:text-accent-dark text-[1.28rem]">Get started with the AWS Local Zone in Istanbul</strong>
-    <em class="story-desc font-normal leading-snug not-italic text-muted">Step-by-step walkthrough from opting in to the Istanbul Local Zone (eu-central-1-ist-1a), creating a VPC with one Local Zone subnet, to launching a Debian EC2 instance.</em>
-    <span class="story-meta flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-[0.82rem] text-muted">
-      
-  
-
-
-<time datetime="2026-11-28">Nov 28, 2026</time>
-
-
-      <span aria-hidden="true">·</span>
-      <span>4 min</span>
-      <span class="story-read font-bold text-accent-dark group-hover:underline group-hover:underline-offset-[0.16em]">Read →</span>
-    </span>
-  </span>
-</a>
-
-        
-      
-    </div>
-  </section>
-  
   
   
 </div>
-
 
   </main>
-  <footer class="site-footer border-t border-line bg-soft">
-    <div class="site-footer-inner site-footer-grid mx-auto w-[min(76rem,calc(100%-1.5rem))] sm:w-[min(76rem,calc(100%-2.5rem))]">
-      <div class="site-footer-brand-col">
-        <a class="footer-brand flex items-center gap-2 text-inherit no-underline" href="/">
-          <span class="flex text-accent" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/></svg>
-          </span>
-          <strong class="font-bold tracking-[-0.03em] text-ink">WHS</strong>
-        </a>
-        <p class="site-footer-blurb">Independent digital publication and interactive study library—uniting browser-based editions for geometry, languages, music, and horology with essays on AI, society, and cinema.</p>
-        <p class="m-0 mt-3 text-[0.92rem]"><a class="font-semibold text-accent-dark no-underline hover:underline hover:underline-offset-[0.16em]" href="mailto:contact@whs.hk">contact@whs.hk</a></p>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
       </div>
 
-      
-      
-      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Interactive Learning">
-        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Interactive Learning</p>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/cangjie-daily/">Cangjie Daily</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/japanese-n5/">Japanese N5</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/korean/">Korean 50</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/euclids-element/">Euclid’s Element</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/classical-music/">Classical Music</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/watch-movement/">Watch Movement</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/mahjong-efficiency/">Mahjong Efficiency</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/imdb-top-250/">IMDb Top 250</a>
-        
-      </nav>
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-
-      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Editorial Desks">
-        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Editorial Desks</p>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/ai/">AI</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/movies/">Movies</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/psychology/">Psychology</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/essays/">Society &amp; Ideas</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/screen/">Drama &amp; Pop</a>
-        
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/technology/">Technology</a>
-        
-      </nav>
-
-      <nav class="flex flex-col gap-2 text-[0.94rem]" aria-label="Publication">
-        <p class="m-0 mb-1 text-xs font-bold tracking-[0.06em] text-muted uppercase">Publication</p>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/about/" >About WHS</a>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/contact/" >Contact Us</a>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/privacy/" >Privacy Policy</a>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="/atom.xml">Atom Feed</a>
-        <a class="font-medium text-ink no-underline hover:text-accent-dark" href="https://www.youtube.com/@swimming-bookstore" target="_blank" rel="noopener noreferrer">YouTube</a>
-      </nav>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
     </div>
   </footer>
-  <script>
-    (function () {
-      var dropdowns = Array.prototype.slice.call(document.querySelectorAll(".nav-dropdown"));
-      var mobileNav = document.querySelector(".mobile-nav");
-      var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-      function closeAllExcept(keep) {
-        dropdowns.forEach(function (d) {
-          if (d !== keep) d.removeAttribute("open");
-        });
-      }
-
-      dropdowns.forEach(function (dd) {
-        var timer = null;
-        dd.addEventListener("toggle", function () {
-          if (dd.open) closeAllExcept(dd);
-        });
-        if (canHover) {
-          dd.addEventListener("mouseenter", function () {
-            if (timer) { clearTimeout(timer); timer = null; }
-            closeAllExcept(dd);
-            dd.setAttribute("open", "");
-          });
-          dd.addEventListener("mouseleave", function () {
-            timer = setTimeout(function () {
-              dd.removeAttribute("open");
-            }, 140);
-          });
-        }
-      });
-
-      document.addEventListener("click", function (e) {
-        dropdowns.forEach(function (dd) {
-          if (dd.open && !dd.contains(e.target)) dd.removeAttribute("open");
-        });
-        if (mobileNav && mobileNav.open && !mobileNav.contains(e.target)) {
-          mobileNav.removeAttribute("open");
-        }
-      });
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
-          closeAllExcept(null);
-          if (mobileNav && mobileNav.open) mobileNav.removeAttribute("open");
-        }
-      });
-    })();
-  </script>
   
 </body>
 </html>

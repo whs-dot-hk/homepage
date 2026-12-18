@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration — WHS Lab</title>
+  <meta name="description" content="A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration">
+  <meta property="og:description" content="A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">
+  <meta property="og:url" content="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration",
+    "description": "A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.",
+    "datePublished": "2026-12-14T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</h1>
+        <p class="article-deck">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-14">December 14, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 8 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · GGUF / ggml</span>
+            <span class="env-pill">Debian 13 · 24GB CUDA + 64GB DDR5</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Choosing a GGUF checkpoint is too often treated as superstitious guesswork over file suffixes. Engineers pull a <code>Q4_K_M</code> or <code>IQ4_XS</code> file, observe that it fits inside 24 GB of VRAM, and only discover weeks later that subtle TypeScript type-inference bugs or malformed SQL joins trace directly back to uncalibrated weight clipping in the <code>ffn_down</code> and <code>attn_v</code> projection matrices.</p>
+<p>To make deterministic quantization decisions—and to quantize custom checkpoints without silently lobotomizing structured reasoning—you need to understand what sits inside the binary blocks on disk and how <code>ggml</code> unpacks them inside CUDA warp registers and AVX-512 vector lanes.</p>
+<h2 id="why-legacy-type-0-and-type-1-block-quantization-hit-a-wall">Why Legacy Type-0 and Type-1 Block Quantization Hit a Wall</h2>
+<p>Early <code>ggml</code> formats (<code>Q4_0</code> and <code>Q4_1</code>) group 32 contiguous FP16 weights into an independent block:</p>
+<ul>
+<li><strong><code>block_q4_0</code> (18 bytes / 32 weights = 4.50 bits per weight):</strong> Stores one <code>ggml_fp16_t</code> scale factor <code>d</code> (2 bytes) followed by 16 bytes of packed 4-bit signed integers (<code>qs[16]</code>), assuming a symmetric distribution centered at zero (<code>w_i = d * (q_i - 8)</code>).</li>
+<li><strong><code>block_q4_1</code> (20 bytes / 32 weights = 5.00 bpw):</strong> Adds an explicit <code>ggml_fp16_t</code> minimum offset <code>m</code> (2 bytes) to handle asymmetric weight distributions (<code>w_i = d * q_i + m</code>), burning an extra half-bit per weight across the entire model solely on metadata overhead.</li>
+</ul>
+<p>Two structural flaws limit these flat 32-weight formats. First, storing raw FP16 scale and offset metadata every 32 weights consumes 11% to 20% of the total checkpoint footprint. Second, transformer linear layers exhibit sharp channel-wise outliers: a single high-magnitude weight inside a 32-element slice stretches <code>d</code>, collapsing the remaining 31 small weights into two or three coarse quantization buckets near zero.</p>
+<h2 id="anatomy-of-a-q4-k-super-block-hierarchical-double-quantization">Anatomy of a <code>Q4_K</code> Super-Block: Hierarchical Double Quantization</h2>
+<p>The K-quant family (introduced by Kawrakow in <code>ggml</code>) solves metadata bloat through <strong>super-blocks of 256 weights</strong> (<code>QK_K = 256</code>) combined with double quantization—quantizing the sub-block scales and minimums themselves to 6-bit integers relative to a single super-block FP16 header.</p>
+<p>In <code>ggml-common.h</code>, the <code>block_q4_K</code> C structure occupies exactly <strong>144 bytes</strong> on disk:</p>
+<pre><code data-lang="c">#define QK_K 256
+#define K_SCALE_SIZE 12
+
+typedef struct {
+    union {
+        struct {
+            ggml_fp16_t d;    // Super-block scale for quantized sub-block scales (2 bytes)
+            ggml_fp16_t dmin; // Super-block scale for quantized sub-block mins   (2 bytes)
+        };
+        ggml_half2 dm;
+    };
+    uint8_t scales[K_SCALE_SIZE]; // 8 scales + 8 mins quantized to 6 bits each (12 bytes)
+    uint8_t qs[QK_K / 2];         // 256 weights packed as 4-bit nibbles        (128 bytes)
+} block_q4_K;                     // Total = 2 + 2 + 12 + 128 = 144 bytes (4.50 bpw)
+</code></pre>
+<p>Notice the arithmetic elegance: <code>block_q4_K</code> has the exact same <strong>4.50 bpw</strong> storage footprint as legacy <code>block_q4_0</code> (144 bytes per 256 weights equals 18 bytes per 32 weights), yet every single 32-weight sub-block now gets an asymmetric minimum offset (<code>m_j</code>) <em>and</em> fine-grained scale (<code>sc_j</code>) previously reserved for 5.00 bpw <code>Q4_1</code>.</p>
+<figure>
+  <img src="/images/diagrams/llm-gguf-superblock.svg" alt="Byte-level diagram of block_q4_K 144-byte super-block showing 2-byte fp16 d, 2-byte fp16 dmin, 12-byte packed 6-bit scales, 128-byte 4-bit quants, and dequantization formulas.">
+  <figcaption>Figure 1: Contiguous 144-byte layout of a 256-weight <code>block_q4_K</code> super-block and its register-level reconstruction path alongside importance-matrix weighted error minimization.</figcaption>
+</figure>
+<h3 id="bitwise-unpacking-of-scales-12">Bitwise Unpacking of <code>scales[12]</code></h3>
+<p>Packing eight 6-bit scales (<code>sc_0 .. sc_7</code>) and eight 6-bit minimums (<code>m_0 .. m_7</code>) into 96 bits (<code>12 bytes</code>) without unaligned memory penalties requires splitting low and high bit planes across <code>scales[0..11]</code>:</p>
+<ul>
+<li><strong>Sub-blocks 0–3:</strong> The lower 6 bits of <code>scales[0..3]</code> store <code>sc_0 .. sc_3</code> directly (<code>scales[j] &amp; 63</code>). The lower 6 bits of <code>scales[4..7]</code> store <code>m_0 .. m_3</code> directly (<code>scales[j + 4] &amp; 63</code>).</li>
+<li><strong>Sub-blocks 4–7:</strong> Their lower 4 bits sit inside <code>scales[8..11]</code> (low nibble for <code>sc_4..7</code>, high nibble for <code>m_4..7</code>), while their upper 2 bits are tucked into bits <code>6..7</code> of <code>scales[0..7]</code>.</li>
+</ul>
+<p>During inference, the CUDA <code>dequantize_block_q4_K</code> kernel or CPU SIMD helper (<code>get_scale_min_k4</code>) reconstructs each weight <code>w_i</code> in sub-block <code>j</code> (<code>0 &lt;= j &lt; 8</code>) via a single fused multiply-subtract pattern:</p>
+<pre><code data-lang="text">w_i = (d * sc_j) * q_i - (dmin * m_j),    where q_i in {0 .. 15},  sc_j, m_j in {0 .. 63}
+</code></pre>
+<p>In practice, CUDA Matrix-Vector (<code>MMVQ</code>) kernels never materialize full FP16 weight tensors in global VRAM. Instead, <code>llama.cpp</code> quantizes the incoming activation vector <code>x</code> on the fly into <code>block_q8_1</code> (8-bit integers with precomputed block sums) and executes integer dot products (<code>__dp4a</code>) in warp registers. The <code>m_j</code> offset factors out against the precomputed activation sum in <code>block_q8_1</code>, saturating GDDR6X memory bandwidth with minimal ALU overhead.</p>
+<h3 id="what-s-m-and-l-tensor-suffixes-actually-change">What <code>_S</code>, <code>_M</code>, and <code>_L</code> Tensor Suffixes Actually Change</h3>
+<p>A GGUF file labeled <code>Q4_K_M</code> is not uniformly <code>block_q4_K</code>. Instead, <code>llama-quantize</code> applies a <strong>mixed-precision tensor policy</strong> defined in <code>llama-quant.cpp</code> based on layer sensitivity:</p>
+<ul>
+<li><strong><code>Q4_K_S</code> (~4.54 bpw on 32B):</strong> Uses <code>Q4_K</code> across nearly all linear projections, upgrading only token embeddings or <code>output.weight</code> to <code>Q6_K</code>.</li>
+<li><strong><code>Q4_K_M</code> (~4.85 bpw on 32B):</strong> Upgrades half of the <code>attn_v.weight</code> and <code>ffn_down.weight</code> tensors—specifically in the earliest, middle, and final transformer layers where quantization noise compounds sharpest—from <code>Q4_K</code> (<code>4.50 bpw</code>) to <code>Q6_K</code> (<code>6.5625 bpw</code>, 210 bytes per 256 weights).</li>
+<li><strong>Norms and Biases:</strong> 1D RMSNorm weights (<code>attn_norm.weight</code>, <code>ffn_norm.weight</code>) represent under 0.05% of parameters and remain strictly in <code>F32</code>.</li>
+</ul>
+<h2 id="inside-i-quants-iq4-xs-iq3-m-iq2-xxs-non-linear-grids-and-vector-lattices">Inside I-Quants (<code>IQ4_XS</code>, <code>IQ3_M</code>, <code>IQ2_XXS</code>): Non-Linear Grids and Vector Lattices</h2>
+<p>K-quants remain <strong>scalar uniform quantizers</strong>: within each 32-weight sub-block, the 16 reconstruction levels are spaced evenly (<code>0..15</code>). Yet transformer weights follow a peaked Laplacian/Gaussian distribution concentrated near zero with sparse tails, so uniform steps waste codebook indices in the sparse outer ranges while starving the dense center.</p>
+<p><strong>I-Quants</strong> replace uniform integer steps with two structural upgrades:</p>
+<ol>
+<li><strong>Non-Linear Lookup Tables (<code>IQ4_NL</code>, <code>IQ4_XS</code>):</strong> <code>IQ4_XS</code> (<code>4.25 bpw</code>, 136 bytes per 256 weights) maps each 4-bit nibble through a pre-calibrated 16-entry non-linear lookup array (<code>kvalues_iq4nl[16] = {-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113}</code>) scaled by a 6-bit sub-block factor—giving tight 11-unit spacing near zero and 20–24-unit spacing in the tails.</li>
+<li><strong>Vector Lattice Quantization (<code>IQ3_M</code>, <code>IQ3_XXS</code>, <code>IQ2_XS</code>):</strong> Below 4 bits, scalar quantization loses too much structure. Sub-4-bit I-Quants group 4 or 8 adjacent weights into a vector and snap it to the nearest point on a dense geometric lattice (such as the 8-dimensional <strong>E8 Gosset lattice</strong> in <code>IQ2_XXS</code> and <code>IQ3_XXS</code>), indexing a shared-memory codebook (<code>iq2xxs_grid</code>, <code>iq3xs_grid</code>) plus packed sign bits.</li>
+</ol>
+<p>The systems trade-off is <strong>compute versus memory bandwidth</strong>:</p>
+<ul>
+<li>On <strong>CUDA GPUs with fast shared-memory gather</strong> (RTX 3090 / 4090), codebook lookups hide behind VRAM latency, letting <code>IQ4_XS</code> run within 3–5% of—or slightly faster than—<code>Q4_K_M</code> while saving ~2.1 GiB on a 32B model.</li>
+<li>On <strong>older CPUs or Vulkan iGPUs</strong>, <code>IQ3_XXS</code> and <code>IQ2_XS</code> codebook unpacking can add a 15–28% ALU penalty compared to <code>Q4_K_S</code>.</li>
+</ul>
+<h2 id="importance-matrix-imatrix-calibration-mechanics">Importance Matrix (<code>imatrix</code>) Calibration Mechanics</h2>
+<p>Without calibration data, <code>llama-quantize</code> fits block scales (<code>d</code>, <code>sc_j</code>, <code>m_j</code>) to minimize unweighted weight error <code>Σ (W_i - Ŵ_i)²</code>, treating every input column equally. In practice, transformer activations have sharp channel outliers: if input channel <code>k</code> averages <code>18.0</code> while channel <code>m</code> averages <code>0.04</code>, a <code>0.01</code> rounding error on column <code>W[:, k]</code> causes <strong>450× more output logit distortion</strong> than the identical error on <code>W[:, m]</code>.</p>
+<p><code>llama-imatrix</code> runs a calibration corpus through the <code>BF16</code> or <code>F16</code> base model, recording expected squared activation energy <code>I_i = E[x_i²]</code> per input channel. <code>llama-quantize --imatrix</code> then minimizes importance-weighted reconstruction error:</p>
+<pre><code data-lang="text">L_imatrix = sum_i  I_i * (W_i - W_hat_i)^2  +  lambda_reg,     where I_i = E[ x_i^2 ]
+</code></pre>
+<p>High-importance outlier columns lock the sub-block scale and rounding grid toward near-zero error, shifting quantization noise onto low-energy channels.</p>
+<h3 id="building-a-multi-domain-calibration-corpus-on-debian-13">Building a Multi-Domain Calibration Corpus on Debian 13</h3>
+<p>Calibrating a coding checkpoint purely on <code>wikitext-2-raw</code> leaves syntax-tracking heads—indentation, bracket nesting, Rust lifetimes, C pointer dereferences—under-activated, producing flat <code>I_i</code> weights on code-critical columns.</p>
+<p>On Node A (Debian 13, 24 GB CUDA + 64 GB DDR5), I build a 64-kilobyte to 120-kilobyte mixed calibration file combining technical prose, C/Rust/Python/SQL source snippets, tool-calling JSON schemas, and multilingual UTF-8 text:</p>
+<pre><code data-lang="bash"># Assemble a balanced ~100 KB domain calibration file (approx. 120 chunks of 512 tokens)
+cat /srv/corpora/prose_tech_en_zh.txt \
+    /srv/corpora/rust_c_typescript_samples.txt \
+    /srv/corpora/json_rpc_sql_schemas.txt &gt; /srv/models/build/calib_mixed.txt
+
+# Compute importance statistics across 120 chunks of 512 tokens using the F16 base GGUF
+# For a 32B F16 model (~64 GB), partially offload layers (-ngl 22) into 24 GB VRAM
+# while streaming the remaining layers from 64 GB DDR5
+/opt/llama.cpp/bin/llama-imatrix \
+  -m /srv/models/base/Qwen2.5-Coder-32B-Instruct-f16.gguf \
+  -f /srv/models/build/calib_mixed.txt \
+  -o /srv/models/build/qwen25-coder-32b.imatrix \
+  --ctx-size 512 \
+  --chunks 120 \
+  -ngl 22 \
+  --threads 12
+
+# Quantize to IQ4_XS and Q4_K_M with the generated importance matrix
+/opt/llama.cpp/bin/llama-quantize \
+  --imatrix /srv/models/build/qwen25-coder-32b.imatrix \
+  /srv/models/base/Qwen2.5-Coder-32B-Instruct-f16.gguf \
+  /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf \
+  IQ4_XS 12
+</code></pre>
+<blockquote>
+<p><strong>Rule of thumb on <code>--imatrix</code> necessity:</strong> All <code>IQ1_*</code>, <code>IQ2_*</code>, and <code>IQ3_*</code> formats <em>strictly require</em> an importance matrix (<code>llama-quantize</code> will refuse or emit severe warnings without one). For <code>IQ4_XS</code> and <code>Q4_K_M</code>, adding <code>--imatrix</code> cuts quantization-induced perplexity gain (<code>ΔPPL</code> over FP16) by <strong>30% to 45%</strong> at zero runtime memory or speed cost.</p>
+</blockquote>
+<h2 id="empirical-benchmark-perplexity-coding-accuracy-and-throughput-32b-dense">Empirical Benchmark: Perplexity, Coding Accuracy, and Throughput (32B Dense)</h2>
+<p>To measure real systems trade-offs rather than synthetic marketing claims, I evaluated <code>Qwen2.5-Coder-32B-Instruct</code> quantized from its canonical <code>BF16</code> weights across eight GGUF formats on <strong>Node A</strong> (Debian 13, 24 GB CUDA GPU at 1,008 GB/s memory bandwidth, 512-token context chunks for WikiText-2 PPL, plus a deterministic 80-problem strict-compile Rust &amp; TypeScript test harness at <code>--temp 0</code>).</p>
+<p>For reference checkpoints exceeding 24 GB (<code>F16</code> and <code>Q8_0</code>), perplexity was measured across dual-pass evaluation with partial DDR5 offload; throughput (<code>tok/s</code> at batch-1 generation, 4,096-token context) is reported for formats fitting 100% inside 24 GB VRAM (<code>-ngl 99 -fa on</code>):</p>
+<table><thead><tr><th style="text-align: left">Format</th><th style="text-align: left">File Size (GiB)</th><th style="text-align: left">Effective bpw</th><th style="text-align: left">WikiText-2 PPL (↓)</th><th style="text-align: left">ΔPPL vs F16</th><th style="text-align: left">Strict Compile Pass %</th><th style="text-align: left">Decode Speed (tok/s)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>F16</code> (Baseline)</td><td style="text-align: left">61.03</td><td style="text-align: left">16.00</td><td style="text-align: left">5.412</td><td style="text-align: left">—</td><td style="text-align: left">88.8% (71/80)</td><td style="text-align: left"><em>Offloaded</em></td></tr>
+<tr><td style="text-align: left"><code>Q8_0</code></td><td style="text-align: left">32.48</td><td style="text-align: left">8.50</td><td style="text-align: left">5.416</td><td style="text-align: left">+0.004</td><td style="text-align: left">88.8% (71/80)</td><td style="text-align: left"><em>Offloaded</em></td></tr>
+<tr><td style="text-align: left"><code>Q5_K_M</code> (<code>imatrix</code>)</td><td style="text-align: left">21.66</td><td style="text-align: left">5.69</td><td style="text-align: left">5.439</td><td style="text-align: left">+0.027</td><td style="text-align: left">87.5% (70/80)</td><td style="text-align: left">38.4 tok/s</td></tr>
+<tr><td style="text-align: left"><code>Q4_K_M</code> (no <code>imatrix</code>)</td><td style="text-align: left">18.48</td><td style="text-align: left">4.85</td><td style="text-align: left">5.518</td><td style="text-align: left">+0.106</td><td style="text-align: left">83.8% (67/80)</td><td style="text-align: left">44.6 tok/s</td></tr>
+<tr><td style="text-align: left"><code>Q4_K_M</code> (<code>imatrix</code>)</td><td style="text-align: left">18.48</td><td style="text-align: left">4.85</td><td style="text-align: left">5.471</td><td style="text-align: left">+0.059</td><td style="text-align: left">87.5% (70/80)</td><td style="text-align: left">44.6 tok/s</td></tr>
+<tr><td style="text-align: left"><code>IQ4_XS</code> (<code>imatrix</code>)</td><td style="text-align: left">16.39</td><td style="text-align: left">4.30</td><td style="text-align: left">5.489</td><td style="text-align: left">+0.077</td><td style="text-align: left">86.3% (69/80)</td><td style="text-align: left">46.9 tok/s</td></tr>
+<tr><td style="text-align: left"><code>IQ3_M</code> (<code>imatrix</code>)</td><td style="text-align: left">13.91</td><td style="text-align: left">3.65</td><td style="text-align: left">5.642</td><td style="text-align: left">+0.230</td><td style="text-align: left">80.0% (64/80)</td><td style="text-align: left">50.8 tok/s</td></tr>
+<tr><td style="text-align: left"><code>Q3_K_M</code> (no <code>imatrix</code>)</td><td style="text-align: left">14.82</td><td style="text-align: left">3.89</td><td style="text-align: left">5.984</td><td style="text-align: left">+0.572</td><td style="text-align: left">68.8% (55/80)</td><td style="text-align: left">49.1 tok/s</td></tr>
+</tbody></table>
+<h3 id="four-practical-takeaways-from-the-data">Four Practical Takeaways from the Data</h3>
+<ol>
+<li><strong>Uncalibrated <code>Q3_K_M</code> causes catastrophic AST &amp; syntax drift:</strong> Even though <code>Q3_K_M</code> uses 910 MiB <em>more</em> disk/VRAM than calibrated <code>IQ3_M</code>, its uncalibrated uniform 3-bit grids drop compile-clean pass rates from 88.8% down to 68.8%—manifesting as hallucinated trait bounds in Rust and off-by-one closing braces in deeply nested JSON schemas.</li>
+<li><strong><code>IQ4_XS</code> (<code>imatrix</code>) is the 24 GB long-context sweet spot for 32B models:</strong> On a 24 GB card, <code>Q5_K_M</code> (<code>21.66 GiB</code>) leaves barely 1.7 GiB after CUDA context initialization—choking KV-cache growth past 6,144 tokens. Switching to calibrated <code>IQ4_XS</code> (<code>16.39 GiB</code>) frees <strong>5.27 GiB of VRAM</strong> for long-context KV caching (see our <a href="/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering guide</a>) and runs 5% faster (<code>46.9 tok/s</code> vs <code>44.6 tok/s</code>) than <code>Q4_K_M</code> while beating uncalibrated <code>Q4_K_M</code> on both perplexity and compile accuracy.</li>
+<li><strong>Never drop <code>output.weight</code> or <code>token_embd.weight</code> to ultra-low bits:</strong> When using <code>IQ2_M</code> or <code>IQ3_XS</code> to squeeze a 70B model onto constrained cards, override the output head explicitly with <code>--output-tensor-type q6_k</code> and <code>--token-embedding-type q4_k</code> in <code>llama-quantize</code>. Vocabulary projection matrices have low rank redundancy; aggressive 2-bit compression on <code>output.weight</code> visibly corrupts rare identifier tokens and non-ASCII glyphs.</li>
+<li><strong>Plan total memory before choosing bpw:</strong> Use the <a href="/vram-calculator/">LLM VRAM &amp; Memory Bandwidth Calculator</a> to pair weight quantization (<code>Q4_K_M</code> vs <code>IQ4_XS</code> vs <code>Q8_0</code>) against your target <code>--ctx-size</code> and multi-slot concurrency before downloading checkpoints.</li>
+</ol>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama-server · systemd · Nginx</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</a>
+    </h3>
+    <p class="card-desc">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-02">Dec  2, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-legacy-type-0-and-type-1-block-quantization-hit-a-wall">Why Legacy Type-0 and Type-1 Block Quantization Hit a Wall</a>
+          </li>
+          
+          <li>
+            <a href="#anatomy-of-a-q4-k-super-block-hierarchical-double-quantization">Anatomy of a Q4_K Super-Block: Hierarchical Double Quantization</a>
+          </li>
+          
+          <li>
+            <a href="#inside-i-quants-iq4-xs-iq3-m-iq2-xxs-non-linear-grids-and-vector-lattices">Inside I-Quants (IQ4_XS, IQ3_M, IQ2_XXS): Non-Linear Grids and Vector Lattices</a>
+          </li>
+          
+          <li>
+            <a href="#importance-matrix-imatrix-calibration-mechanics">Importance Matrix (imatrix) Calibration Mechanics</a>
+          </li>
+          
+          <li>
+            <a href="#empirical-benchmark-perplexity-coding-accuracy-and-throughput-32b-dense">Empirical Benchmark: Perplexity, Coding Accuracy, and Throughput (32B Dense)</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

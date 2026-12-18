@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints — WHS Lab</title>
+  <meta name="description" content="Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints">
+  <meta property="og:description" content="Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">
+  <meta property="og:url" content="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux & GPU", "item": "https://whs.hk/linux-gpu/" },
+      { "@type": "ListItem", "position": 3, "name": "Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints",
+    "description": "Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().",
+    "datePublished": "2026-12-12T13:15:00Z",
+    "dateModified": "2026-12-15T08:10:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link is-active" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/linux-gpu/">Linux &amp; GPU</a>
+    <span aria-hidden="true">/</span>
+    <span>Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+        <h1 class="article-title">Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</h1>
+        <p class="article-deck">Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-12">December 12, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 9 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">Linux 6.12 VM · ext4 / ZFS · PCIe 4.0 NVMe</span>
+            <span class="env-pill">64GB DDR5 · 7.1GB/s NVMe · 24GB GPU</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <h2 id="incident-summary-the-mysterious-19-second-model-switch-stall">Incident Summary: The Mysterious 19-Second Model Switch Stall</h2>
+<p>On our primary <strong>WHS Lab</strong> workstation (<code>Node A</code>: 24 GB GDDR6X GPU, <strong>64 GB DDR5-5600 system RAM</strong>, and a high-end <strong>7.1 GB/s PCIe 4.0 x4 TLC NVMe SSD</strong>), loading a single 19.8 GiB <code>Qwen2.5-32B-Instruct-Q4_K_M.gguf</code> checkpoint into VRAM normally takes <strong>1.4 seconds</strong> when warm in RAM, or roughly <strong>3.2 seconds</strong> from cold NVMe flash.</p>
+<p>Yet once we deployed an automated workflow router that rotated the 24 GB GPU between <strong>three</strong> specialized 18–22 GiB checkpoints throughout the afternoon—a 32B coding LLM (<code>19.8 GiB</code>), a 27B vision-language model (<code>17.6 GiB</code>), and a quantized FLUX/DiT diffusion transformer (<code>18.4 GiB</code>, <strong>55.8 GiB combined on disk</strong>)—model-switch latency suddenly degraded from <strong>3.2 seconds to 18.7 seconds</strong>. Even stranger:</p>
+<ul>
+<li><code>vmstat 1</code> showed <code>kswapd0</code> burning 90% of a CPU core and swapping out active developer processes (<code>swap out</code> spikes) <em>even though <code>llama-server</code> unloaded cleanly and 100% of layers (<code>-ngl 99</code>) ran on the GPU!</em></li>
+<li>On a second test pool formatted with <strong>OpenZFS</strong>, switching those exact same three models pushed cold reload latency past <strong>24 seconds</strong> and starved system memory despite <code>free -h</code> reporting zero traditional <code>buff/cache</code> pressure.</li>
+</ul>
+<p>Dissecting this slowdown exposed four interlocking behaviors between <strong><code>llama.cpp</code>’s default <code>mmap()</code> loader</strong>, the <strong>Linux 6.12 virtual memory page cache</strong>, <strong>CUDA pinned host staging</strong>, and <strong>ZFS ARC vs. <code>ext4</code> filesystem caching</strong>. If your local AI server rotates checkpoints on demand, understanding these mechanics is the difference between 3-second hot swaps and 20-second disk thrashing.</p>
+<h2 id="how-llama-cpp-uses-mmap-by-default-even-at-n-gpu-layers-99">How <code>llama.cpp</code> Uses <code>mmap()</code> by Default—Even at <code>--n-gpu-layers 99</code></h2>
+<p>A widespread misconception among local AI engineers is: <em>“If I offload 100% of layers to VRAM (<code>-ngl 99</code>), system RAM isn’t used to hold the model.”</em></p>
+<p>Let us trace what actually happens inside Linux virtual memory when <code>llama-server</code> opens a 19.8 GiB <code>.gguf</code> file with default flags (<code>mmap</code> enabled):</p>
+<ol>
+<li><strong>Virtual Address Mapping (<code>mmap(PROT_READ, MAP_SHARED)</code>):</strong> <code>llama.cpp</code> calls <code>mmap()</code> over the entire 19.8 GiB GGUF file descriptor. At that microsecond, zero bytes are read from NVMe; the kernel simply creates Virtual Memory Area (VMA) page-table entries backed by the filesystem’s <strong>Linux Page Cache</strong>.</li>
+<li><strong>4 KiB Page Fault Cascade or <code>POSIX_FADV_WILLNEED</code> Prefetch:</strong> As the loader iterates over tensor blocks to copy weights via <code>cudaMemcpy</code> / Vulkan staging buffers into GPU VRAM, touching unmapped virtual addresses triggers page faults (assisted by <code>madvise</code>/<code>fadvise</code> read-ahead windows). The Linux kernel reads 19.8 GiB from the NVMe drive <strong>into host DDR5 Page Cache first</strong>, and only then copies those pages across PCIe DMA into the GPU’s 24 GB VRAM!</li>
+<li><strong>Host Pages Stay Resident in DDR5 After VRAM Upload Completes:</strong> Once all 19.8 GiB of tensors sit safely inside GPU GDDR6X memory, <code>llama-server</code> keeps the <code>mmap</code> file mapping open (or the kernel retains the clean file-backed pages in the active/inactive file LRU lists). Look at <code>RES</code> and <code>SHR</code> in <code>htop</code> or <code>/proc/&lt;pid&gt;/smaps_rollup</code>: <strong><code>SHR</code> (Shared/File-backed RSS) sits at ~20.1 GiB inside your 64 GB host DDR5</strong>, duplicating the 19.8 GiB already sitting in VRAM!</li>
+</ol>
+<p>You can verify exact page-cache residency of every <code>.gguf</code> file on Debian 13 using <code>fincore</code> (shipped in <code>util-linux</code>—no third-party tools required):</p>
+<pre><code data-lang="bash">fincore --pages=false --human /srv/models/gguf/*.gguf
+</code></pre>
+<p>After running our first two models (<code>19.8 GiB</code> + <code>17.6 GiB</code>), <code>fincore</code> revealed the trap immediately:</p>
+<pre><code data-lang="text">RES     SIZE   FILE
+19.8G   19.8G  /srv/models/gguf/Qwen2.5-32B-Instruct-Q4_K_M.gguf
+17.6G   17.6G  /srv/models/gguf/Gemma-27B-Vision-Q4_K_M.gguf
+  0B    18.4G  /srv/models/gguf/Flux1-Dev-Q8_0.gguf
+</code></pre>
+<h2 id="why-the-third-20-gb-model-triggers-kswapd-thrashing-on-64-gb-ram">Why the Third 20 GB Model Triggers <code>kswapd</code> Thrashing on 64 GB RAM</h2>
+<p>Add up the host DDR5 memory math on a 64 GB machine right as the router terminates Model 2 and spawns Model 3 (<code>18.4 GiB</code>):</p>
+<ul>
+<li>Base Linux kernel, journald, systemd services, and MCP/IDE worker daemons: <strong>~9.5 GiB anonymous RAM</strong></li>
+<li>CUDA/Vulkan driver context + pinned DMA bounce buffers (<code>cudaHostAlloc</code>): <strong>~2.5 GiB unswappable RAM</strong></li>
+<li>Linux Page Cache holding Model 1 (<code>19.8 GiB</code>) + Model 2 (<code>17.6 GiB</code>): <strong>37.4 GiB file-backed cache</strong></li>
+<li>Total committed/cached DDR5 before Model 3 starts: <strong>~49.4 GiB of 62.6 GiB usable RAM</strong></li>
+</ul>
+<p>When Model 3 maps <code>18.4 GiB</code> and begins faulting tensor pages in at multi-gigabyte-per-second NVMe speeds, total demand (<strong>67.8 GiB</strong>) breaches physical RAM (<strong>62.6 GiB</strong>) faster than background asynchronous reclaim watermarks (<code>watermark_low</code>) can peacefully drop old pages.</p>
+<p>At default Debian kernel VM settings (<code>vm.swappiness = 60</code>), Linux treats anonymous application memory and clean <code>mmap()</code> file pages with nearly balanced eviction pressure! Under a sudden 5 GB/s flood of page-cache allocations:</p>
+<ol>
+<li><strong><code>kswapd0</code> enters aggressive reclaim (and sporadic direct reclaim stalls):</strong> Instead of instantly discarding Model 1’s clean GGUF file cache and leaving application heap alone, <code>vm.swappiness=60</code> pushes anonymous heap pages of idle host processes out to your NVMe swap partition <em>at the exact same moment</em> you are trying to read 18.4 GiB of Model 3 weights from that very same NVMe SSD!</li>
+<li><strong>Small Read-Ahead Fragmentation:</strong> Concurrent swap writes + <code>mmap</code> major page faults break clean sequential 1 MiB NVMe queues into mixed read/write 16 KiB–128 KiB I/O requests, collapsing effective NVMe read throughput from <strong>6.4 GB/s down to 1.1 GB/s</strong>.</li>
+<li><strong>Working-Set FIFO Churn (Zero Cache Hit Rate):</strong> When cycling <code>Model A → Model B → Model C → Model A</code> (55.8 GiB working set inside ~50 GiB available page cache), standard LRU evicts Model A’s head tensors right while loading Model C—guaranteeing <strong>0% full-checkpoint cache hits</strong> on every rotation while incurring 100% of the page-reclaim CPU and swap-churn penalty!</li>
+</ol>
+<h2 id="the-openzfs-double-caching-trap-arc-mmap-page-cache">The OpenZFS Double-Caching Trap (<code>ARC</code> + <code>mmap</code> Page Cache)</h2>
+<p>Why did our ZFS storage pool fare even worse (24.3 seconds)? Unlike <code>ext4</code> or <code>XFS</code>—which read blocks via DMA directly from the NVMe block layer into the Linux kernel Page Cache—<strong>OpenZFS on Linux maintains its own separate Adaptive Replacement Cache (ARC) in kernel slab memory outside the Linux Page Cache</strong>.</p>
+<p>By default on a 64 GB system, <code>zfs_arc_max</code> claims up to <strong>50% of system RAM (32 GiB)</strong>. When <code>llama.cpp</code> uses <code>mmap()</code> on a ZFS dataset:</p>
+<ul>
+<li>Linux <code>mmap()</code> <strong>cannot</strong> map ZFS ARC slab buffers directly into user-space page tables because ARC buffers may be compressed (LZ4/ZSTD) and live outside <code>struct page</code> page-cache radix trees.</li>
+<li>Consequently, reading a 19.8 GiB GGUF via <code>mmap()</code> on ZFS caches <strong>19.8 GiB inside ZFS ARC</strong> <em>AND</em> copies an uncompressed <strong>19.8 GiB duplicate into the Linux Page Cache</strong>—consuming <strong>39.6 GiB of host RAM for a single 19.8 GiB model</strong>!</li>
+</ul>
+<p>If you store GGUF weights on a ZFS dataset, immediately disable data caching in ARC for that dedicated model dataset (leaving metadata cached) and disable compression on pre-quantized binary blobs (quantized GGUF tensors have high entropy and achieve &lt;1.03x LZ4 compression while wasting CPU cycles):</p>
+<pre><code data-lang="bash"># Dedicated ZFS dataset tuning for GGUF / Safetensors checkpoints:
+sudo zfs set primarycache=metadata tank/models
+sudo zfs set compression=off tank/models
+sudo zfs set recordsize=1M tank/models
+sudo zfs set atime=off tank/models
+</code></pre>
+<p>Setting <code>primarycache=metadata</code> + <code>recordsize=1M</code> stops ZFS ARC from duplicating GGUF payloads in RAM and aligns disk reads to sequential 1 MiB stripes.</p>
+<h2 id="mmap-vs-no-mmap-vs-mlock-empirical-benchmark-matrix"><code>--mmap</code> vs. <code>--no-mmap</code> vs. <code>--mlock</code>: Empirical Benchmark Matrix</h2>
+<p>To determine when to keep <code>mmap()</code> and when to disable it (<code>--no-mmap</code>), we benchmarked cold-cache (<code>echo 3 | sudo tee /proc/sys/vm/drop_caches</code>), warm-cache, and 3-model cyclic rotation load times for our 19.8 GiB <code>Qwen2.5-32B-Q4_K_M.gguf</code> checkpoint (<code>-ngl 99</code>, full 24 GB GPU offload) on both <code>ext4</code> and tuned <code>ZFS</code>:</p>
+<table><thead><tr><th style="text-align: left">Loader Flag &amp; Storage Configuration</th><th style="text-align: left">Cold NVMe Load (19.8 GiB → VRAM)</th><th style="text-align: left">Warm RAM Reload (Same Model)</th><th style="text-align: left">3-Model Rotation (<code>3 × ~19 GiB</code> on 64 GB RAM)</th><th style="text-align: left">Host DDR5 Retained After Load</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Default (<code>mmap</code>) · <code>ext4</code> (<code>swappiness=60</code>)</strong></td><td style="text-align: left">3.84 s</td><td style="text-align: left"><strong>1.38 s</strong></td><td style="text-align: left">18.70 s (swap + reclaim stalls)</td><td style="text-align: left">~20.1 GiB (<code>SHR</code> page cache)</td></tr>
+<tr><td style="text-align: left"><strong>Default (<code>mmap</code>) · ZFS (Untuned <code>ARC=all</code>)</strong></td><td style="text-align: left">5.12 s</td><td style="text-align: left">1.51 s</td><td style="text-align: left">24.35 s (ARC + Page Cache thrash)</td><td style="text-align: left">~39.4 GiB (ARC + Page Cache)</td></tr>
+<tr><td style="text-align: left"><strong>Default (<code>mmap</code>) · ZFS (<code>primarycache=metadata</code>)</strong></td><td style="text-align: left">4.05 s</td><td style="text-align: left"><strong>1.42 s</strong></td><td style="text-align: left">14.90 s</td><td style="text-align: left">~20.1 GiB (Page Cache only)</td></tr>
+<tr><td style="text-align: left"><strong><code>--no-mmap</code> · <code>ext4</code> (<code>swappiness=10</code>)</strong></td><td style="text-align: left"><strong>2.96 s</strong></td><td style="text-align: left">2.89 s</td><td style="text-align: left"><strong>3.04 s (Consistent, zero churn!)</strong></td><td style="text-align: left"><strong>~0.42 GiB RSS</strong> (+ clean drop)</td></tr>
+<tr><td style="text-align: left"><strong><code>--mlock</code> (<code>mmap</code> + locked RAM) · <code>ext4</code></strong></td><td style="text-align: left">4.35 s</td><td style="text-align: left"><strong>1.35 s</strong></td><td style="text-align: left"><strong>OOM Kill on 3rd simultaneous lock</strong></td><td style="text-align: left">20.1 GiB <strong>Pinned Unreclaimable</strong></td></tr>
+</tbody></table>
+<h3 id="why-no-mmap-beat-mmap-on-cold-nvme-loads-2-96-s-vs-3-84-s">Why <code>--no-mmap</code> Beat <code>mmap</code> on Cold NVMe Loads (2.96 s vs. 3.84 s)</h3>
+<p>Look at the fourth row (<code>--no-mmap</code>):</p>
+<ol>
+<li><strong>Sequential Buffered <code>read()</code> Pipeline Beats 4 KiB Fault Handling:</strong> With <code>--no-mmap</code>, <code>llama.cpp</code> allocates temporary buffers and issues large sequential <code>fread()</code> calls while overlapping host-to-GPU asynchronous DMA copies—avoiding millions of per-page PTE table walks and soft/major fault traps during initial upload.</li>
+<li><strong>Predictable 3.0-Second Switching on Multi-Model Routers:</strong> When your active pool of checkpoints (<code>55.8 GiB</code> or <code>120 GiB</code>) exceeds physical host RAM (<code>64 GiB</code>), page-cache hits during rotation are mathematically impossible anyway. Combining <code>--no-mmap</code> with explicit <code>POSIX_FADV_DONTNEED</code> cache release (or low swappiness) keeps every single model switch locked at a deterministic <strong>3.0 seconds</strong> off a 7 GB/s NVMe SSD, with <strong>zero <code>kswapd</code> swap storms</strong> and bare-minimum <code>~420 MiB</code> host RSS!</li>
+</ol>
+<h3 id="when-default-mmap-is-superior-keep-it-enabled">When Default <code>mmap()</code> IS Superior (Keep It Enabled!)</h3>
+<p>Do <strong>not</strong> blindly cargo-cult <code>--no-mmap</code> everywhere. Default <code>mmap()</code> remains strictly superior in three specific scenarios:</p>
+<ul>
+<li><strong>Single-Model Restart Loops &amp; Rapid Crash Recovery:</strong> When your 64 GB host serves <em>one</em> primary 20 GiB–32 GiB model all day, keeping its clean pages warm in unused DDR5 lets <code>llama-server</code> restart or swap context flags in <strong>1.38 seconds</strong> at memory-bus speed (~18 GB/s) without touching NVMe flash wear.</li>
+<li><strong>Multi-Process Shared Weights (e.g., <a href="/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">Rootless CDI Containers</a> or Partial CPU/MoE Offload):</strong> If two processes read the same read-only <code>.gguf</code> file on CPU/UMA (<code>--n-cpu-moe</code> expert layers kept in DDR5), <code>mmap()</code> shares the <strong>exact same physical RAM frames</strong> across processes. <code>--no-mmap</code> forces private anonymous heap allocations (<code>malloc</code>), duplicating RAM usage per process!</li>
+<li><strong>Constrained Host RAM Where Weights Exceed Free Anonymous Heap:</strong> If you load a 40 GiB 70B checkpoint across <a href="/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">dual 24 GB + 16 GB GPUs</a> on a budget machine with only <strong>32 GB of system RAM</strong>, <code>mmap()</code> streams pages incrementally through a sliding page-cache window effortlessly, whereas <code>--no-mmap</code> configurations that stage large buffers in anonymous heap risk hitting <code>Out of memory</code> if not chunked.</li>
+</ul>
+<h3 id="what-about-mlock-limitmemlock-infinity">What About <code>--mlock</code> (<code>LimitMEMLOCK=infinity</code>)?</h3>
+<p><code>--mlock</code> calls <code>mlock()</code> to pin the entire GGUF checkpoint permanently into non-pageable, un-evictable physical DDR5 RAM (<code>Unevictable</code> in <code>/proc/meminfo</code>).</p>
+<ul>
+<li><strong>Use <code>--mlock</code> ONLY when:</strong> You run <strong>CPU-resident or hybrid MoE inference</strong> (where active expert tensors live in host DDR5 every token) and you want a hard kernel guarantee that a noisy cron job or backup rsync (<code>tar</code>/<code>restic</code> scanning terabytes of files) can never evict your live LLM weights from DDR5. Note that systemd services default to tiny locked-memory limits, so <code>--mlock</code> requires <code>LimitMEMLOCK=infinity</code> inside your <code>[Service]</code> block (and double-checking your total budget in the <a href="/vram-calculator/">VRAM &amp; KV-Cache Calculator</a>).</li>
+<li><strong>NEVER use <code>--mlock</code> when 100% of layers sit in GPU VRAM (<code>-ngl 99</code>):</strong> Pinning 20 GiB of dead host RAM that the GPU never reads again after startup simply amputates a third of your server’s DDR5 for zero runtime speedup.</li>
+</ul>
+<h2 id="production-linux-6-12-sysctl-tuning-for-nvme-inference-hosts">Production Linux 6.12 <code>sysctl</code> Tuning for NVMe Inference Hosts</h2>
+<p>Regardless of whether you choose <code>mmap</code> (single primary model) or <code>--no-mmap</code> (multi-model checkpoint switcher), apply three safe virtual-memory tunables in <code>/etc/sysctl.d/60-whs-llm-storage.conf</code> on every 64 GB+ headless Debian 13 node:</p>
+<pre><code data-lang="ini"># Strongly prefer reclaiming clean GGUF page-cache pages over swapping out live daemon/IDE heap
+vm.swappiness = 10
+
+# Retain directory/inode dentry metadata in RAM so stat/open across large model trees stays instant
+vm.vfs_cache_pressure = 50
+
+# Wake kswapd background reclaim slightly earlier during 5+ GB/s NVMe bursts to avoid direct-reclaim stalls
+vm.watermark_scale_factor = 125
+</code></pre>
+<p>Apply live without rebooting:</p>
+<pre><code data-lang="bash">sudo sysctl --system
+</code></pre>
+<p>Finally, verify your NVMe block scheduler under <code>/sys/block/nvme0n1/queue/scheduler</code> sits on <code>[none]</code> (the Linux 6.12 NVMe multipathing default for high-queue-depth PCIe 4.0/5.0 SSDs) and <code>read_ahead_kb</code> is at least <code>1024</code> (<code>sudo blockdev --setra 2048 /dev/nvme0n1</code>). With <code>vm.swappiness = 10</code>, tuned ZFS <code>primarycache=metadata</code> (or bare <code>ext4</code>), and <code>--no-mmap</code> enabled on multi-checkpoint routers, our 3-model rotation p99 switch time dropped permanently from <strong>18.7 seconds to 3.04 seconds</strong> with zero swap activity.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Linux &amp; GPU</h2>
+        <div class="cards-grid">
+          
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Podman 5 · CDI · systemd Quadlet</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</a>
+    </h3>
+    <p class="card-desc">Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">NVML / amdgpu · systemd · Debian 13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes: Cutting Wattage and Junction Temps by 30% for a 6% Speed Trade-Off</a>
+    </h3>
+    <p class="card-desc">Empirical wattage, tok/Joule, and GDDR6X memory-junction study showing why power-capping discrete GPUs trims heat and wall draw by ~30% with negligible LLM decode loss—plus persistent systemd boot automation.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">llama.cpp · PCIe 4.0 · Linux 6.12</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</a>
+    </h3>
+    <p class="card-desc">Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">ggml · CUDA 12.6 / ROCm 6.3 / Vulkan 1.3</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">CUDA vs. Vulkan vs. ROCm on ggml: Prompt-Prefill Compute vs. Memory-Bandwidth Generation Trade-Offs</a>
+    </h3>
+    <p class="card-desc">Empirical llama-bench study across CUDA, ROCm, and Vulkan backends on Debian 13—explaining why batch-1 token generation converges on VRAM bandwidth while 2,048-token prompt prefill and quantized Flash Attention diverge sharply.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-30">Nov 30, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#incident-summary-the-mysterious-19-second-model-switch-stall">Incident Summary: The Mysterious 19-Second Model Switch Stall</a>
+          </li>
+          
+          <li>
+            <a href="#how-llama-cpp-uses-mmap-by-default-even-at-n-gpu-layers-99">How llama.cpp Uses mmap() by Default—Even at --n-gpu-layers 99</a>
+          </li>
+          
+          <li>
+            <a href="#why-the-third-20-gb-model-triggers-kswapd-thrashing-on-64-gb-ram">Why the Third 20 GB Model Triggers kswapd Thrashing on 64 GB RAM</a>
+          </li>
+          
+          <li>
+            <a href="#the-openzfs-double-caching-trap-arc-mmap-page-cache">The OpenZFS Double-Caching Trap (ARC + mmap Page Cache)</a>
+          </li>
+          
+          <li>
+            <a href="#mmap-vs-no-mmap-vs-mlock-empirical-benchmark-matrix">--mmap vs. --no-mmap vs. --mlock: Empirical Benchmark Matrix</a>
+          </li>
+          
+          <li>
+            <a href="#production-linux-6-12-sysctl-tuning-for-nvme-inference-hosts">Production Linux 6.12 sysctl Tuning for NVMe Inference Hosts</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

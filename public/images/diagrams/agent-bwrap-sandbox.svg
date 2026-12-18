@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="bwrap-title bwrap-desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="bwrap-title">Linux Bubblewrap (bwrap) Unprivileged Namespace Sandbox Boundary</title>
+  <desc id="bwrap-desc">Architecture of an unprivileged Bubblewrap sandbox isolating an MCP coding agent tool runner with read-only system mounts, masked home credentials, isolated network namespace, and writable workspace bind mount.</desc>
+
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Background -->
+  <rect x="0" y="0" width="820" height="320" rx="10" fill="#f8fafc"/>
+
+  <!-- Left Column: Host OS Environment -->
+  <rect x="16" y="18" width="236" height="284" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="16" y="18" width="236" height="36" rx="8" fill="#0f172a"/>
+  <rect x="16" y="42" width="236" height="12" fill="#0f172a"/>
+  <text x="30" y="41" fill="#f8fafc" font-size="12.5" font-weight="700">Host Debian Workstation</text>
+
+  <!-- Host Agent Orchestrator -->
+  <rect x="30" y="68" width="208" height="54" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="134" y="88" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">MCP Tool Supervisor</text>
+  <text x="134" y="106" text-anchor="middle" fill="#334155" font-size="10" font-family="monospace">spawns bwrap --die-with-parent</text>
+
+  <!-- Blocked Host Secrets -->
+  <rect x="30" y="136" width="208" height="84" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="42" y="155" fill="#92400e" font-size="11" font-weight="700">Unmapped Host Assets (Hidden)</text>
+  <text x="42" y="173" fill="#78350f" font-size="10" font-family="monospace">~/.ssh/id_ed25519, ~/.aws</text>
+  <text x="42" y="190" fill="#78350f" font-size="10" font-family="monospace">~/.gnupg, ~/.config/gh</text>
+  <text x="42" y="207" fill="#78350f" font-size="10" font-family="monospace">eth0 / wlan0 / Docker sock</text>
+
+  <!-- Host Workspace Source -->
+  <rect x="30" y="232" width="208" height="56" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="42" y="252" fill="#0f172a" font-size="11" font-weight="700">Host Project Directory</text>
+  <text x="42" y="270" fill="#334155" font-size="10" font-family="monospace">/srv/work/repo-task-42</text>
+
+  <!-- Arrows Crossing Namespace Wall -->
+  <line x1="238" y1="95" x2="294" y2="95" stroke="#0369a1" stroke-width="2" marker-end="url(#arr-b)"/>
+  <line x1="238" y1="260" x2="294" y2="260" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-d)"/>
+
+  <!-- Right Boundary: Unprivileged Kernel Namespaces -->
+  <rect x="298" y="18" width="506" height="284" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2"/>
+  <rect x="298" y="18" width="506" height="36" rx="8" fill="#0369a1"/>
+  <rect x="298" y="42" width="506" height="12" fill="#0369a1"/>
+  <text x="314" y="41" fill="#f8fafc" font-size="12.5" font-weight="700">Bubblewrap Jail: CLONE_NEWUSER | NEWNS | NEWPID | NEWNET | NEWIPC</text>
+
+  <!-- Mount Layer Grid Inside Jail -->
+  <!-- Box 1: Read-Only Toolchain -->
+  <rect x="314" y="68" width="228" height="72" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="326" y="88" fill="#0f172a" font-size="11" font-weight="700">Read-Only System &amp; Compilers</text>
+  <text x="326" y="106" fill="#0369a1" font-size="10" font-family="monospace">--ro-bind /usr /usr  /lib /lib</text>
+  <text x="326" y="123" fill="#475569" font-size="9.5">rustc, gcc, python3, git (immutable)</text>
+
+  <!-- Box 2: Ephemeral VFS & Masked Secrets -->
+  <rect x="558" y="68" width="230" height="72" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="570" y="88" fill="#0f172a" font-size="11" font-weight="700">Ephemeral tmpfs &amp; Secret Mask</text>
+  <text x="570" y="106" fill="#0369a1" font-size="10" font-family="monospace">--tmpfs /tmp --proc /proc</text>
+  <text x="570" y="123" fill="#475569" font-size="9.5">--ro-bind /dev/null /work/.env</text>
+
+  <!-- Box 3: Isolated Network & PID 1 -->
+  <rect x="314" y="152" width="228" height="68" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="326" y="172" fill="#0f172a" font-size="11" font-weight="700">Air-Gapped Net &amp; PID Namespace</text>
+  <text x="326" y="189" fill="#0f172a" font-size="10" font-family="monospace">--unshare-net --new-session</text>
+  <text x="326" y="206" fill="#334155" font-size="9.5">Loopback lo only; blocks TIOCSTI</text>
+
+  <!-- Box 4: Untrusted Command Execution -->
+  <rect x="558" y="152" width="230" height="68" rx="6" fill="#0f172a"/>
+  <text x="570" y="172" fill="#38bdf8" font-size="11" font-weight="700">Agent Child Command (PID 2)</text>
+  <text x="570" y="190" fill="#f8fafc" font-size="10" font-family="monospace">$ pytest -q / cargo test</text>
+  <text x="570" y="206" fill="#cbd5e1" font-size="9.5">Zero root daemon; ~1.8 ms startup</text>
+
+  <!-- Box 5: Scoped Writable Workspace -->
+  <rect x="314" y="232" width="474" height="56" rx="6" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.4"/>
+  <text x="326" y="252" fill="#0f172a" font-size="11" font-weight="700">Single Writable Bind Mount (--bind /srv/work/repo-task-42 /work)</text>
+  <text x="326" y="271" fill="#334155" font-size="10">Writes confined strictly to /work; .git/hooks &amp; .git/config re-mounted read-only</text>
+</svg>

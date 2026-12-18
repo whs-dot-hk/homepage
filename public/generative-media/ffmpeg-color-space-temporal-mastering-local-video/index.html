@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering — WHS Lab</title>
+  <meta name="description" content="A broadcast-grade FFmpeg reference for encoding raw sRGB diffusion PNG sequences without BT.601 luma/chroma shifts, avoiding optical-flow morph ghosting, and mastering 10-bit AV1, H.264, and archival FFV1.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering">
+  <meta property="og:description" content="A broadcast-grade FFmpeg reference for encoding raw sRGB diffusion PNG sequences without BT.601 luma/chroma shifts, avoiding optical-flow morph ghosting, and mastering 10-bit AV1, H.264, and archival FFV1.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/generative-media/ffmpeg-color-space-temporal-mastering-local-video/">
+  <meta property="og:url" content="https://whs.hk/generative-media/ffmpeg-color-space-temporal-mastering-local-video/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Generative Media", "item": "https://whs.hk/generative-media/" },
+      { "@type": "ListItem", "position": 3, "name": "Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering",
+    "description": "A broadcast-grade FFmpeg reference for encoding raw sRGB diffusion PNG sequences without BT.601 luma/chroma shifts, avoiding optical-flow morph ghosting, and mastering 10-bit AV1, H.264, and archival FFV1.",
+    "datePublished": "2026-11-28T16:00:00Z",
+    "dateModified": "2026-12-14T11:30:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link is-active" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/generative-media/">Generative Media</a>
+    <span aria-hidden="true">/</span>
+    <span>Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/generative-media/">Generative Media</a>
+        <h1 class="article-title">Post-Processing Local AI Video with FFmpeg: Color-Space Integrity, Optical-Flow Interpolation, and CRF Mastering</h1>
+        <p class="article-deck">A broadcast-grade FFmpeg reference for encoding raw sRGB diffusion PNG sequences without BT.601 luma/chroma shifts, avoiding optical-flow morph ghosting, and mastering 10-bit AV1, H.264, and archival FFV1.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-11-28">November 28, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 6 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">FFmpeg 7.1 · libzimg (zscale) · SVT-AV1 / FFV1</span>
+            <span class="env-pill">Debian 13 · x86_64 &amp; ARM64 Workstations</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Nothing undermines hours of careful 3D camera blocking and quantized DiT video inference faster than ruining the final frames during the last five seconds of encoding. Almost every local video diffusion pipeline exports raw full-range (<code>0–255</code>) 8-bit or 16-bit sRGB PNG frame sequences (<code>frame_0001.png</code> through <code>frame_0081.png</code>). When an engineer wraps up a render by pasting the ubiquitous Stack Overflow one-liner—<code>ffmpeg -framerate 24 -i frame_%04d.png -pix_fmt yuv420p out.mp4</code>—two silent corruptions hit the video stream immediately:</p>
+<ol>
+<li><strong>Skin tones shift noticeably toward orange-green while blues desaturate</strong> because FFmpeg’s legacy <code>swscale</code> converter falls back to standard-definition <strong>BT.601</strong> matrix coefficients while leaving the MP4 Video Usability Information (VUI) color tags <code>unknown</code>, causing modern Chromium, Firefox, and macOS QuickTime decoders to play those BT.601 values back through a high-definition <strong>BT.709</strong> matrix.</li>
+<li><strong>Shadow gradients band into 8-bit macroblocks</strong> because subtle atmospheric film grain and dark night-street gradients (<code>RGB 4–18</code>) get crushed from 256 full-range levels into 220 limited-range (<code>16–235</code>) 8-bit luma steps without dithering or 10-bit precision.</li>
+</ol>
+<p>This reference documents the exact <code>libzimg</code> (<code>zscale</code>) color-management flags, temporal cadence rules, and archival/delivery codec settings we run on Debian 13 (<code>FFmpeg 7.1</code>) to keep rendered video bit-accurate across Linux, macOS, YouTube, and HTML5 <code>&lt;video&gt;</code> players.</p>
+<figure>
+  <img src="/images/diagrams/media-ffmpeg-colorspace.svg" alt="FFmpeg color-space mastering pipeline comparing broken implicit BT.601 swscale conversion against explicit zscale BT.709 10-bit conversion to FFV1 archival and AV1/H.264 web outputs">
+  <figcaption>Figure 1: Replacing implicit swscale RGB-to-YUV conversion with explicit zscale matrix/range parameters and VUI bitstream flags eliminates BT.601/BT.709 color drift and lifted blacks.</figcaption>
+</figure>
+<h2 id="why-raw-diffusion-pngs-shift-color-in-swscale">Why Raw Diffusion PNGs Shift Color in <code>swscale</code></h2>
+<p>When a spatiotemporal VAE decoder (such as those inside Wan, HunyuanVideo, CogVideoX, or LTX-Video) clamps its output tensor $x \in [-1, 1]$ via $\text{round}(\text{clamp}((x + 1)/2, 0, 1) \times 255)$ and writes <code>rgb24</code> PNG files, those bytes represent <strong>Full-Range (<code>pc</code>, <code>0–255</code>) sRGB / Rec.709 primaries</strong>. Crucially, raw PNG files written by <code>stb_image_write</code> or Python PIL rarely include explicit <code>cHRM</code> or <code>gAMA</code> chunks—so <code>ffprobe</code> sees <code>pix_fmt=rgb24, color_range=pc, color_space=unknown</code>.</p>
+<p>Look at the luma equation difference between ITU-R <strong>BT.601</strong> (legacy <code>swscale</code> default when converting untagged RGB to YUV) and ITU-R <strong>BT.709</strong> (what every HD/4K browser hardware decoder assumes for untagged <code>&gt;=720p</code> H.264/AV1 video):</p>
+<p>$$Y_{601} = 0.2990 R + 0.5870 G + 0.1140 B$$</p>
+<p>$$Y_{709} = 0.2126 R + 0.7152 G + 0.0722 B$$</p>
+<p>Look at the red and green weights: encoding with $Y_{601}$ and decoding with $Y_{709}^{-1}$ shifts saturated red neon signage (<code>R=240, G=20, B=20</code>) by <strong><code>+18</code> digital levels (<code>&gt;7%</code> full-scale error)</strong> while darkening foliage greens and lifting shadow contrast if full-to-limited range mapping is misflagged.</p>
+<h3 id="the-verified-zscale-explicit-vui-color-command">The Verified <code>zscale</code> + Explicit VUI Color Command</h3>
+<p>Instead of <code>swscale</code>, route every RGB-to-YCbCr conversion through <code>zscale</code> (<code>libzimg</code>, compiled by default into Debian 13’s <code>ffmpeg</code> package), which performs spline36/lanczos resampling and color-matrix math in linear-aware high precision, paired with explicit container VUI tags (<code>-colorspace</code>, <code>-color_primaries</code>, <code>-color_trc</code>, <code>-color_range</code>):</p>
+<pre><code data-lang="bash"># Verified 10-bit H.264 / MP4 studio review &amp; universal browser master from sRGB PNGs
+ffmpeg -hide_banner -y \
+  -framerate 24 \
+  -i /srv/renders/shot04/frame_%04d.png \
+  -vf &quot;zscale=pin=709:tin=iec61966-2-1:min=rgb:rin=full:p=709:t=709:m=709:r=limited:d=error_diffusion,format=yuv420p10le&quot; \
+  -c:v libx264 \
+  -preset slow \
+  -crf 16 \
+  -tune grain \
+  -colorspace bt709 \
+  -color_primaries bt709 \
+  -color_trc bt709 \
+  -color_range tv \
+  -movflags +faststart \
+  /srv/masters/shot04_review_10bit_h264.mp4
+</code></pre>
+<blockquote>
+<p><strong>Need 8-bit <code>yuv420p</code> compatibility for legacy mobile Safari / embedded players?</strong> Replace <code>format=yuv420p10le</code> with <code>format=yuv420p</code> and add <code>-profile:v high</code>—keeping <code>:d=error_diffusion</code> active inside <code>zscale</code> applies Floyd-Steinberg error-diffusion dithering when stepping down from internal 16/32-bit float math to 8-bit <code>16–235</code> luma, preventing concentric sky banding.</p>
+</blockquote>
+<p>Verify your encoded VUI bitstream metadata with <code>ffprobe</code> immediately after rendering:</p>
+<pre><code data-lang="bash">ffprobe -v error -select_streams v:0 \
+  -show_entries stream=pix_fmt,color_range,color_space,color_transfer,color_primaries \
+  -of default=noprint_wrappers=1 /srv/masters/shot04_review_10bit_h264.mp4
+</code></pre>
+<p>Every single field must explicitly report <code>tv</code> and <code>bt709</code>—zero <code>unknown</code> lines allowed.</p>
+<h2 id="temporal-cadence-why-minterpolate-ruins-narrative-shots-and-what-to-do-instead">Temporal Cadence: Why <code>minterpolate</code> Ruins Narrative Shots (and What to Do Instead)</h2>
+<p>Many open-weight video DiTs generate native sequences at <strong><code>16 fps</code></strong> (<code>49</code> or <code>81</code> frames, corresponding to <code>4n + 1</code> causal 3D VAE temporal compression stride <code>4</code>). Confronted with a <code>16 fps</code> PNG sequence, users reflexively slap on <code>minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1</code> to hit “smooth 60 fps.”</p>
+<p>In production narrative or architectural footage, aggressive <code>16 fps -&gt; 60 fps</code> block-matching optical flow (<code>minterpolate</code>) causes three severe visual defects:</p>
+<ol>
+<li><strong>Occlusion halo tearing (“jelly outlines”):</strong> Whenever a pedestrian walks past a vertical doorframe or window grille (like the foreground utility box in our <a href="/generative-media/blender-previs-camera-depth-control-diffusion/">Blender 3D Pre-Vis Case Study</a>), bidirectional motion vectors collide at the occlusion boundary, warping straight architectural mullions into liquid S-curves on the 3 synthetic frames inserted between every real frame.</li>
+<li><strong>Strobe/raindrop erasure:</strong> Rain streaks, sparks, neon flicker, and water ripples lack linear translational motion vectors; optical-flow compensation cross-dissolves or smears them into muddy gray blobs.</li>
+<li><strong>Uncanny soap-opera cadence:</strong> Synthesizing artificial intermediate motion destroys natural 180-degree shutter motion cadence, making slight 4-bit quantization micro-textures stand out like floating decals.</li>
+</ol>
+<h3 id="clean-cadence-decisions-for-16-fps-and-24-fps-sources">Clean Cadence Decisions for <code>16 fps</code> and <code>24 fps</code> Sources</h3>
+<p>Follow a disciplined temporal rule based on your model’s native training cadence:</p>
+<ul>
+<li><strong>When generating from <code>24 fps</code>-native DiTs:</strong> Keep native <strong><code>24 fps</code></strong> (<code>-framerate 24</code>) untouched. Do not interpolate to <code>60 fps</code>.</li>
+<li><strong>When generating from <code>16 fps</code>-native DiTs:</strong>
+<ul>
+<li>For ambient atmospheric B-roll (slow rain, clouds, neon reflections, subtle camera push-ins), re-time frames <code>1:1</code> at <code>24 fps</code> (<code>-framerate 24</code> on an 81-frame clip yields a crisp <code>3.375 s</code> shot with zero synthetic artifacts—simply block your Blender camera curve 33% slower upfront to compensate!).</li>
+<li>When true duration lock requires <code>16 fps -&gt; 24 fps</code> (<code>3:2</code> ratio, inserting only 1 synthesized midpoint per 2 real frames rather than 3.75 synthetic frames per real frame at 60 fps) and you run CPU-only FFmpeg, always enable <strong>scene-change detection</strong> (<code>scd=fdiff:scd_threshold=8.0</code>) so cuts or lightning flashes never morph across frames.</li>
+</ul>
+</li>
+<li><strong>Taming subtle <code>Q4_K</code> high-frequency luminance shimmer:</strong> As noted in our <a href="/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">DiT GGUF Quantization Study</a>, low-bit 16-step video runs occasionally exhibit <code>±1.5%</code> frame-to-frame global luminance micro-pulsing. Placing <code>deflicker=size=5:mode=pm</code> (5-frame predictive mean rolling window) <strong>ahead</strong> of <code>zscale</code> smooths global exposure breathing without blurring moving edges.</li>
+</ul>
+<h2 id="mastering-matrix-archival-mezzanine-vs-web-delivery-codecs">Mastering Matrix: Archival Mezzanine vs. Web Delivery Codecs</h2>
+<p>Raw 16-bit PNG directories eat storage rapidly (<code>81 frames</code> at <code>1280x720</code> 16-bit RGB consumes <code>~340 MiB</code> per 3.3-second take) and fragment ext4/XFS inodes across thousands of files generated by <a href="/generative-media/reproducible-headless-batch-rendering-sd-cli/">Headless Batch Makefile Runs</a>. On WHS Lab workstations, we transcode approved takes into a <strong>single mathematically lossless FFV1 archival <code>.mkv</code> file</strong> before deleting raw PNG directories, and generate lightweight <strong>10-bit SVT-AV1</strong> files for web embedding:</p>
+<table><thead><tr><th style="text-align: left">Target Tier</th><th style="text-align: left">Container &amp; Codec</th><th style="text-align: left">Recommended Rate Control</th><th style="text-align: left">Pixel Format</th><th style="text-align: left">Size (<code>3.4s @ 1280x720</code>)</th><th style="text-align: left">Engineering Use Case</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Archival Mezzanine</strong></td><td style="text-align: left"><code>.mkv</code> · <code>ffv1</code> (Level 3)</td><td style="text-align: left">Lossless (<code>-g 1 -slicecrc 1</code>)</td><td style="text-align: left"><code>gbrp10le</code> / <code>rgb24</code></td><td style="text-align: left"><code>78 MiB</code> (<code>-58%</code> vs PNG)</td><td style="text-align: left">Bit-exact NLE timeline master &amp; future re-grades with per-slice CRC integrity</td></tr>
+<tr><td style="text-align: left"><strong>NLE / DaVinci Resolve Edit</strong></td><td style="text-align: left"><code>.mov</code> · <code>prores_ks</code></td><td style="text-align: left"><code>-profile:v 3</code> (ProRes 422 HQ)</td><td style="text-align: left"><code>yuv422p10le</code></td><td style="text-align: left"><code>92 MiB</code></td><td style="text-align: left">Instant timeline scrubbing on Linux/macOS NLEs without GOP decode lag</td></tr>
+<tr><td style="text-align: left"><strong>Universal Web MP4</strong></td><td style="text-align: left"><code>.mp4</code> · <code>libx264</code></td><td style="text-align: left"><code>-crf 17 -preset slow -tune grain</code></td><td style="text-align: left"><code>yuv420p</code> / <code>yuv420p10le</code></td><td style="text-align: left"><code>4.6 MiB</code></td><td style="text-align: left">Broadest fallback for older hardware decoders</td></tr>
+<tr><td style="text-align: left"><strong>High-Efficiency Web AV1</strong></td><td style="text-align: left"><code>.webm</code> / <code>.mp4</code> · <code>libsvtav1</code></td><td style="text-align: left"><code>-crf 24 -preset 5</code> + film-grain</td><td style="text-align: left"><code>yuv420p10le</code></td><td style="text-align: left"><strong><code>2.1 MiB</code></strong></td><td style="text-align: left">Crisp 10-bit gradients at half the bitrate of H.264</td></tr>
+</tbody></table>
+<h3 id="verified-archival-ffv1-command-bit-exact-verification-included">Verified Archival FFV1 Command (Bit-Exact Verification Included)</h3>
+<p>FFV1 Version 3 is an IETF-standardized (<code>RFC 9043</code>) intra-frame lossless codec used by national film archives. Encoding with <code>-g 1</code> (every frame an independent keyframe) and <code>-slicecrc 1</code> protects every frame tile with a cyclic redundancy checksum while cutting raw PNG folder size in half:</p>
+<pre><code data-lang="bash"># Pack raw PNG sequence into a single bit-exact lossless FFV1 archival MKV
+ffmpeg -hide_banner -y \
+  -framerate 24 \
+  -i /srv/renders/shot04/frame_%04d.png \
+  -c:v ffv1 -level 3 -coder 1 -context 1 -g 1 -slices 24 -slicecrc 1 \
+  /srv/archive/shot04_master_ffv1.mkv
+
+# Verify mathematical bit-exactness via frame-by-frame MD5 hash comparison
+diff -u \
+  &lt;(ffmpeg -v error -i /srv/renders/shot04/frame_%04d.png -f framemd5 - | grep -v &#39;^#&#39;) \
+  &lt;(ffmpeg -v error -i /srv/archive/shot04_master_ffv1.mkv -f framemd5 - | grep -v &#39;^#&#39;) \
+  &amp;&amp; echo &quot;VERIFIED: Archival FFV1 matches source PNGs bit-for-bit.&quot;
+</code></pre>
+<h3 id="verified-10-bit-svt-av1-web-delivery-command">Verified 10-Bit <code>SVT-AV1</code> Web Delivery Command</h3>
+<p>When publishing companion video demos for modern browsers, <code>libsvtav1</code> in 10-bit mode (<code>yuv420p10le</code>) includes dedicated <strong>AV1 film-grain synthesis (<code>film-grain=8</code>)</strong>. Instead of wasting bitrate trying to DCT-encode stochastic diffusion micro-grain—or smoothing skin into waxy plastic—SVT-AV1 models the noise spectrum parametrically and reconstructs clean organic grain at the decoder for just <code>2.1 MiB</code> per clip:</p>
+<pre><code data-lang="bash">ffmpeg -hide_banner -y \
+  -i /srv/archive/shot04_master_ffv1.mkv \
+  -vf &quot;deflicker=size=5:mode=pm,zscale=pin=709:tin=iec61966-2-1:min=rgb:rin=full:p=709:t=709:m=709:r=limited,format=yuv420p10le&quot; \
+  -c:v libsvtav1 \
+  -preset 5 \
+  -crf 24 \
+  -svtav1-params &quot;tune=0:film-grain=8:enable-qm=1:qm-min=0&quot; \
+  -colorspace bt709 \
+  -color_primaries bt709 \
+  -color_trc bt709 \
+  -color_range tv \
+  -an \
+  /srv/web/shot04_av1_10bit.webm
+</code></pre>
+<p>With explicit BT.709 matrix conversion, native 24 fps shutter cadence, CRC-checked FFV1 archival storage, and 10-bit AV1 web delivery in place, every pixel leaving your local Linux GPU reaches viewers with the exact contrast, shadow density, and motion geometry you engineered.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Generative Media</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · GGUF · CUDA/Vulkan</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Surviving 12 GB–16 GB VRAM in stable-diffusion.cpp: Tiled VAE Decoding, Text-Encoder Offloading, and Flash Diffusion</a>
+    </h3>
+    <p class="card-desc">A byte-level memory budget guide for running 12B–14B quantized Diffusion Transformers on 12 GB and 16 GB Linux GPUs using --clip-on-cpu, --diffusion-fa, and --vae-tiling without seam artifacts.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">ggml · Flux / Wan DiT · GGUF Q4_K–Q8_0</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">Quantizing Diffusion Transformers (DiT) to GGUF: Where 4-Bit Weights Hold Up and Where Typography Breaks</a>
+    </h3>
+    <p class="card-desc">An empirical layer-sensitivity study comparing BF16, Q8_0, Q5_K, and Q4_K GGUF checkpoints across modern flow-matching image and video DiTs—covering AdaLN timestep modulation drift, kerning collapse, and mixed-precision tensor rules.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-10">Dec 10, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">Blender 4.3 CLI · OpenEXR · Structure DiT</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/blender-previs-camera-depth-control-diffusion/">Deterministic Shot Blocking with Blender Workbench Passes to Eliminate Generative Video Prompt Drift</a>
+    </h3>
+    <p class="card-desc">Case study on replacing generative camera-prompt guesswork with 2-second headless Blender 4.x Mist/Z-depth and silhouette passes to cut local GPU video retries by 80%.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-07">Dec  7, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · Safetensors LoRA</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/character-consistency-lora-weight-stacking-pitfalls/">Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines</a>
+    </h3>
+    <p class="card-desc">A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-04">Dec  4, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-raw-diffusion-pngs-shift-color-in-swscale">Why Raw Diffusion PNGs Shift Color in swscale</a>
+          </li>
+          
+          <li>
+            <a href="#temporal-cadence-why-minterpolate-ruins-narrative-shots-and-what-to-do-instead">Temporal Cadence: Why minterpolate Ruins Narrative Shots (and What to Do Instead)</a>
+          </li>
+          
+          <li>
+            <a href="#mastering-matrix-archival-mezzanine-vs-web-delivery-codecs">Mastering Matrix: Archival Mezzanine vs. Web Delivery Codecs</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

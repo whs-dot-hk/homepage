@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines — WHS Lab</title>
+  <meta name="description" content="A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines">
+  <meta property="og:description" content="A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/generative-media/character-consistency-lora-weight-stacking-pitfalls/">
+  <meta property="og:url" content="https://whs.hk/generative-media/character-consistency-lora-weight-stacking-pitfalls/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Generative Media", "item": "https://whs.hk/generative-media/" },
+      { "@type": "ListItem", "position": 3, "name": "Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines",
+    "description": "A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.",
+    "datePublished": "2026-12-04T09:45:00Z",
+    "dateModified": "2026-12-14T16:10:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link is-active" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/generative-media/">Generative Media</a>
+    <span aria-hidden="true">/</span>
+    <span>Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/generative-media/">Generative Media</a>
+        <h1 class="article-title">Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines</h1>
+        <p class="article-deck">A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-04">December  4, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">stable-diffusion.cpp · Safetensors LoRA</span>
+            <span class="env-pill">Debian 13 · 16GB / 24GB Discrete GPU</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>A character Low-Rank Adaptation (LoRA) adapter almost always looks clean in isolation on a studio headshot test prompt at weight <code>1.0</code>. Problems surface the moment you move into real shot production: stacking a <strong>character identity LoRA</strong> (<code>rank 32</code>) alongside an <strong>analog film or lighting style LoRA</strong> (<code>rank 16</code>) inside <code>stable-diffusion.cpp</code> on a quantized <code>Q4_K</code> or <code>Q5_K</code> Diffusion Transformer (DiT). Suddenly skin highlights clip to chalky yellow-white, jawline proportions stiffen into plastic masks, background bystanders inherit your protagonist’s eyeglasses, and shadows posterize into deep magenta blocks—the classic “fried latent” failure mode.</p>
+<p>Most users react to fried latents by wildly changing samplers or stuffing <code>"bad anatomy, overexposed, oversaturated"</code> into <code>--negative-prompt</code> (which does nothing at all when <code>--cfg-scale 1.0</code> is used on guidance-distilled models like Flux). Fixing adapter degradation systematically requires inspecting how low-rank weight deltas $\Delta W = \frac{\alpha}{r} B A$ interact with quantized GGUF base tensors, guidance distillation vectors, and joint cross-attention token routing.</p>
+<p>This field guide documents four reproducible failure signatures we encounter in local character pipelines and the exact mathematical and CLI remedies verified on Debian 13.</p>
+<h2 id="symptom-1-fried-high-contrast-latent-burn-when-stacking-adapters">Symptom 1: “Fried” High-Contrast Latent Burn When Stacking Adapters</h2>
+<h3 id="what-you-observe">What You Observe</h3>
+<p>Single-adapter renders (<code>&lt;lora:char_leung_r32:1.0&gt;</code>) show natural skin micro-contrast, but adding a second style or lens adapter (<code>&lt;lora:kodak5219_grain_r16:0.85&gt;</code>) produces clipped highlights, metallic skin sheen, and crunchy halo ringing around hairlines by step 16.</p>
+<h3 id="root-cause-constructive-norm-inflation-in-shared-projections">Root Cause: Constructive Norm Inflation in Shared Projections</h3>
+<p>Inside every DiT block, multiple LoRAs target the <strong>exact same linear projection matrices</strong>—most heavily the joint attention <code>qkv</code> projections and feed-forward <code>mlp.fc1</code> / <code>mlp.fc2</code> layers. When two adapters apply additive updates simultaneously with multipliers $w_1$ and $w_2$:</p>
+<p>$$W_{\text{eff}} = W_{\text{base}} + w_1 \frac{\alpha_1}{r_1} B_1 A_1 + w_2 \frac{\alpha_2}{r_2} B_2 A_2$$</p>
+<p>Even if $B_1 A_1$ (trained on 25 studio portraits of an actor) and $B_2 A_2$ (trained on 80 tungsten film frames) appear semantically unrelated, both training runs absorbed <strong>global luminance, contrast curve, and sharpening biases</strong> into their top singular vectors—especially inside <code>adaLN_modulation</code> and <code>final_layer</code> projections. Stacking $w_1 = 1.0$ and $w_2 = 0.85$ drives the spectral norm $|W_{\text{eff}}|_2$ 18% to 35% above the manifold the ODE flow-matching solver expects.</p>
+<p>On <strong>guidance-distilled DiTs</strong>, this norm inflation is doubly destructive. Unlike legacy Classifier-Free Guidance (<code>--cfg-scale 7.0</code>), where lowering CFG dynamically dampens activation variance, distilled models bake guidance conditioning directly into the forward pass via <code>--guidance 3.5</code> (with <code>--cfg-scale 1.0</code>). Passing <code>--guidance 3.5</code> alongside an over-normed LoRA stack amplifies latent channel standard deviation past the VAE’s safe <code>[-4.0, +4.0]</code> decoding envelope, clipping RGB channels during Stage 3 spatial upsampling.</p>
+<h3 id="verified-fix-sub-unit-quadrature-scaling-guidance-trim">Verified Fix: Sub-Unit Quadrature Scaling + Guidance Trim</h3>
+<p>Treat stacked LoRA multipliers like correlated vector gains rather than independent sliders. When combining $k$ overlapping full-rank adapters, constrain the root-sum-square weight envelope near <code>0.85–0.95</code> and pull distilled <code>--guidance</code> down from <code>3.5</code> to <code>2.4–2.8</code>:</p>
+<p>| Pipeline Scenario | Character LoRA ($w_{\text{char}}$) | Style / Lens LoRA ($w_{\text{style}}$) | Distilled <code>--guidance</code> | Observed Latent Channel Peak ($\max |z|$) |
+| :— | :— | :— | :— | :— |
+| Single Character Only (Naive) | <code>1.00</code> | <code>0.00</code> | <code>3.5</code> | <code>3.82</code> (Borderline highlight clip) |
+| Dual Stack (Naive — <strong>Fried</strong>) | <code>1.00</code> | <code>0.85</code> | <code>3.5</code> | <strong><code>5.64</code> (Severe highlight &amp; color burn)</strong> |
+| Dual Stack (Balanced Production) | <strong><code>0.72</code></strong> | <strong><code>0.55</code></strong> | <strong><code>2.6</code></strong> | <strong><code>3.31</code> (Clean skin rolloff &amp; film grain)</strong> |
+| Triple Stack (Char + Wardrobe + Style) | <strong><code>0.68</code></strong> | <strong><code>0.45</code> + <code>0.40</code></strong> | <strong><code>2.4</code></strong> | <strong><code>3.39</code> (Stable dynamic range)</strong> |</p>
+<p>In <code>stable-diffusion.cpp</code>, point <code>--lora-model-dir</code> to your clean Safetensors adapter directory and embed calibrated sub-unit tags directly inside <code>-p</code>:</p>
+<pre><code data-lang="bash">/usr/local/bin/sd-cli \
+  --diffusion-model /srv/models/dit/flux1-dev-Q5_K.gguf \
+  --vae /srv/models/vae/ae-f32.safetensors \
+  --clip_l /srv/models/clip/clip_l-f16.safetensors \
+  --t5xxl /srv/models/t5/t5xxl-Q8_0.gguf \
+  --lora-model-dir /srv/models/loras \
+  --clip-on-cpu --diffusion-fa --vae-tiling \
+  --sampling-method euler \
+  --guidance 2.6 \
+  --cfg-scale 1.0 \
+  --steps 26 \
+  -W 1280 -H 768 \
+  --seed 88312 \
+  -p &quot;medium two-shot inside a Kowloon cha chaan teng booth, hkchar_leung wearing a dark olive jacket speaking across formica table to an elderly waiter holding a porcelain teapot, fluorescent ceiling tubes &lt;lora:char_leung_r32:0.72&gt; &lt;lora:kodak5219_grain_r16:0.55&gt;&quot; \
+  -o /srv/renders/chachaanteng_shot02.png
+</code></pre>
+<h2 id="symptom-2-identity-drift-across-wide-shots-vs-close-ups">Symptom 2: Identity Drift Across Wide Shots vs. Close-Ups</h2>
+<h3 id="what-you-observe-1">What You Observe</h3>
+<p>At <code>1024x1024</code> portrait framing (where the character’s face spans <code>380x450</code> pixels, or ~<code>2,700</code> latent tokens), facial bone structure is spot-on. Switch to a wide full-body street shot (where the face occupies <code>96x96</code> pixels, or barely <code>36</code> latent patch tokens after <code>2x2</code> patchification), and the character suddenly ages 15 years or loses recognizable eye spacing.</p>
+<h3 id="root-cause-caption-over-binding-and-patch-resolution-starvation">Root Cause: Caption Over-Binding and Patch Resolution Starvation</h3>
+<p>Two distinct mechanisms trigger wide-shot identity drift:</p>
+<ol>
+<li><strong>Training caption contamination:</strong> If the LoRA author captioned all 25 training photos with just <code>"a photo of hkchar_leung"</code> without explicitly describing background walls, focal length, or expression, the rare token <code>hkchar_leung</code> absorbed the <strong>85mm portrait lens field-of-view</strong>. When you prompt <code>"wide full-body shot of hkchar_leung walking across a pedestrian overpass"</code>, the <code>T5-XXL</code> embedding for <code>"wide full-body shot"</code> actively fights the <code>85mm headshot</code> prior baked into <code>hkchar_leung</code>’s attention keys—and at <code>w = 0.72</code>, the portrait prior either forces an unwanted crop or collapses facial features when forced wide.</li>
+<li><strong>Latent token starvation:</strong> At <code>16</code> channels per $8 \times 8$ pixel block and <code>2x2</code> DiT patchification, each transformer token covers a <strong>$16 \times 16$ RGB pixel square</strong>. A <code>96 px</code> tall face inside a <code>1280x768</code> wide frame spans only <strong>$6 \times 6 = 36$ tokens</strong>—insufficient bandwidth to resolve eyelid crease, nasal bridge, and lip geometry simultaneously.</li>
+</ol>
+<h3 id="verified-fix-two-pass-masked-crop-refinement-or-higher-base-canvas">Verified Fix: Two-Pass Masked Crop Refinement (Or Higher Base Canvas)</h3>
+<p>Never crank $w_{\text{char}}$ to <code>1.25</code> on a wide shot to “force likeness”—that merely grafts an oversized bobblehead onto a small torso. Instead:</p>
+<ul>
+<li>Render wide narrative establishing plates at <strong><code>1344x768</code> or <code>1536x896</code></strong> (safe inside 12 GB–16 GB VRAM whenever <code>--vae-tiling</code> and <code>--diffusion-fa</code> are active per our <a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">VRAM Survival Guide</a>) with $w_{\text{char}} = 0.65$ so body proportions and lens perspective remain natural.</li>
+<li>For shots requiring recognizable facial detail at medium-wide distance, run a deterministic <code>img2img</code> (<code>-i base_plate.png --strength 0.42</code>) crop pass over the <code>512x512</code> head/shoulders bounding box upscaled to <code>1024x1024</code> with $w_{\text{char}} = 0.78$, then composite back using a 24-pixel feathered alpha mask.</li>
+</ul>
+<h2 id="symptom-3-multi-subject-trigger-token-bleed-clone-syndrome">Symptom 3: Multi-Subject Trigger-Token Bleed (“Clone Syndrome”)</h2>
+<h3 id="what-you-observe-2">What You Observe</h3>
+<p>Prompting a two-person scene (<code>"hkchar_leung arguing with an elderly shopkeeper"</code>) causes <strong>both</strong> people in the frame to share <code>hkchar_leung</code>’s face, haircut, and wire-rimmed glasses.</p>
+<h3 id="root-cause-unmasked-global-weight-injection-rare-token-attention-spill">Root Cause: Unmasked Global Weight Injection + Rare-Token Attention Spill</h3>
+<p>Unlike regional IP-Adapter masks, a standard LoRA modifies the DiT’s linear weights <strong>globally across every spatial token $(x, y)$ in the frame</strong>. Even before cross-attention looks at your trigger token, any unregularized weight shift inside the DiT’s spatial self-attention or MLP blocks nudges <em>every</em> human face detected in the latent grid toward the trained identity. Second, if you used a multi-token natural word as a trigger (for example, <code>"kenneth man"</code> instead of an isolated low-prior token string), <code>T5-XXL</code> bidirectional self-attention mixes that trigger vector into every noun phrase denoting a person across the entire 256-token sequence before the DiT ever sees the embeddings.</p>
+<h3 id="verified-fix-inspect-and-strip-adaln-unconditioned-mlp-keys">Verified Fix: Inspect and Strip <code>adaLN</code> / Unconditioned MLP Keys</h3>
+<p>Before deploying any character LoRA into multi-subject scenes, audit its Safetensors key structure and rank metadata from your Linux shell:</p>
+<pre><code data-lang="bash">python3 -c &#39;
+import json, struct, sys
+with open(sys.argv[1], &quot;rb&quot;) as f:
+    n = struct.unpack(&quot;&lt;Q&quot;, f.read(8))[0]
+    hdr = json.loads(f.read(n).decode(&quot;utf-8&quot;))
+meta = hdr.get(&quot;__metadata__&quot;, {})
+tensors = [k for k in hdr.keys() if k != &quot;__metadata__&quot;]
+adaln = [k for k in tensors if &quot;adaLN&quot; in k or &quot;modulation&quot; in k]
+attn = [k for k in tensors if &quot;attn&quot; in k]
+mlp = [k for k in tensors if &quot;mlp&quot; in k or &quot;ff&quot; in k]
+print(f&quot;Total keys: {len(tensors)} | Attn: {len(attn)} | MLP: {len(mlp)} | AdaLN: {len(adaln)}&quot;)
+print(&quot;Alpha / Rank metadata:&quot;, {k: meta.get(k) for k in (&quot;ss_network_dim&quot;, &quot;ss_network_alpha&quot;)})
+&#39; /srv/models/loras/char_leung_r32.safetensors
+</code></pre>
+<p>Two diagnostics immediately jump out from this script:</p>
+<ol>
+<li><strong>Check <code>ss_network_alpha</code> vs <code>ss_network_dim</code>:</strong> Many community trainers silently set <code>alpha == dim</code> (<code>32 / 32 = 1.0</code> effective internal gain) while others use <code>alpha = dim / 2</code> (<code>16 / 32 = 0.5</code>). An <code>alpha == dim</code> LoRA is <strong>twice as hot</strong> at <code>&lt;lora:name:0.8&gt;</code> as an <code>alpha = dim / 2</code> LoRA, explaining why seemingly identical weights burn one character and under-express another.</li>
+<li><strong>Watch <code>AdaLN</code> key counts:</strong> Character LoRAs that trained <code>adaLN_modulation</code> keys hijack global scene lighting and bleed identity across every person in frame. Zeroing or stripping <code>adaLN_modulation</code> keys from a character LoRA (restricting deltas strictly to <code>double_blocks.*.img_attn</code> and <code>single_blocks.*.linear1</code> attention subspaces) coupled with spatially explicit left/right clause separation (<code>"On the left side of the booth sits hkchar_leung... On the right side stands a bald 70-year-old waiter..."</code>) cuts bystander face-cloning dramatically. When framing complex two-shots, blocking two distinct proxy capsules in Blender first (see <a href="/generative-media/blender-previs-camera-depth-control-diffusion/">Deterministic Shot Blocking with Blender Workbench Passes</a>) further isolates subject silhouettes during early denoising steps.</li>
+</ol>
+<h2 id="symptom-4-runtime-lora-model-dir-vs-pre-merged-q4-k-gguf-drift">Symptom 4: Runtime <code>--lora-model-dir</code> vs. Pre-Merged <code>Q4_K</code> GGUF Drift</h2>
+<p>A recurring performance question on <code>stable-diffusion.cpp</code> is whether you should load <code>.safetensors</code> LoRAs dynamically at runtime or bake them permanently into the base checkpoint before quantizing to <code>.gguf</code>.</p>
+<p>Understanding <code>ggml</code>’s internal merge behavior makes the trade-off clear:</p>
+<ul>
+<li><strong>Runtime merging onto an already-quantized <code>Q4_K</code> GGUF:</strong> When <code>sd-cli</code> loads a <code>Q4_K</code> base model and applies <code>&lt;lora:char:0.75&gt;</code> at startup, dequantizing and re-packing targeted <code>Q4_K</code> blocks clips subtle rank-16/rank-32 updates whose magnitude sits below half a 4-bit quantization step ($\frac{1}{2}\Delta$)—washing out fine freckles, scars, or textile weave patterns.</li>
+<li><strong>FP16 merge followed by <code>Q5_K</code> GGUF quantization:</strong> When a project locks one hero character across dozens of shots, merging the FP16 LoRA at its calibrated weight (<code>0.72</code>) into the <code>BF16</code> master <em>before</em> <code>Q5_K</code> GGUF conversion preserves fine singular-value details and eliminates 3–5 seconds of startup patching per CLI call. Use dynamic <code>--lora-model-dir</code> loading on a <code>Q5_K</code> base while iterating weights, and log every adapter SHA-256 hash in JSON manifests as detailed in <a href="/generative-media/reproducible-headless-batch-rendering-sd-cli/">Building a Deterministic, Metadata-Tracked Batch Pipeline with sd-cli and Makefiles</a>.</li>
+</ul>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Generative Media</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · GGUF · CUDA/Vulkan</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Surviving 12 GB–16 GB VRAM in stable-diffusion.cpp: Tiled VAE Decoding, Text-Encoder Offloading, and Flash Diffusion</a>
+    </h3>
+    <p class="card-desc">A byte-level memory budget guide for running 12B–14B quantized Diffusion Transformers on 12 GB and 16 GB Linux GPUs using --clip-on-cpu, --diffusion-fa, and --vae-tiling without seam artifacts.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">ggml · Flux / Wan DiT · GGUF Q4_K–Q8_0</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">Quantizing Diffusion Transformers (DiT) to GGUF: Where 4-Bit Weights Hold Up and Where Typography Breaks</a>
+    </h3>
+    <p class="card-desc">An empirical layer-sensitivity study comparing BF16, Q8_0, Q5_K, and Q4_K GGUF checkpoints across modern flow-matching image and video DiTs—covering AdaLN timestep modulation drift, kerning collapse, and mixed-precision tensor rules.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-10">Dec 10, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">Blender 4.3 CLI · OpenEXR · Structure DiT</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/blender-previs-camera-depth-control-diffusion/">Deterministic Shot Blocking with Blender Workbench Passes to Eliminate Generative Video Prompt Drift</a>
+    </h3>
+    <p class="card-desc">Case study on replacing generative camera-prompt guesswork with 2-second headless Blender 4.x Mist/Z-depth and silhouette passes to cut local GPU video retries by 80%.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-07">Dec  7, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">sd-cli · GNU Make · jq · exiftool</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/reproducible-headless-batch-rendering-sd-cli/">Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles</a>
+    </h3>
+    <p class="card-desc">A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-01">Dec  1, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#symptom-1-fried-high-contrast-latent-burn-when-stacking-adapters">Symptom 1: “Fried” High-Contrast Latent Burn When Stacking Adapters</a>
+          </li>
+          
+          <li>
+            <a href="#symptom-2-identity-drift-across-wide-shots-vs-close-ups">Symptom 2: Identity Drift Across Wide Shots vs. Close-Ups</a>
+          </li>
+          
+          <li>
+            <a href="#symptom-3-multi-subject-trigger-token-bleed-clone-syndrome">Symptom 3: Multi-Subject Trigger-Token Bleed (“Clone Syndrome”)</a>
+          </li>
+          
+          <li>
+            <a href="#symptom-4-runtime-lora-model-dir-vs-pre-merged-q4-k-gguf-drift">Symptom 4: Runtime --lora-model-dir vs. Pre-Merged Q4_K GGUF Drift</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting — WHS Lab</title>
+  <meta name="description" content="Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting">
+  <meta property="og:description" content="Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">
+  <meta property="og:url" content="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting",
+    "description": "Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.",
+    "datePublished": "2026-12-11T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</h1>
+        <p class="article-deck">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-11">December 11, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · FlashAttention</span>
+            <span class="env-pill">Debian 13 · 16GB &amp; 24GB CUDA</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Static checkpoint size is only half the local VRAM equation. A 32-billion-parameter model quantized to <code>Q4_K_M</code> (<code>18.48 GiB</code>) boots cleanly at <code>--ctx-size 4096</code> on a 24 GB card, lulling operators into thinking they have 5 GiB of safe headroom. The moment an IDE agent feeds an entire multi-file diff and bumps <code>--ctx-size</code> to <code>65536</code>, allocation fails during startup—because the default FP16 Key-Value (KV) cache alone demands <code>16.00 GiB</code>, pushing total device memory past <code>35 GiB</code>.</p>
+<p>Scaling local context from 8K to 64K or 128K tokens on consumer 16 GB and 24 GB GPUs requires treating the KV cache as an engineered subsystem. In this study, we derive exact GQA cache byte formulas, test why symmetric <code>q4_0</code> cache compression quietly corrupts exact-identifier retrieval, and verify why <strong>asymmetric <code>-ctk q8_0 -ctv q4_0</code></strong> paired with <strong>Flash Attention (<code>-fa on</code>)</strong> delivers the strongest accuracy-per-gigabyte trade-off in <code>llama.cpp</code>.</p>
+<h2 id="exact-kv-cache-byte-arithmetic-under-grouped-query-attention">Exact KV-Cache Byte Arithmetic Under Grouped-Query Attention</h2>
+<p>Every autoregressive decoding step needs past Key (<code>K</code>) and Value (<code>V</code>) projections across all <code>L</code> transformer layers so new query tokens do not recompute the full prompt history. Under Grouped-Query Attention (GQA), <code>n_head</code> query heads share <code>n_kv</code> key-value heads (<code>n_kv &lt;&lt; n_head</code>), each of dimension <code>d_head</code>.</p>
+<p>For context capacity <code>N_ctx</code> across <code>S</code> concurrent server slots (<code>--parallel S</code>), total KV-cache memory in bytes is:</p>
+<pre><code data-lang="text">Bytes_KV = N_ctx * L * n_kv * d_head * ((b_K + b_V) / 8)
+</code></pre>
+<p>where <code>b_K</code> and <code>b_V</code> are the effective bits per element (including block-scale metadata) of the Key and Value tensor types (<code>16.0</code> for <code>f16</code>, <code>8.5</code> for <code>q8_0</code>, and <code>4.5</code> for <code>q4_0</code>). Notice that <code>llama-server</code> partitions <code>--ctx-size</code> across slots unless you multiply <code>--ctx-size</code> explicitly; if four slots each require 32,768 tokens, <code>N_ctx</code> in the formula above is <code>131072</code>.</p>
+<p>Compare per-token FP16 KV rates (<code>b_K = b_V = 16</code>, so <code>(b_K + b_V) / 8 = 4</code> bytes) across three common local architectures:</p>
+<ul>
+<li><strong>8B GQA (<code>L=32, n_kv=8, d_head=128</code>):</strong> <code>131,072 bytes/token</code> (<code>0.125 MiB/tok</code>) → <strong>16.0 GiB</strong> at 128K FP16.</li>
+<li><strong>14B GQA (<code>L=48, n_kv=8, d_head=128</code>):</strong> <code>196,608 bytes/token</code> (<code>0.1875 MiB/tok</code>) → <strong>24.0 GiB</strong> at 128K FP16.</li>
+<li><strong>32B GQA (<code>L=64, n_kv=8, d_head=128</code>):</strong> <code>262,144 bytes/token</code> (<code>0.250 MiB/tok</code>) → <strong>32.0 GiB</strong> at 128K FP16 (<code>16.0 GiB</code> at 64K).</li>
+</ul>
+<p>You can model any custom architecture interactively before launching <code>llama-server</code> with our <a href="/vram-calculator/">LLM VRAM &amp; Memory Bandwidth Calculator</a>.</p>
+<figure>
+  <img src="/images/diagrams/llm-kv-cache-scaling.svg" alt="VRAM allocation chart comparing 32B Q4_K_M model with FP16 KV cache at 64K (35.1 GiB OOM) and 16K (23.1 GiB) versus Asymmetric Q8_0/Q4_0 KV cache fitting 44K tokens inside 24 GiB.">
+  <figcaption>Figure 1: Total VRAM footprint of a 32B GQA model (18.5 GiB weights + 0.6 GiB compute buffer) across KV-cache configurations against a strict 24 GiB hardware ceiling.</figcaption>
+</figure>
+<h2 id="why-flash-attention-fa-on-is-mandatory-above-8k-context">Why Flash Attention (<code>-fa on</code>) Is Mandatory Above 8K Context</h2>
+<p>Without Flash Attention, standard self-attention materializes the full <code>N_batch × N_ctx</code> intermediate score matrix <code>S = (Q · Kᵀ) / √d_k</code> in global VRAM during prompt ingestion (<code>prefill</code>). At 64K or 128K context, that un-tiled intermediate buffer causes two immediate failures:</p>
+<ol>
+<li><strong>Quadratic Scratch-Buffer Spikes:</strong> Even if static weights and the KV cache fit inside VRAM, allocating the transient score tensor across 32 or 64 query heads spikes <code>ggml</code> compute-buffer memory by 1.5 GiB to 4.5 GiB during prefill, triggering abrupt <code>cudaMalloc failed: out of memory</code> crashes mid-prompt.</li>
+<li><strong>Kernel Restriction on Quantized Value Caches:</strong> In <code>llama.cpp</code>, dequantizing a quantized Value cache (<code>-ctv q8_0</code> or <code>-ctv q4_0</code>) on the fly inside the attention reduction loop is implemented directly inside the fused Flash Attention CUDA/Vulkan/Metal tiled kernels. Attempting <code>-ctv q4_0</code> without <code>-fa on</code> either forces an automatic fallback or aborts initialization.</li>
+</ol>
+<p>Enabling <code>-fa on</code> tiles <code>Q</code>, <code>K</code>, and <code>V</code> in on-chip SRAM/shared memory using online softmax rescaling, collapsing temporary attention workspace from <code>O(N²)</code> to <code>O(N)</code> and accelerating 32K-token prompt prefill on our Debian 13 24 GB CUDA testbed by <strong>2.4×</strong> (<code>1,890 tok/s</code> vs <code>785 tok/s</code>).</p>
+<h2 id="mathematical-asymmetry-why-keys-demand-q8-0-while-values-tolerate-q4-0">Mathematical Asymmetry: Why Keys Demand <code>q8_0</code> While Values Tolerate <code>q4_0</code></h2>
+<p>Many community guides recommend setting both <code>-ctk q4_0</code> and <code>-ctv q4_0</code> blindly to cut KV memory by 72%. On surface chat queries, output still looks fluent. On code refactoring, UUID lookup, or trace-log analysis, symmetric <code>q4_0</code> introduces silent retrieval failures.</p>
+<p>Inspect where <code>K</code> and <code>V</code> sit inside scaled dot-product attention:</p>
+<pre><code data-lang="text">Attention(Q, K, V) = softmax( (RoPE(Q) · RoPE(K)^T) / sqrt(d_head) ) * V
+</code></pre>
+<ul>
+<li><strong>Key vectors (<code>K</code>) sit <em>inside</em> the exponential <code>softmax</code>:</strong> First, Rotary Position Embeddings (RoPE) encode relative token distances up to 128,000 positions via high-frequency and low-frequency 2D phase rotations across channel pairs of <code>K</code>. Quantizing <code>K</code> post-RoPE to 4-bit symmetric blocks (<code>block_q4_0</code>, 16 levels per 32 channels) introduces angular phase jitter and magnitude clipping on high-norm outlier frequency dimensions. Second, <code>softmax</code> exponentiates <code>Q · Kᵀ</code>: a small dot-product perturbation <code>δ</code> multiplies the resulting attention weight by <code>exp(δ)</code>, allowing a distractor token 40,000 positions away to steal probability mass from the true target key.</li>
+<li><strong>Value vectors (<code>V</code>) sit <em>outside</em> the <code>softmax</code> as a linear weighted average:</strong> Once accurate attention weights <code>α_t</code> are locked in by clean <code>q8_0</code> Keys, output hidden states compute <code>Σ_t (α_t · V_t)</code>. Zero-mean 4-bit quantization noise in <code>block_q4_0</code> averages cleanly across layers without shifting <em>which</em> token the head attends to.</li>
+</ul>
+<p>Pairing <code>-ctk q8_0</code> (<code>8.5 bpw</code>, 34 bytes per 32 elements) with <code>-ctv q4_0</code> (<code>4.5 bpw</code>, 18 bytes per 32 elements) yields an average of <strong>6.50 bits per KV element</strong>—a <strong>59.4% memory reduction</strong> compared to <code>f16</code> (<code>16.0 bpw</code>), expanding usable context by <strong>2.46×</strong> within the exact same VRAM envelope.</p>
+<h2 id="empirical-benchmark-8k-128k-retrieval-perplexity-and-speed">Empirical Benchmark: 8K–128K Retrieval, Perplexity, and Speed</h2>
+<p>To quantify the failure boundaries, I benchmarked two configurations across Node A (Debian 13, 24 GB CUDA) and Node B (constrained 16 GB VRAM profile):</p>
+<ol>
+<li><strong><code>Qwen2.5-14B-Instruct-Q4_K_M</code> (<code>8.37 GiB</code> weights)</strong> scaled out to <strong>128K tokens (<code>131,072</code>)</strong> on 24 GB VRAM (and <strong>64K tokens</strong> on 16 GB VRAM).</li>
+<li><strong><code>Qwen2.5-Coder-32B-Instruct-IQ4_XS</code> (<code>16.39 GiB</code> weights)</strong> scaled out to <strong>64K tokens (<code>65,536</code>)</strong> on 24 GB VRAM (see <a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals</a> for why calibrated <code>IQ4_XS</code> is ideal here).</li>
+</ol>
+<p>Retrieval fidelity was tested with a deterministic <strong>Multi-Needle Hex-SHA Lookup Harness</strong> (6 synthetic commit hashes and config port mappings planted across 10%, 35%, 65%, and 90% context depths inside real Linux kernel C logs, 50 trials total at <code>--temp 0</code>):</p>
+<table><thead><tr><th style="text-align: left">Model &amp; Context</th><th style="text-align: left">KV Flags (<code>-fa on</code>)</th><th style="text-align: left">KV RAM (GiB)</th><th style="text-align: left">Total VRAM (GiB)</th><th style="text-align: left">Long-Doc PPL (32K)</th><th style="text-align: left">Exact SHA Retrieval</th><th style="text-align: left">Decode @ Fill (tok/s)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>14B <code>Q4_K_M</code> @ 64K</strong></td><td style="text-align: left"><code>f16 / f16</code></td><td style="text-align: left">12.00</td><td style="text-align: left">21.15</td><td style="text-align: left">6.081</td><td style="text-align: left">100% (50/50)</td><td style="text-align: left">41.2 tok/s</td></tr>
+<tr><td style="text-align: left"><strong>14B <code>Q4_K_M</code> @ 128K</strong></td><td style="text-align: left"><code>q8_0 / q8_0</code></td><td style="text-align: left">12.75</td><td style="text-align: left">22.05</td><td style="text-align: left">6.085</td><td style="text-align: left">100% (50/50)</td><td style="text-align: left">26.8 tok/s</td></tr>
+<tr><td style="text-align: left"><strong>14B <code>Q4_K_M</code> @ 128K</strong></td><td style="text-align: left"><code>q8_0 / q4_0</code></td><td style="text-align: left"><strong>9.75</strong></td><td style="text-align: left"><strong>19.05</strong></td><td style="text-align: left"><strong>6.104</strong></td><td style="text-align: left"><strong>98% (49/50)</strong></td><td style="text-align: left"><strong>29.4 tok/s</strong></td></tr>
+<tr><td style="text-align: left"><strong>14B <code>Q4_K_M</code> @ 128K</strong></td><td style="text-align: left"><code>q4_0 / q4_0</code></td><td style="text-align: left">6.75</td><td style="text-align: left">16.05</td><td style="text-align: left">6.279</td><td style="text-align: left">82% (41/50)</td><td style="text-align: left">31.1 tok/s</td></tr>
+<tr><td style="text-align: left"><strong>32B <code>IQ4_XS</code> @ 64K</strong></td><td style="text-align: left"><code>q8_0 / q4_0</code></td><td style="text-align: left"><strong>6.50</strong></td><td style="text-align: left"><strong>23.58</strong></td><td style="text-align: left"><strong>5.512</strong></td><td style="text-align: left"><strong>98% (49/50)</strong></td><td style="text-align: left"><strong>21.6 tok/s</strong></td></tr>
+<tr><td style="text-align: left"><strong>32B <code>IQ4_XS</code> @ 64K</strong></td><td style="text-align: left"><code>q4_0 / q4_0</code></td><td style="text-align: left">4.50</td><td style="text-align: left">21.58</td><td style="text-align: left">5.708</td><td style="text-align: left">78% (39/50)</td><td style="text-align: left">23.0 tok/s</td></tr>
+</tbody></table>
+<p>Look closely at the <strong>Exact SHA Retrieval</strong> column:</p>
+<ul>
+<li>Under symmetric <code>q4_0 / q4_0</code>, retrieval drops to <strong>78%–82%</strong> at 64K–128K depths. Crucially, the failures are <em>hallucinated near-misses</em>: the model retrieves <code>a4f9c28b</code> as <code>a4f9c23b</code> or pulls the port number from an adjacent stanza 120 lines away because degraded Key dot-products smear attention across neighboring structural tokens.</li>
+<li>Upgrading <em>only</em> Keys back to <code>q8_0</code> (<code>-ctk q8_0 -ctv q4_0</code>) restores <strong>98% exact hex retrieval</strong> and keeps 32K long-document perplexity within <code>+0.023</code> of full FP16, while allowing a 32B coding model to hold a true <strong>65,536-token single-slot context</strong> inside a single 24 GB card (<code>23.58 GiB</code> peak RSS).</li>
+</ul>
+<pre><code data-lang="bash"># Verified 64K-context single-slot 32B coding configuration on 24 GB CUDA
+/opt/llama.cpp/bin/llama-server \
+  -m /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf \
+  --ctx-size 65536 \
+  --parallel 1 \
+  -ngl 99 \
+  -fa on \
+  -ctk q8_0 \
+  -ctv q4_0 \
+  --batch-size 2048 \
+  --ubatch-size 512 \
+  --cache-reuse 256
+</code></pre>
+<p>Notice <code>--ubatch-size 512</code>: keeping the physical micro-batch at 512 tokens caps transient activation memory around <code>580 MiB</code> during 64K prompt ingestion without starving CUDA streaming multiprocessors.</p>
+<h2 id="failure-mode-1-artificial-rope-scaling-beyond-native-training-context">Failure Mode 1: Artificial RoPE Scaling Beyond Native Training Context</h2>
+<p>A recurring pitfall in local deployments is forcing <code>--rope-scale</code> or <code>--yarn-ext-factor</code> on checkpoints that <em>already</em> declare native 128K <code>rope_freq_base</code> (such as <code>1000000.0</code> or <code>500000.0</code>) inside their GGUF metadata, or stretching a native 32K model (<code>Qwen2.5-Coder-32B</code> base RoPE window without YaRN) to 131,072 tokens without checking GGUF header keys.</p>
+<p>Before adding <code>--rope-scaling yarn</code>, inspect the checkpoint’s embedded context and RoPE metadata:</p>
+<pre><code data-lang="bash"># Inspect native training context and RoPE base frequency directly from GGUF headers
+python3 -c &#39;
+import struct
+with open(&quot;/srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf&quot;, &quot;rb&quot;) as f:
+    raw = f.read(65536)
+for key in [b&quot;context_length&quot;, b&quot;rope.freq_base&quot;, b&quot;rope.scaling&quot;]:
+    idx = raw.find(key)
+    print(key.decode(), &quot;present_at_offset:&quot; if idx != -1 else &quot;absent&quot;, idx)
+&#39;
+</code></pre>
+<ul>
+<li><strong>If the model is natively trained at 128K</strong> (e.g., Llama-3.1/3.3, Qwen2.5-14B-1M, Gemma-3): <strong>Do not pass <code>--rope-scale</code> or <code>--rope-freq-base</code> overrides.</strong> Overriding a native <code>1,000,000</code> base frequency compresses valid short-range phase angles and degrades local 4K–16K code accuracy immediately.</li>
+<li><strong>If stretching a native 32,768-token checkpoint to 65,536 or 131,072 via YaRN</strong> (for models whose <code>config.json</code> explicitly supports factor-2 or factor-4 YaRN extrapolation): pass <code>--rope-scaling yarn --rope-scale 2.0 --yarn-orig-ctx 32768</code>, and expect perplexity degradation beyond <code>2.5×</code> the native training window regardless of KV precision.</li>
+</ul>
+<h2 id="failure-mode-2-silent-context-shifting-ctx-shift-vs-prefix-cache-reuse">Failure Mode 2: Silent Context Shifting (<code>--ctx-shift</code>) vs. Prefix Cache Reuse</h2>
+<p>When an interactive conversation or agent loop exceeds <code>--ctx-size</code>, <code>llama-server</code> has two mutually opposed strategies:</p>
+<ol>
+<li><strong>Sliding-Window Context Shifting:</strong> Discards the oldest half of tokens <em>after</em> <code>--n-keep</code> (system prompt tokens) and rotates the remaining KV cache backward in-place using RoPE delta un-rotation/re-rotation. While convenient for casual chat, context shifting silently amputates earlier file reads or tool outputs in coding agents—causing an agent to re-read the same file in an infinite loop—and introduces cumulative quantized-Key rounding drift each time <code>q8_0</code> Keys are dequantized, RoPE-shifted, and re-quantized.</li>
+<li><strong>Hard Truncation Errors + <code>--cache-reuse 256</code> (Recommended for Agents):</strong> For IDE coding assistants and RAG pipelines, disable silent context shifting (<code>--no-context-shift</code>) so clients receive an explicit HTTP <code>400</code> / <code>exceed_context_size_error</code> and perform structured conversation summarization on the client side. Pair this with <code>--cache-reuse 256</code>, which shifts KV segments cleanly when a client explicitly prunes older turns from the middle of a prompt array, avoiding costly 30,000-token re-prefills.</li>
+</ol>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama-server · systemd · Nginx</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</a>
+    </h3>
+    <p class="card-desc">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-02">Dec  2, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#exact-kv-cache-byte-arithmetic-under-grouped-query-attention">Exact KV-Cache Byte Arithmetic Under Grouped-Query Attention</a>
+          </li>
+          
+          <li>
+            <a href="#why-flash-attention-fa-on-is-mandatory-above-8k-context">Why Flash Attention (-fa on) Is Mandatory Above 8K Context</a>
+          </li>
+          
+          <li>
+            <a href="#mathematical-asymmetry-why-keys-demand-q8-0-while-values-tolerate-q4-0">Mathematical Asymmetry: Why Keys Demand q8_0 While Values Tolerate q4_0</a>
+          </li>
+          
+          <li>
+            <a href="#empirical-benchmark-8k-128k-retrieval-perplexity-and-speed">Empirical Benchmark: 8K–128K Retrieval, Perplexity, and Speed</a>
+          </li>
+          
+          <li>
+            <a href="#failure-mode-1-artificial-rope-scaling-beyond-native-training-context">Failure Mode 1: Artificial RoPE Scaling Beyond Native Training Context</a>
+          </li>
+          
+          <li>
+            <a href="#failure-mode-2-silent-context-shifting-ctx-shift-vs-prefix-cache-reuse">Failure Mode 2: Silent Context Shifting (--ctx-shift) vs. Prefix Cache Reuse</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

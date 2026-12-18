@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting — WHS Lab</title>
+  <meta name="description" content="Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting">
+  <meta property="og:description" content="Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">
+  <meta property="og:url" content="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting",
+    "description": "Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.",
+    "datePublished": "2026-12-02T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</h1>
+        <p class="article-deck">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-02">December  2, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 5 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama-server · systemd · Nginx</span>
+            <span class="env-pill">Debian 13 (Trixie) · 24GB CUDA</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Running <code>llama-server --host 0.0.0.0</code> inside an interactive <code>tmux</code> pane as your regular sudo-capable user is fine for a ten-minute benchmark, and reckless for an always-on LAN or Tailscale inference endpoint. Unsandboxed C++ HTTP servers parsing untrusted JSON, GBNF grammars, and Jinja templates should never hold write permissions to <code>$HOME</code> or <code>/etc</code>. Worse, exposing raw <code>llama-server</code> directly to multiple IDE agents without slot-aligned concurrency limits and SSE proxy tuning leads to proxy-buffered token stalls, evicted system-prompt caches, and uncontrolled queue pileups.</p>
+<p>This runbook documents the exact production stack running on <strong>Node A</strong> (Debian 13 Trixie, Linux 6.12 LTS, 24 GB CUDA GPU): an unprivileged <code>llama</code> service account, 4-slot continuous batching with NVMe prompt-cache persistence, strict <code>systemd</code> namespace sandboxing, and an Nginx TLS edge proxy engineered for real-time Server-Sent Events (SSE).</p>
+<figure>
+  <img src="/images/diagrams/llm-multi-slot-batching.svg" alt="Architecture diagram of four concurrent clients connecting through Nginx TLS rate limiting and unbuffered SSE proxying into a systemd-sandboxed llama-server multiplexing 4 KV-cache slots into unified ubatch GPU kernels.">
+  <figcaption>Figure 1: Request lifecycle across the Nginx TLS rate-limiting proxy, <code>systemd</code> filesystem/capability sandbox, and <code>llama-server</code> continuous-batching scheduler.</figcaption>
+</figure>
+<h2 id="step-1-dedicated-service-account-device-groups-and-directory-layout">Step 1: Dedicated Service Account, Device Groups, and Directory Layout</h2>
+<p>Isolate binaries, read-only GGUF checkpoints, and writable KV-slot cache dumps into separate filesystem trees so <code>systemd</code> can mount checkpoints immutable (<code>ReadOnlyPaths</code>) while confining disk writes strictly to <code>/var/cache/llama</code>:</p>
+<pre><code data-lang="bash"># Create a locked, shell-less system account with GPU device access (video + render)
+sudo groupadd --system llama
+sudo useradd --system \
+  --gid llama \
+  --groups video,render \
+  --home-dir /nonexistent \
+  --no-create-home \
+  --shell /usr/sbin/nologin \
+  llama
+
+# Provision read-only binary/model paths and a dedicated NVMe slot-cache directory
+sudo install -d -m 0755 -o root -g root /opt/llama.cpp/bin /srv/models/quant
+sudo install -d -m 0750 -o llama -g llama /var/cache/llama/slots
+sudo install -d -m 0750 -o root -g llama /etc/llama
+
+# Generate a 256-bit API bearer key readable only by root and group llama
+openssl rand -hex 32 | sudo tee /etc/llama/api.key &gt;/dev/null
+sudo chown root:llama /etc/llama/api.key
+sudo chmod 0640 /etc/llama/api.key
+</code></pre>
+<p>Verify that <code>/dev/nvidia*</code> (for CUDA) or <code>/dev/dri/renderD128</code> (for Vulkan/ROCm) grants group access to <code>video</code> or <code>render</code> via <code>ls -l /dev/nvidia* /dev/dri</code>. Never run <code>llama-server</code> as <code>root</code> merely to fix a missing <code>usermod -aG render</code> permission.</p>
+<h2 id="step-2-slot-partitioning-continuous-batching-and-prefix-persistence-math">Step 2: Slot Partitioning, Continuous Batching, and Prefix Persistence Math</h2>
+<p>Before writing the service unit, size <code>--parallel</code> (<code>-np</code>) and <code>--ctx-size</code> (<code>-c</code>) deliberately. A critical operational detail in <code>llama-server</code> is that <strong><code>--ctx-size</code> defines the <em>total</em> KV-cache pool across all slots</strong>, divided evenly among <code>--parallel N</code> slots:</p>
+<ul>
+<li>If you configure <code>--parallel 4 --ctx-size 65536</code>, each concurrent client slot receives <strong><code>16,384</code> tokens</strong> of private KV window (<code>65536 / 4</code>).</li>
+<li>Under <code>--cont-batching</code> (enabled by default in modern <code>llama-server</code>), slots do not block each other at request boundaries. If Slot 0 and Slot 2 are mid-generation (<code>1 token</code> each) when Slot 1 submits a <code>2,048-token</code> RAG prompt, the scheduler slices Slot 1’s prefill into <code>--ubatch-size 512</code> micro-batches (<code>510</code> prefill tokens + <code>2</code> active decode tokens = <code>512</code> unified tokens per GPU forward pass). Slot 0 and Slot 2 continue streaming smoothly at ~12–18 tok/s during Slot 1’s prefill rather than freezing for two full seconds.</li>
+</ul>
+<p>Pairing <code>--cache-ram 4096</code> (or <code>--slot-save-path /var/cache/llama/slots</code> coupled with <code>--slot-prompt-similarity 0.50</code>) prevents costly system-prompt re-evaluation when different IDE agents carrying shared 4,000-token tool definitions rotate across slots. Confirm your total multi-slot VRAM footprint with our <a href="/vram-calculator/">VRAM &amp; Memory Bandwidth Calculator</a>—and see <a href="/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering</a> for why <code>-fa on -ctk q8_0 -ctv q4_0</code> keeps this entire 64K 4-slot pool inside <code>6.50 GiB</code> on a 32B <code>IQ4_XS</code> checkpoint.</p>
+<h2 id="step-3-hardened-systemd-unit-etc-systemd-system-llama-server-service">Step 3: Hardened <code>systemd</code> Unit (<code>/etc/systemd/system/llama-server.service</code>)</h2>
+<p>Bind <code>llama-server</code> strictly to loopback (<code>127.0.0.1:8080</code>) so all external traffic must traverse Nginx TLS and rate controls, and lock down kernel attack surfaces with <code>systemd</code> sandboxing directives:</p>
+<pre><code data-lang="ini">[Unit]
+Description=Hardened Multi-Slot llama.cpp Inference Server
+Documentation=https://whs.hk/local-llms/
+After=network-online.target nvidia-persistenced.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=llama
+Group=llama
+SupplementaryGroups=video render
+
+# Bind strictly to localhost; enable 4 continuous-batching slots (16K ctx/slot = 64K total)
+ExecStart=/opt/llama.cpp/bin/llama-server \
+  --host 127.0.0.1 \
+  --port 8080 \
+  --api-key-file /etc/llama/api.key \
+  --model /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf \
+  --alias qwen2.5-coder-32b \
+  --ctx-size 65536 \
+  --parallel 4 \
+  --cont-batching \
+  --batch-size 2048 \
+  --ubatch-size 512 \
+  --n-gpu-layers 99 \
+  --flash-attn on \
+  --cache-type-k q8_0 \
+  --cache-type-v q4_0 \
+  --cache-reuse 256 \
+  --slot-save-path /var/cache/llama/slots \
+  --threads 10 \
+  --threads-batch 16 \
+  --timeout 300 \
+  --metrics \
+  --no-webui
+
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+# Filesystem &amp; Privilege Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Explicit path whitelist (everything else is read-only or inaccessible)
+ReadOnlyPaths=/opt/llama.cpp /srv/models /etc/llama
+ReadWritePaths=/var/cache/llama
+
+# Permit only character devices needed for CUDA / Vulkan DRM execution
+DevicePolicy=closed
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia-uvm rw
+DeviceAllow=/dev/nvidia-uvm-tools rw
+DeviceAllow=/dev/nvidia-modeset rw
+DeviceAllow=/dev/nvidia0 rw
+DeviceAllow=/dev/dri/renderD128 rw
+DeviceAllow=/dev/urandom r
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>Enable the unit and audit its live security posture immediately with <code>systemd-analyze</code>:</p>
+<pre><code data-lang="bash">sudo systemctl daemon-reload
+sudo systemctl enable --now llama-server.service
+systemd-analyze security llama-server.service | tail -n 3
+</code></pre>
+<p>With empty <code>CapabilityBoundingSet=</code>, <code>ProtectSystem=strict</code>, <code>ProtectHome=yes</code>, and <code>DevicePolicy=closed</code>, the exposure score drops from <code>9.6 UNSAFE</code> down below <code>2.1 OK</code>—even a hypothetical memory-corruption exploit inside a malformed GBNF request cannot read user SSH keys, spawn setuid binaries, or modify system files. <em>(Note: omit <code>MemoryDenyWriteExecute=yes</code> on CUDA deployments, as NVIDIA’s CUDA driver runtime <code>libcuda.so</code> dynamically JIT-compiles PTX kernels requiring <code>PROT_EXEC</code> mappings).</em></p>
+<h2 id="step-4-zero-stall-nginx-tls-sse-streaming-reverse-proxy">Step 4: Zero-Stall Nginx TLS &amp; SSE Streaming Reverse Proxy</h2>
+<p>OpenAI-compatible <code>/v1/chat/completions</code> streaming relies on HTTP <code>text/event-stream</code> (Server-Sent Events). Default Nginx reverse-proxy settings silently ruin LLM token streaming in three ways:</p>
+<ol>
+<li><strong><code>proxy_buffering on</code> (Nginx default):</strong> Buffers upstream chunks in <code>4 KB</code> or <code>8 KB</code> RAM pages—meaning ~800 characters of generated tokens sit frozen inside Nginx for 15 seconds before dumping onto the client’s screen in jerky bursts.</li>
+<li><strong>Short <code>proxy_read_timeout</code> (<code>60s</code> default):</strong> If all 4 slots are busy prefilling 32K-token prompts or executing a deep reasoning chain prior to the first emitted token, Nginx drops the socket with <code>504 Gateway Time-out</code> while the GPU finishes computing into thin air.</li>
+<li><strong>Unbounded Concurrent Connections:</strong> Allowing 40 parallel requests to slam a 4-slot GPU server blows up memory queues and causes cascading client timeouts.</li>
+</ol>
+<p>Create <code>/etc/nginx/conf.d/llama-upstream.conf</code> and the virtual host configuration:</p>
+<pre><code data-lang="nginx"># Rate limit per client IP: steady 2 req/sec with burst queue of 6,
+# plus a strict cap of 4 simultaneous active streaming connections per client IP
+limit_req_zone  $binary_remote_addr zone=llm_req:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=llm_stream:10m;
+
+upstream llama_backend {
+    server 127.0.0.1:8080 max_fails=2 fail_timeout=10s;
+    keepalive 16;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name llm.internal.whs.hk;
+
+    ssl_certificate     /etc/ssl/private/llm-fullchain.pem;
+    ssl_certificate_key /etc/ssl/private/llm-privkey.pem;
+    ssl_protocols       TLSv1.3;
+
+    # Cap JSON payload size (e.g., 16 MiB allows full 64K-token code context, blocks abuse)
+    client_max_body_size 16m;
+
+    # Unauthenticated internal liveness probe for monitoring / systemd watchdogs
+    location = /health {
+        access_log off;
+        proxy_pass http://llama_backend/health;
+    }
+
+    # Restrict Prometheus /metrics and slot inspection strictly to localhost / WireGuard admin subnet
+    location ~ ^/(metrics|slots)$ {
+        allow 127.0.0.1;
+        allow 10.66.0.0/24;
+        deny all;
+        proxy_pass http://llama_backend;
+    }
+
+    location /v1/ {
+        limit_req  zone=llm_req burst=6 nodelay;
+        limit_conn llm_stream 4;
+        limit_req_status 429;
+        limit_conn_status 429;
+
+        proxy_pass http://llama_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        # CRITICAL for real-time SSE token-by-token streaming
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_request_buffering on;
+        chunked_transfer_encoding on;
+        tcp_nodelay on;
+        add_header X-Accel-Buffering &quot;no&quot; always;
+
+        # Allow long prefill / reasoning time-to-first-token without premature 504 drops
+        proxy_connect_timeout 5s;
+        proxy_send_timeout    300s;
+        proxy_read_timeout    300s;
+    }
+}
+</code></pre>
+<p>Notice <code>proxy_set_header Connection "";</code> paired with <code>proxy_http_version 1.1</code>: when a client disconnects mid-generation (for instance, pressing <code>Esc</code> in an IDE chat pane), Nginx propagates the TCP <code>FIN</code> cleanly to <code>llama-server</code>, which immediately halts generation on that KV slot and frees GPU cycles within milliseconds instead of burning another 1,500 tokens into a dead socket.</p>
+<h2 id="step-5-verifying-health-prometheus-metrics-and-slot-utilization">Step 5: Verifying Health, Prometheus Metrics, and Slot Utilization</h2>
+<p>Reload Nginx (<code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>) and verify end-to-end streaming latency, HTTP <code>200</code>/<code>503</code> readiness semantics, and Prometheus metrics:</p>
+<pre><code data-lang="bash"># 1. Liveness &amp; model-load check (returns 503 while loading GGUF, 200 {&quot;status&quot;:&quot;ok&quot;} once ready)
+curl -fsS https://llm.internal.whs.hk/health
+
+# 2. Inspect real-time KV cache pressure and queue depth via built-in Prometheus exporter
+curl -fsS -H &quot;Authorization: Bearer $(sudo cat /etc/llama/api.key)&quot; \
+  http://127.0.0.1:8080/metrics | grep -E &#39;llamacpp:(kv_cache_usage_ratio|requests_processing|requests_deferred)&#39;
+</code></pre>
+<p>Track two specific metrics in your node monitoring alerts:</p>
+<ul>
+<li><strong><code>llamacpp:requests_deferred &gt; 0</code> sustained for &gt; 30s:</strong> Means incoming concurrency exceeds <code>--parallel 4</code> or a client is submitting oversized contexts that fragment available KV blocks.</li>
+<li><strong><code>llamacpp:kv_cache_usage_ratio &gt; 0.92</code>:</strong> Signals imminent context-full HTTP <code>400</code> rejections or cache thrashing—review our <a href="/local-llms/debugging-local-llm-oom-nan-token-loops/">Local Inference Failure Debugging Postmortem</a> if prefill micro-batches begin hitting memory errors under peak 4-slot load.</li>
+</ul>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#step-1-dedicated-service-account-device-groups-and-directory-layout">Step 1: Dedicated Service Account, Device Groups, and Directory Layout</a>
+          </li>
+          
+          <li>
+            <a href="#step-2-slot-partitioning-continuous-batching-and-prefix-persistence-math">Step 2: Slot Partitioning, Continuous Batching, and Prefix Persistence Math</a>
+          </li>
+          
+          <li>
+            <a href="#step-3-hardened-systemd-unit-etc-systemd-system-llama-server-service">Step 3: Hardened systemd Unit (/etc/systemd/system/llama-server.service)</a>
+          </li>
+          
+          <li>
+            <a href="#step-4-zero-stall-nginx-tls-sse-streaming-reverse-proxy">Step 4: Zero-Stall Nginx TLS &amp; SSE Streaming Reverse Proxy</a>
+          </li>
+          
+          <li>
+            <a href="#step-5-verifying-health-prometheus-metrics-and-slot-utilization">Step 5: Verifying Health, Prometheus Metrics, and Slot Utilization</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production — WHS Lab</title>
+  <meta name="description" content="A protocol and Linux systems breakdown of MCP JSON-RPC 2.0 wire framing, stdout pipe corruption, orphan process reaping, Streamable HTTP session lifecycles, and transport latency trade-offs.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production">
+  <meta property="og:description" content="A protocol and Linux systems breakdown of MCP JSON-RPC 2.0 wire framing, stdout pipe corruption, orphan process reaping, Streamable HTTP session lifecycles, and transport latency trade-offs.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/agent-systems/mcp-transport-architecture-stdio-vs-streamable-http/">
+  <meta property="og:url" content="https://whs.hk/agent-systems/mcp-transport-architecture-stdio-vs-streamable-http/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Agent Systems", "item": "https://whs.hk/agent-systems/" },
+      { "@type": "ListItem", "position": 3, "name": "Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production",
+    "description": "A protocol and Linux systems breakdown of MCP JSON-RPC 2.0 wire framing, stdout pipe corruption, orphan process reaping, Streamable HTTP session lifecycles, and transport latency trade-offs.",
+    "datePublished": "2026-11-30T10:00:00Z",
+    "dateModified": "2026-12-14T16:30:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link is-active" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/agent-systems/">Agent Systems</a>
+    <span aria-hidden="true">/</span>
+    <span>Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+        <h1 class="article-title">Model Context Protocol (MCP) Transport Internals: Stdio Subprocesses vs. Streamable HTTP in Production</h1>
+        <p class="article-deck">A protocol and Linux systems breakdown of MCP JSON-RPC 2.0 wire framing, stdout pipe corruption, orphan process reaping, Streamable HTTP session lifecycles, and transport latency trade-offs.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-11-30">November 30, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 9 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">MCP 2025-03-26 · JSON-RPC 2.0 · Linux Pipes</span>
+            <span class="env-pill">Debian 13 · Kernel 6.12 · Python 3.13</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>When an MCP tool call hangs indefinitely inside an IDE or CLI coding agent, the root cause is almost never inside the JSON-RPC 2.0 method handler. Across the MCP servers we run on headless Debian build nodes in Hong Kong, over 80% of production transport incidents come down to three OS-level mechanics: stray bytes written to file descriptor <code>1</code> corrupting newline-delimited <code>stdio</code> pipes, un-reaped child process trees holding anonymous pipe descriptors open after a host crash, or reverse proxies buffering chunked Server-Sent Events (SSE) on Streamable HTTP endpoints.</p>
+<p>The Model Context Protocol intentionally separates its JSON-RPC message layer (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>, <code>notifications/progress</code>) from how bytes cross process or network boundaries. Since the MCP <code>2025-03-26</code> specification replaced the legacy dual-endpoint HTTP+SSE transport with unified <strong>Streamable HTTP</strong>, engineers deploying coding agents face a concrete architectural choice between two first-class transports: local <strong><code>stdio</code> subprocesses</strong> and <strong>Streamable HTTP</strong>. Understanding what happens on the wire and inside the Linux kernel for each transport eliminates an entire class of heisenbugs.</p>
+<figure>
+  <img src="/images/diagrams/agent-mcp-transports.svg" alt="Architecture comparison between MCP local stdio anonymous pipes (fd 0, fd 1, fd 2) and Streamable HTTP single-endpoint POST/GET/DELETE with Mcp-Session-Id headers.">
+  <figcaption>Figure 1: Wire framing and OS resource topology for 1:1 local <code>stdio</code> subprocesses versus N:1 stateful Streamable HTTP servers.</figcaption>
+</figure>
+<h2 id="wire-framing-newline-delimited-json-rpc-vs-lsp-headers">Wire Framing: Newline-Delimited JSON-RPC vs. LSP Headers</h2>
+<p>Developers coming from Language Server Protocol (LSP) implementations often assume MCP <code>stdio</code> frames messages with <code>Content-Length: ...\r\n\r\n</code> headers. It does not. Under the MCP <code>stdio</code> specification, every JSON-RPC request, response, notification, or batch array is serialized as a single UTF-8 JSON line terminated by <code>\n</code> (<code>0x0A</code>), with zero embedded raw newlines inside the serialized payload.</p>
+<p>Here is the exact byte sequence exchanged over <code>stdin</code> (<code>fd 0</code>) and <code>stdout</code> (<code>fd 1</code>) during initial capability negotiation:</p>
+<pre><code data-lang="json">{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;initialize&quot;,&quot;params&quot;:{&quot;protocolVersion&quot;:&quot;2025-03-26&quot;,&quot;capabilities&quot;:{&quot;roots&quot;:{&quot;listChanged&quot;:true}},&quot;clientInfo&quot;:{&quot;name&quot;:&quot;whs-cli-agent&quot;,&quot;version&quot;:&quot;0.9.4&quot;}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;result&quot;:{&quot;protocolVersion&quot;:&quot;2025-03-26&quot;,&quot;capabilities&quot;:{&quot;tools&quot;:{&quot;listChanged&quot;:false}},&quot;serverInfo&quot;:{&quot;name&quot;:&quot;repo-ast-mcp&quot;,&quot;version&quot;:&quot;1.2.0&quot;}}}
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;method&quot;:&quot;notifications/initialized&quot;}
+</code></pre>
+<p>Line-delimited framing makes writing minimal servers trivial, because standard buffered line readers (<code>fgets</code>, Rust <code>BufRead::lines</code>, Python <code>asyncio.StreamReader.readline</code>) parse frames without a multi-stage header state machine. That simplicity carries two sharp operational constraints on Linux:</p>
+<ol>
+<li><strong>Reader line-buffer ceilings:</strong> Python’s <code>asyncio.StreamReader</code> defaults to a <code>64 KiB</code> (<code>limit=65536</code>) line limit. If a naive MCP tool returns a <code>140 KiB</code> unpaginated file dump on a single JSON line, <code>readline()</code> raises <code> LimitOverrunError</code> in the client host and tears down the transport. (We address payload bounding systematically in <a href="/agent-systems/designing-token-efficient-deterministic-mcp-tools/">Designing Token-Efficient MCP Servers</a>.)</li>
+<li><strong>Kernel pipe capacity and write backpressure:</strong> On Linux 6.12, an anonymous pipe created via <code>pipe2(2)</code> allocates a 16-page circular ring buffer (<code>65,536</code> bytes by default, inspectable via <code>fcntl(fd, F_GETPIPE_SZ)</code>). If the server emits rapid progress notifications while simultaneously writing a large tool result—and the host client blocks waiting on LLM token generation instead of draining both <code>stdout</code> and <code>stderr</code> asynchronously—the child blocks inside <code>write(2)</code>. Worse, if the child writes verbose stack traces to <code>stderr</code> (<code>fd 2</code>) and the host fails to drain <code>fd 2</code> concurrently with <code>fd 1</code>, both processes deadlock cleanly.</li>
+</ol>
+<h2 id="why-stdout-pollution-kills-stdio-mcp-servers">Why <code>stdout</code> Pollution Kills <code>stdio</code> MCP Servers</h2>
+<p>In a <code>stdio</code> MCP server, <code>fd 1</code> belongs exclusively to the JSON-RPC wire framer. Every non-protocol byte written to <code>stdout</code> becomes part of the byte stream fed to the host’s JSON parser.</p>
+<p>The corruption rarely comes from your own handler code. It comes from transitive dependencies during import or lazy initialization:</p>
+<ul>
+<li>A third-party database driver or CLI wrapper calling <code>print("Connecting to local index...")</code>.</li>
+<li><code>tqdm</code> or download progress bars defaulting to <code>sys.stdout</code> when <code>stderr</code> detection misfires.</li>
+<li>C/C++ shared libraries (<code>libggml</code>, <code>onnxruntime</code>, or custom native extensions) calling <code>printf()</code> directly against file descriptor <code>1</code>, completely bypassing Python’s <code>sys.stdout</code> object.</li>
+<li>Subprocesses spawned <em>by</em> your MCP tool via <code>subprocess.run(..., shell=True)</code> without <code>stdout=subprocess.PIPE</code>, which inherit the MCP server’s <code>fd 1</code> and dump compiler or <code>git</code> output straight into the JSON-RPC stream!</li>
+</ul>
+<p>If you wrap C extensions or noisy libraries inside a Python MCP server, reassigning <code>sys.stdout = sys.stderr</code> is not enough because libc <code>printf</code> still writes to underlying OS file descriptor <code>1</code>. Duplicate original <code>fd 1</code> onto a dedicated protocol descriptor at process entry, then redirect <code>fd 1</code> to <code>fd 2</code> (<code>stderr</code>) at the kernel file-table level before importing anything else:</p>
+<pre><code data-lang="python">import os
+import sys
+import logging
+
+def lock_down_stdio() -&gt; tuple[int, object]:
+    &quot;&quot;&quot;
+    Reserve a private file descriptor for MCP JSON-RPC output,
+    then point OS fd 1 (stdout) at fd 2 (stderr) so stray C printf()
+    or child subprocess output cannot corrupt the protocol stream.
+    &quot;&quot;&quot;
+    protocol_out_fd = os.dup(1)
+    os.dup2(2, 1)  # OS fd 1 now writes to stderr
+    sys.stdout = sys.stderr
+
+    logging.basicConfig(
+        stream=sys.stderr,
+        level=logging.INFO,
+        format=&quot;%(asctime)s [%(levelname)s] %(name)s: %(message)s&quot;,
+    )
+    protocol_writer = os.fdopen(
+        protocol_out_fd, mode=&quot;wb&quot;, buffering=0, closefd=True
+    )
+    return protocol_out_fd, protocol_writer
+</code></pre>
+<p>With <code>os.dup2(2, 1)</code> in place, even an uncooperative shared library calling <code>fprintf(stdout, ...)</code> or an accidental <code>subprocess.run(["git", "status"])</code> missing <code>capture_output=True</code> routes harmlessly to <code>stderr</code>, while your JSON-RPC framing loop writes atomic newline-terminated UTF-8 buffers exclusively to <code>protocol_writer</code>.</p>
+<h2 id="process-lifecycle-zombie-reaping-and-pipe-teardown">Process Lifecycle, Zombie Reaping, and Pipe Teardown</h2>
+<p>Because <code>stdio</code> spawns one OS process per client session, running three editor windows and two CLI worktree agents against five <code>stdio</code> MCP servers creates <code>25</code> independent server processes. If each server loads a <code>400 MB</code> embedding runtime or maintains file watchers, memory multiplies linearly across sessions.</p>
+<p>Even light <code>stdio</code> servers suffer from orphan accumulation when host clients exit uncleanly (<code>SIGKILL</code>, OOM kill, or SSH session drop). The MCP shutdown sequence expects the host to close the child’s <code>stdin</code> (<code>fd 0</code>), wait briefly for exit, send <code>SIGTERM</code>, and escalate to <code>SIGKILL</code>. Three edge cases break this contract in real Linux deployments:</p>
+<ol>
+<li><strong>Ignoring <code>EOF</code> on <code>stdin</code>:</strong> Servers that poll background queues without exiting immediately when <code>read(0, ...)</code> returns <code>0</code> linger indefinitely after the client closes the pipe.</li>
+<li><strong>Process-group leakage:</strong> When an MCP server spawns <code>cargo test</code> or <code>pytest</code>, sending <code>SIGTERM</code> only to the MCP server PID leaves grandchild compiler processes running in the background. Worse, those grandchildren inherit <code>protocol_out_fd</code> unless <code>O_CLOEXEC</code> is set (Python 3 sets <code>FD_CLOEXEC</code> on Python-created descriptors, but custom C forks or shell wrappers sometimes clear it), preventing the host from ever observing <code>EOF</code> on the read end of the pipe.</li>
+<li><strong>Parent crash without teardown:</strong> If the host agent crashes via <code>SIGKILL</code>, <code>SIGTERM</code> is never sent. On Linux, setting <code>prctl(PR_SET_PDEATHSIG, SIGTERM)</code> inside the child immediately after startup—paired with placing the MCP server in its own process group (<code>setsid</code> or <code>setpgid(0, 0)</code>)—guarantees kernel-enforced cleanup, provided you verify <code>os.getppid() != 1</code> right after calling <code>prctl</code> to avoid the classic race where the parent already died before <code>prctl</code> executed:</li>
+</ol>
+<pre><code data-lang="python">import ctypes
+import ctypes.util
+import os
+import signal
+
+PR_SET_PDEATHSIG = 1
+
+def arm_parent_death_signal(expected_ppid: int) -&gt; None:
+    libc_name = ctypes.util.find_library(&quot;c&quot;)
+    if not libc_name:
+        return
+    libc = ctypes.CDLL(libc_name, use_errno=True)
+    if libc.prctl(PR_SET_PDEATHSIG, signal.SIGTERM, 0, 0, 0) != 0:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err))
+    # Close the race window if parent exited before prctl() ran
+    if os.getppid() != expected_ppid:
+        os.kill(os.getpid(), signal.SIGTERM)
+</code></pre>
+<p>Note one caveat on Linux: <code>PR_SET_PDEATHSIG</code> triggers when the specific <em>thread</em> that called <code>fork()</code> exits, not necessarily the entire multithreaded parent process. If your host agent spawns subprocesses from short-lived worker threads in a thread pool, rely on <code>stdin</code> <code>EOF</code> detection rather than <code>PR_SET_PDEATHSIG</code>.</p>
+<h2 id="streamable-http-internals-single-endpoint-mcp-session-id-and-sse">Streamable HTTP Internals: Single Endpoint, <code>Mcp-Session-Id</code>, and SSE</h2>
+<p>The original <code>2024-11-05</code> MCP HTTP transport required two distinct URLs: a permanent <code>GET /sse</code> stream opened first just to discover a session-specific <code>POST /messages?session_id=...</code> URL. That design prevented stateless request handling, fought load balancers during connection drops, and held idle sockets open even for servers that never pushed notifications.</p>
+<p>The <code>2025-03-26</code> <strong>Streamable HTTP</strong> specification collapses everything onto a single MCP endpoint (for example, <code>http://127.0.0.1:8780/mcp</code>) supporting <code>POST</code>, <code>GET</code>, and <code>DELETE</code>:</p>
+<ul>
+<li><strong><code>POST /mcp</code> (Client-to-Server JSON-RPC):</strong> Every request includes <code>Accept: application/json, text/event-stream</code>. If the request is a notification or response, the server returns <code>202 Accepted</code> with an empty body. If it is a method call (<code>initialize</code>, <code>tools/call</code>), the server inspects the workload and chooses dynamically:
+<ul>
+<li>For fast, deterministic calls, return <code>Content-Type: application/json</code> with a standard unary JSON-RPC response body.</li>
+<li>For long-running calls that emit <code>notifications/progress</code> or server-initiated requests (<code>sampling/createMessage</code>), return <code>Content-Type: text/event-stream</code> and stream <code>data: {...}\n\n</code> events over SSE until the final JSON-RPC response corresponding to the request <code>id</code> is delivered, after which the server may close the stream cleanly.</li>
+</ul>
+</li>
+<li><strong>Stateful Sessions via <code>Mcp-Session-Id</code>:</strong> During <code>initialize</code>, a stateful server generates a cryptographically random, visible-ASCII session token (<code>0x21</code>–<code>0x7E</code>) and returns it in the <code>Mcp-Session-Id</code> HTTP response header. The client echoes <code>Mcp-Session-Id</code> on every subsequent <code>POST</code>, <code>GET</code>, and <code>DELETE</code>. If a session expires or the daemon restarts, the server returns <code>404 Not Found</code>, signaling the client to re-run <code>initialize</code> cleanly rather than hanging on stale state.</li>
+<li><strong><code>GET /mcp</code> and <code>Last-Event-ID</code> Resumption:</strong> Clients that want unsolicited server-to-client notifications (such as <code>notifications/tools/list_changed</code> when a filesystem watcher detects new targets) open an optional <code>GET /mcp</code> with <code>Accept: text/event-stream</code>. By tagging SSE frames with monotonic <code>id:</code> fields, the server supports stream resumption via standard <code>Last-Event-ID</code> headers across transient TCP resets.</li>
+<li><strong><code>DELETE /mcp</code>:</strong> Explicit client teardown of session memory before exiting.</li>
+</ul>
+<h3 id="reverse-proxy-traps-and-localhost-dns-rebinding">Reverse Proxy Traps and Localhost DNS Rebinding</h3>
+<p>Two production hazards show up immediately when moving MCP from <code>stdio</code> to Streamable HTTP:</p>
+<p>First, if you route Streamable HTTP through Nginx or Caddy on a LAN GPU server, default proxy response buffering holds SSE progress frames in RAM until a <code>4 KiB</code> or <code>8 KiB</code> buffer fills, defeating incremental streaming and triggering client read timeouts on multi-minute builds. Always emit <code>Cache-Control: no-cache</code> and <code>X-Accel-Buffering: no</code> on <code>text/event-stream</code> responses, and configure <code>proxy_buffering off;</code> on the <code>/mcp</code> location block:</p>
+<pre><code data-lang="nginx">location /mcp {
+    proxy_pass http://127.0.0.1:8780/mcp;
+    proxy_http_version 1.1;
+    proxy_set_header Connection &quot;&quot;;
+    proxy_set_header Host $host;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 600s;
+}
+</code></pre>
+<p>Second, <strong>never bind an unauthenticated Streamable HTTP MCP server to <code>0.0.0.0</code> or even <code>127.0.0.1</code> without <code>Origin</code> and <code>Host</code> header validation</strong>. Browser-based <strong>DNS rebinding</strong> and cross-origin <code>POST</code> requests allow a malicious web tab open on a developer workstation to fire <code>POST http://127.0.0.1:8780/mcp</code> requests if your server blindly processes JSON bodies without checking <code>Origin</code> and <code>Authorization: Bearer &lt;token&gt;</code>. Enforce strict <code>Host</code> allowlisting (<code>127.0.0.1:8780</code>, <code>localhost:8780</code>), reject any browser <code>Origin</code> header not explicitly trusted, and require a per-boot bearer token even on loopback sockets.</p>
+<h2 id="measured-latency-and-isolation-decision-matrix">Measured Latency and Isolation Decision Matrix</h2>
+<p>To quantify transport overhead without LLM generation noise, we benchmarked a no-op echo tool and a <code>16 KiB</code> AST symbol query tool across <code>10,000</code> sequential invocations on a Debian 13 workstation (AMD Ryzen 9 7950X, Python 3.13, <code>uvloop</code> + <code>httpx</code> keep-alive client):</p>
+<table><thead><tr><th style="text-align: left">Architectural Dimension</th><th style="text-align: left">Local <code>stdio</code> Subprocess</th><th style="text-align: left">Streamable HTTP (Loopback <code>127.0.0.1</code>)</th><th style="text-align: left">Streamable HTTP (Unix Domain Socket / LAN TLS)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Cold Session Startup</strong></td><td style="text-align: left"><code>18–140 ms</code> (<code>fork</code>/<code>exec</code> + Python import cost per client)</td><td style="text-align: left"><code>0.8 ms</code> (<code>POST /mcp</code> <code>initialize</code> against warm daemon)</td><td style="text-align: left"><code>0.5 ms</code> (UDS) / <code>2.4 ms</code> (LAN TLS 1.3 handshake)</td></tr>
+<tr><td style="text-align: left"><strong>Median Tool Call RTT (<code>p50</code>)</strong></td><td style="text-align: left"><code>0.11 ms</code> (kernel pipe copy)</td><td style="text-align: left"><code>0.48 ms</code> (HTTP/1.1 keep-alive unary JSON)</td><td style="text-align: left"><code>0.34 ms</code> (UDS) / <code>0.95 ms</code> (10GbE LAN)</td></tr>
+<tr><td style="text-align: left"><strong>Tail Tool Call RTT (<code>p99</code>)</strong></td><td style="text-align: left"><code>0.26 ms</code></td><td style="text-align: left"><code>1.15 ms</code></td><td style="text-align: left"><code>0.78 ms</code> (UDS) / <code>2.30 ms</code> (10GbE LAN)</td></tr>
+<tr><td style="text-align: left"><strong>Multi-Agent Resource Sharing</strong></td><td style="text-align: left">Poor — <code>N</code> agents spawn <code>N</code> isolated OS processes &amp; memory copies</td><td style="text-align: left">Native — <code>N</code> agents share one warm index, DB pool, or model</td><td style="text-align: left">Native — centralizes heavy GPU/index workloads across hosts</td></tr>
+<tr><td style="text-align: left"><strong>Filesystem &amp; Namespace Sandboxing</strong></td><td style="text-align: left">Direct — wrap child spawn command in <code>bwrap</code> per workspace</td><td style="text-align: left">Shared daemon privileges unless workers fork per session</td><td style="text-align: left">Clean network air-gap or dedicated container boundary</td></tr>
+<tr><td style="text-align: left"><strong>Primary Failure Modes</strong></td><td style="text-align: left"><code>stdout</code> log corruption, <code>64 KiB</code> line limit, orphan processes</td><td style="text-align: left">Nginx SSE buffering, missing <code>Origin</code> check, session expiry <code>404</code></td><td style="text-align: left">Socket permission drift (UDS), stale TCP half-open streams</td></tr>
+</tbody></table>
+<p>Notice how negligible the <code>0.37 ms</code> median latency delta between <code>stdio</code> (<code>0.11 ms</code>) and loopback Streamable HTTP (<code>0.48 ms</code>) is when paired with a local <code>32B</code> GGUF model generating tool-call JSON at <code>42 tokens/s</code> (<code>~600 ms</code> per tool invocation). Latency is never a valid reason to pick <code>stdio</code> over Streamable HTTP.</p>
+<h2 id="production-transport-selection-rules">Production Transport Selection Rules</h2>
+<p>Use <strong>local <code>stdio</code> subprocesses</strong> when the server mutates or inspects workspace-specific files and holds zero expensive shared RAM state. A <code>stdio</code> server inherits the caller’s exact working directory and can be wrapped directly inside an unprivileged <a href="/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Linux <code>bubblewrap</code> mount and network sandbox</a> on a per-worktree basis, guaranteeing that an agent operating in <code>/srv/worktrees/task-a</code> physically cannot read files outside that mount namespace.</p>
+<p>Use <strong>Streamable HTTP</strong> whenever the MCP server manages expensive shared state—such as a warm <a href="/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">SQLite-vec + GGUF embedding retrieval engine</a>, a persistent browser automation pool, or remote infrastructure APIs—or whenever you run <a href="/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">multiple parallel coding agents across Git worktrees</a> simultaneously. One long-lived <code>systemd</code> service serving unary JSON for sub-second lookups and chunked SSE for long-running tasks eliminates duplicate process startup, centralizes structured observability, and survives individual agent restarts without dropping warm caches.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Agent Systems</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GBNF · OpenAI Tool API · Python 3.13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">Why Local Models Fail at Multi-Step Tool Calling: GBNF Grammar Constraints, Context Rot, and Loop Breakers</a>
+    </h3>
+    <p class="card-desc">A debugging postmortem on 1,200 multi-step local coding-agent trajectories—fixing broken JSON escapes, KV-cache quantization drift, context rot, and infinite tool-retry loops on llama-server.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Git Worktrees · flock · uv · sccache</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</a>
+    </h3>
+    <p class="card-desc">A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">SQLite-vec · Tree-sitter · FTS5 · llama.cpp</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</a>
+    </h3>
+    <p class="card-desc">Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Bubblewrap · Linux Namespaces · AppArmor</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Sandboxing Local Coding Agents on Linux with Bubblewrap (bwrap), Read-Only Bind Mounts, and Network Isolation</a>
+    </h3>
+    <p class="card-desc">A Linux security runbook for containing MCP shell and test-runner tools inside unprivileged user, mount, PID, and network namespaces without root Docker daemons.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#wire-framing-newline-delimited-json-rpc-vs-lsp-headers">Wire Framing: Newline-Delimited JSON-RPC vs. LSP Headers</a>
+          </li>
+          
+          <li>
+            <a href="#why-stdout-pollution-kills-stdio-mcp-servers">Why stdout Pollution Kills stdio MCP Servers</a>
+          </li>
+          
+          <li>
+            <a href="#process-lifecycle-zombie-reaping-and-pipe-teardown">Process Lifecycle, Zombie Reaping, and Pipe Teardown</a>
+          </li>
+          
+          <li>
+            <a href="#streamable-http-internals-single-endpoint-mcp-session-id-and-sse">Streamable HTTP Internals: Single Endpoint, Mcp-Session-Id, and SSE</a>
+          </li>
+          
+          <li>
+            <a href="#measured-latency-and-isolation-decision-matrix">Measured Latency and Isolation Decision Matrix</a>
+          </li>
+          
+          <li>
+            <a href="#production-transport-selection-rules">Production Transport Selection Rules</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="vram-title vram-desc">
+  <title id="vram-title">stable-diffusion.cpp Three-Stage Peak VRAM Timeline and Mitigation Flags</title>
+  <desc id="vram-desc">Comparison of unoptimized simultaneous 23.4 GB peak VRAM footprint versus staged 10.8 GB footprint using --clip-on-cpu, --diffusion-fa, and --vae-tiling.</desc>
+  <rect x="0" y="0" width="820" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="24" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Three-Stage Allocation Lifecycle in stable-diffusion.cpp (12B Flow DiT @ 1024x1024)</text>
+  <text x="24" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#475569">Decoupling simultaneous resident tensors prevents OOM crashes on 12 GB and 16 GB Linux GPUs</text>
+
+  <!-- Legend top right -->
+  <rect x="556" y="18" width="12" height="12" rx="2" fill="#0f172a"/>
+  <text x="574" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#0f172a">Naive Resident Peak (OOM)</text>
+  <rect x="716" y="18" width="12" height="12" rx="2" fill="#0369a1"/>
+  <text x="734" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#0369a1">Tiled + Offloaded</text>
+
+  <!-- Stage 1 Card -->
+  <rect x="24" y="68" width="242" height="228" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="24" y="68" width="242" height="34" rx="8" fill="#0f172a"/>
+  <rect x="24" y="90" width="242" height="12" fill="#0f172a"/>
+  <text x="38" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">STAGE 1 · Prompt Conditioning</text>
+
+  <text x="38" y="122" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">T5-XXL + CLIP-L Encoders</text>
+  <text x="38" y="139" font-family="ui-monospace, monospace" font-size="10.5" fill="#475569">Naive GPU: 5.2 GB - 9.5 GB</text>
+
+  <rect x="38" y="150" width="214" height="14" rx="3" fill="#e2e8f0"/>
+  <rect x="38" y="150" width="152" height="14" rx="3" fill="#0f172a"/>
+  <text x="196" y="161" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">6.8 GB</text>
+
+  <rect x="38" y="170" width="214" height="14" rx="3" fill="#e0f2fe"/>
+  <rect x="38" y="170" width="10" height="14" rx="3" fill="#0369a1"/>
+  <text x="54" y="181" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">0.2 GB VRAM (System RAM)</text>
+
+  <rect x="38" y="198" width="214" height="84" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1"/>
+  <text x="48" y="216" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0369a1">--clip-on-cpu</text>
+  <text x="48" y="234" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">Runs single-pass prompt encoding</text>
+  <text x="48" y="249" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">on DDR5 host RAM (+0.9 s latency);</text>
+  <text x="48" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">copies only 6 MB embeddings to GPU.</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="266" y1="182" x2="285" y2="182" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="289,182 281,177 281,187" fill="#0369a1"/>
+
+  <!-- Stage 2 Card -->
+  <rect x="289" y="68" width="242" height="228" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="289" y="68" width="242" height="34" rx="8" fill="#0f172a"/>
+  <rect x="289" y="90" width="242" height="12" fill="#0f172a"/>
+  <text x="303" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">STAGE 2 · Denoising Loop (DiT)</text>
+
+  <text x="303" y="122" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">Q4_K Backbone + Attention Scratch</text>
+  <text x="303" y="139" font-family="ui-monospace, monospace" font-size="10.5" fill="#475569">20-28 Euler/Flow Steps on GPU</text>
+
+  <rect x="303" y="150" width="214" height="14" rx="3" fill="#e2e8f0"/>
+  <rect x="303" y="150" width="168" height="14" rx="3" fill="#0f172a"/>
+  <text x="475" y="161" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">14.6 GB</text>
+
+  <rect x="303" y="170" width="214" height="14" rx="3" fill="#e0f2fe"/>
+  <rect x="303" y="170" width="112" height="14" rx="3" fill="#0369a1"/>
+  <text x="421" y="181" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">9.4 GB VRAM</text>
+
+  <rect x="303" y="198" width="214" height="84" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1"/>
+  <text x="313" y="216" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0369a1">--diffusion-fa</text>
+  <text x="313" y="234" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">Fuses Q*K^T*V attention tiles in</text>
+  <text x="313" y="249" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">SRAM; eliminates O(N^2) 4096-token</text>
+  <text x="313" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">global activation buffer spikes.</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="531" y1="182" x2="550" y2="182" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="554,182 546,177 546,187" fill="#0369a1"/>
+
+  <!-- Stage 3 Card -->
+  <rect x="554" y="68" width="242" height="228" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="554" y="68" width="242" height="34" rx="8" fill="#0f172a"/>
+  <rect x="554" y="90" width="242" height="12" fill="#0f172a"/>
+  <text x="568" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">STAGE 3 · Spatial VAE Decode</text>
+
+  <text x="568" y="122" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">8x Upsample Conv2D + Self-Attn</text>
+  <text x="568" y="139" font-family="ui-monospace, monospace" font-size="10.5" fill="#475569">128x128x16 -&gt; 1024x1024x3 FP32</text>
+
+  <rect x="568" y="150" width="214" height="14" rx="3" fill="#e2e8f0"/>
+  <rect x="568" y="150" width="174" height="14" rx="3" fill="#0f172a"/>
+  <text x="745" y="161" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">23.4 GB</text>
+
+  <rect x="568" y="170" width="214" height="14" rx="3" fill="#e0f2fe"/>
+  <rect x="568" y="170" width="124" height="14" rx="3" fill="#0369a1"/>
+  <text x="698" y="181" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">10.8 GB</text>
+
+  <rect x="568" y="198" width="214" height="84" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1"/>
+  <text x="578" y="216" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0369a1">--vae-tiling</text>
+  <text x="578" y="234" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">Splits latent grid into overlapping</text>
+  <text x="578" y="249" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">32x32 latent tiles with cosine blend;</text>
+  <text x="578" y="264" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">caps decode surge to +1.4 GB.</text>
+</svg>

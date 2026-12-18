@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — {{ config.title }}{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "url": "{{ config.extra.site_url }}/vram-calculator/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser)",
+  "author": {
+    "@type": "Person",
+    "name": {{ config.extra.author_name | json_encode | safe }},
+    "url": "{{ config.extra.site_url }}/about/"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<header class="category-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Interactive Reference</span>
+      <span aria-hidden="true">/</span>
+      <span>VRAM &amp; Bandwidth Calculator</span>
+    </nav>
+    <p class="eyebrow">Interactive Engineering Utility &amp; Architecture Guide</p>
+    <h1 class="hero-title">{{ section.title }}</h1>
+    <p class="hero-deck">{{ section.description }}</p>
+  </div>
+</header>
+
+<div class="container" style="padding:1.5rem 0 4rem;">
+  <section class="calc-grid" aria-label="Interactive VRAM and Token Speed Estimator">
+    <div class="calc-panel">
+      <h2 style="margin:0 0 1.1rem;font-size:1.18rem;">1. Model Architecture &amp; Quantization Parameters</h2>
+
+      <div class="calc-field">
+        <label for="preset-model">Architecture Preset</label>
+        <select id="preset-model" class="calc-select">
+          <option value="8|0|32|4096|32|8">Dense 8B (32 layers, 4096 hidden, 8 KV heads / GQA 4:1)</option>
+          <option value="14|0|48|5120|40|8">Dense 14B (48 layers, 5120 hidden, 8 KV heads / GQA 5:1)</option>
+          <option value="32|0|64|5120|40|8" selected>Dense 32B (64 layers, 5120 hidden, 8 KV heads / GQA 5:1)</option>
+          <option value="30|3|48|2048|32|4">MoE 30B-A3B (30B total, ~3B active/token, 48 layers, 4 KV heads)</option>
+          <option value="70|0|80|8192|64|8">Dense 70B (80 layers, 8192 hidden, 8 KV heads / GQA 8:1)</option>
+          <option value="109|17|48|5120|40|8">MoE 109B-A17B (109B total, ~17B active/token, 48 layers, 8 KV heads)</option>
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="quant-bpw">Weight Quantization (effective bits per weight)</label>
+        <select id="quant-bpw" class="calc-select">
+          <option value="3.3">IQ3_M — 3.30 bpw (extreme VRAM saving, requires imatrix)</option>
+          <option value="4.25">IQ4_XS — 4.25 bpw (non-linear importance-matrix 4-bit)</option>
+          <option value="4.85" selected>Q4_K_M — 4.85 bpw (recommended default balanced 4-bit)</option>
+          <option value="5.69">Q5_K_M — 5.69 bpw (near-lossless reasoning &amp; coding)</option>
+          <option value="6.56">Q6_K — 6.56 bpw (high-precision 6-bit super-blocks)</option>
+          <option value="8.50">Q8_0 — 8.50 bpw (8-bit reference quantization)</option>
+          <option value="16.0">BF16 / FP16 — 16.00 bpw (unquantized full weights)</option>
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="ctx-len"><span>Context Window Length (<code id="ctx-label">16,384</code> tokens)</span></label>
+        <input id="ctx-len" class="calc-range" type="range" min="2048" max="131072" step="2048" value="16384">
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-dtype">KV-Cache Precision (<code>--cache-type-k / -ctv</code>)</label>
+        <select id="kv-dtype" class="calc-select">
+          <option value="2.0" selected>FP16 (16-bit default · 2.0 bytes/element)</option>
+          <option value="1.0625">Q8_0 (8-bit quantized KV · ~1.06 bytes/element, requires Flash Attention)</option>
+          <option value="0.5625">Q4_0 (4-bit quantized KV · ~0.56 bytes/element, aggressive long-context)</option>
+        </select>
+      </div>
+
+      <div class="calc-field" style="margin-bottom:0;">
+        <label for="parallel-slots">Concurrent Server Slots (<code>--parallel</code>)</label>
+        <select id="parallel-slots" class="calc-select">
+          <option value="1" selected>1 slot (single local user / CLI)</option>
+          <option value="2">2 concurrent agent slots</option>
+          <option value="4">4 concurrent agent slots</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="calc-panel">
+      <h2 style="margin:0 0 1.1rem;font-size:1.18rem;">2. Memory Footprint &amp; Hardware Compatibility</h2>
+
+      <div class="calc-result-total">
+        <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;">Total Required GPU / Unified Memory</span>
+        <div class="calc-result-num" id="res-total-gb">23.14 GiB</div>
+        <div style="font-size:0.84rem;color:#cbd5e1;margin-top:0.25rem;" id="res-summary-note">
+          32B Dense @ Q4_K_M · 16,384 ctx (FP16 KV × 1 slot)
+        </div>
+      </div>
+
+      <div class="calc-breakdown">
+        <div class="calc-stat">
+          <span>Model Weights</span>
+          <strong id="res-weights-gb">18.32 GiB</strong>
+        </div>
+        <div class="calc-stat">
+          <span>KV Cache</span>
+          <strong id="res-kv-gb">4.00 GiB</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Compute Buffer</span>
+          <strong id="res-overhead-gb">0.82 GiB</strong>
+        </div>
+      </div>
+
+      <p style="margin:0 0 0.55rem;font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">
+        Hardware Fit &amp; Estimated Generation Speed (Batch=1)
+      </p>
+      <div class="gpu-fit-list" id="gpu-fit-list">
+        <!-- Populated cleanly on load and updates dynamically -->
+        <div class="gpu-fit-row gpu-fit-oom">
+          <span><strong>16 GB</strong> · RTX 4060 Ti / 5060 Ti (288–448 GB/s)</span>
+          <span>Exceeds VRAM</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>24 GB</strong> · RTX 3090 / 4090 (936–1008 GB/s)</span>
+          <span>Fits · ~38–42 tok/s</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>32 GB</strong> · RTX 5090 (1792 GB/s)</span>
+          <span>Fits · ~72 tok/s</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>64 GB</strong> · Apple M4 Max Unified (546 GB/s)</span>
+          <span>Fits · ~22 tok/s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <article class="prose" style="max-width:52rem;">
+    {{ section.content | safe }}
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/vram-calc.js" defer></script>
+{% endblock %}

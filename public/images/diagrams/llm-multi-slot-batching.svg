@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="slot-title slot-desc">
+  <title id="slot-title">Production Multi-Slot llama-server Architecture with Nginx SSE Proxy and Continuous Batching</title>
+  <desc id="slot-desc">Architecture diagram showing client SSE streams routed through Nginx rate limiting into a systemd-hardened llama-server multiplexing 4 KV-cache slots into unified ubatch GPU kernels.</desc>
+  <rect x="0" y="0" width="820" height="320" fill="#f8fafc" rx="10"/>
+  <rect x="1" y="1" width="818" height="318" fill="none" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <text x="24" y="28" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Hardened Multi-Slot Continuous Batching Pipeline (Nginx → systemd → llama-server)</text>
+
+  <!-- Stage 1: Concurrent Clients -->
+  <rect x="24" y="54" width="132" height="236" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="90" y="78" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">API Clients</text>
+  <g fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2">
+    <rect x="36" y="94" width="108" height="38" rx="5"/>
+    <rect x="36" y="144" width="108" height="38" rx="5"/>
+    <rect x="36" y="194" width="108" height="38" rx="5"/>
+    <rect x="36" y="244" width="108" height="34" rx="5"/>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">
+    <text x="90" y="117">IDE Agent #1</text>
+    <text x="90" y="167">IDE Agent #2</text>
+    <text x="90" y="217">RAG Worker</text>
+    <text x="90" y="265">CLI Stream</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <line x1="156" y1="172" x2="184" y2="172" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="184,167 192,172 184,177" fill="#0369a1"/>
+
+  <!-- Stage 2: Nginx Reverse Proxy -->
+  <rect x="194" y="54" width="174" height="236" rx="8" fill="#0f172a"/>
+  <text x="281" y="78" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc">Nginx TLS Edge</text>
+  <text x="281" y="96" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#7dd3fc">:443 HTTPS / SSE</text>
+
+  <rect x="208" y="112" width="146" height="48" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="281" y="131" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#e0f2fe">limit_req &amp; limit_conn</text>
+  <text x="281" y="148" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" fill="#cbd5e1">Burst queue = 4 slots</text>
+
+  <rect x="208" y="170" width="146" height="52" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="281" y="190" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#e0f2fe">proxy_buffering off</text>
+  <text x="281" y="208" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" fill="#cbd5e1">X-Accel-Buffering: no</text>
+
+  <rect x="208" y="232" width="146" height="44" rx="5" fill="#0369a1"/>
+  <text x="281" y="251" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#ffffff">127.0.0.1:8080</text>
+  <text x="281" y="267" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="9.5" fill="#e0f2fe">Bearer Auth + /health</text>
+
+  <!-- Arrow 2 -->
+  <line x1="368" y1="172" x2="396" y2="172" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="396,167 404,172 396,177" fill="#0369a1"/>
+
+  <!-- Stage 3: systemd Sandbox + llama-server -->
+  <rect x="406" y="44" width="390" height="256" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.8"/>
+  <rect x="406" y="44" width="390" height="30" rx="8" fill="#0369a1"/>
+  <rect x="406" y="64" width="390" height="10" fill="#0369a1"/>
+  <text x="601" y="64" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">systemd Sandbox (User=llama · ProtectSystem=strict)</text>
+
+  <!-- KV Slots Column -->
+  <text x="492" y="94" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Partitioned KV Slots (-np 4)</text>
+
+  <rect x="420" y="104" width="144" height="34" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="492" y="125" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a">Slot 0 · Decode (1 tok)</text>
+
+  <rect x="420" y="144" width="144" height="34" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="492" y="165" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a">Slot 1 · Prefill (511 tok)</text>
+
+  <rect x="420" y="184" width="144" height="34" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="492" y="205" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#0f172a">Slot 2 · Decode (1 tok)</text>
+
+  <rect x="420" y="224" width="144" height="34" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="492" y="245" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#475569">Slot 3 · Idle (Cached)</text>
+
+  <text x="492" y="280" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#0369a1">--slot-save-path NVMe Cache</text>
+
+  <!-- Merge Arrows to Unified GPU ubatch -->
+  <path d="M564 121 L596 158" fill="none" stroke="#0369a1" stroke-width="1.5"/>
+  <path d="M564 161 L596 168" fill="none" stroke="#0369a1" stroke-width="1.5"/>
+  <path d="M564 201 L596 178" fill="none" stroke="#0369a1" stroke-width="1.5"/>
+
+  <!-- GPU Execution Block -->
+  <rect x="598" y="104" width="182" height="154" rx="7" fill="#0f172a"/>
+  <text x="689" y="128" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">Unified GPU ubatch</text>
+  <text x="689" y="146" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#7dd3fc">--ubatch-size 512</text>
+  <line x1="614" y1="158" x2="764" y2="158" stroke="#334155" stroke-width="1"/>
+  <text x="689" y="178" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10.5" fill="#e0f2fe">Single Weight Read Pass</text>
+  <text x="689" y="196" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" fill="#cbd5e1">513 tokens evaluated</text>
+  <text x="689" y="213" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" fill="#cbd5e1">together per forward step</text>
+  <rect x="616" y="226" width="146" height="22" rx="4" fill="#0369a1"/>
+  <text x="689" y="241" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="600" fill="#ffffff">24 GB CUDA / FlashAttn</text>
+</svg>

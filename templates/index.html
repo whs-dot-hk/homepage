@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}WHS Lab — Local AI Inference, Generative Media &amp; Linux GPU Engineering{% endblock %}
+{% block description %}{{ config.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "WHS Lab",
+  "url": "{{ config.extra.site_url }}/",
+  "description": {{ config.description | json_encode | safe }},
+  "publisher": {
+    "@type": "Person",
+    "name": {{ config.extra.author_name | json_encode | safe }},
+    "jobTitle": {{ config.extra.author_role | json_encode | safe }},
+    "url": "{{ config.extra.site_url }}/about/"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Independent Systems Engineering Publication · Hong Kong</p>
+        <h1 class="hero-title">Reproducible Local AI, Quantized Media Pipelines &amp; Linux GPU Infrastructure</h1>
+        <p class="hero-deck">
+          In-depth engineering guides, memory-bandwidth calculations, and failure-mode postmortems for running open-weight LLMs, C/C++ diffusion runtimes, and Model Context Protocol (MCP) coding agents on consumer and workstation hardware.
+        </p>
+      </div>
+
+      <aside class="lab-card" aria-label="Author and Hardware Testbed">
+        <div class="lab-card-head">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h2>{{ config.extra.author_name }}</h2>
+            <p class="lab-card-role">{{ config.extra.author_role }} · {{ config.extra.author_location }}</p>
+          </div>
+        </div>
+        <p>
+          Every benchmark, systemd unit, and quantization table on WHS Lab is verified hands-on across headless Debian 13 (Trixie) CUDA/Vulkan nodes and unified-memory workstations—without cloud API lock-in or vendor sponsorship.
+        </p>
+        <div class="lab-links">
+          <a href="/about/">Hardware Testbed &amp; Bio →</a>
+          <a href="/editorial-policy/">Testing Methodology →</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="pillars-grid" aria-label="Core technical desks">
+      {% for cat in config.extra.categories %}
+      {% set cat_sec = get_section(path=cat.slug ~ "/_index.md") %}
+      <a class="pillar-box" href="/{{ cat.slug }}/">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.25rem;">{{ cat.eyebrow }}</span>
+          <h3>{{ cat.title }}</h3>
+          <p>{{ cat.desc }}</p>
+        </div>
+        <span class="pillar-foot">{{ cat_sec.pages | length }} Engineering Guides →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <aside class="tool-callout" aria-label="Interactive VRAM Calculator">
+    <div>
+      <span class="eyebrow">Interactive Engineering Utility + Technical Reference</span>
+      <h2>Local LLM VRAM, KV-Cache &amp; Memory Bandwidth Calculator</h2>
+      <p>
+        Calculate exact GPU memory footprint across GGUF quantizations (Q4_K_M, IQ4_XS, Q6_K, Q8_0), GQA KV-cache compression, and context lengths up to 128K—paired with full derivation formulas and token/s bandwidth estimates.
+      </p>
+    </div>
+    <a class="btn-primary" href="/vram-calculator/">Open VRAM Calculator →</a>
+  </aside>
+
+  {% for cat in config.extra.categories %}
+  {% set cat_sec = get_section(path=cat.slug ~ "/_index.md") %}
+  {% if cat_sec.pages %}
+  <section class="section-block" aria-labelledby="heading-{{ cat.slug }}">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow" style="margin-bottom:0.2rem;">{{ cat.eyebrow }}</span>
+        <h2 id="heading-{{ cat.slug }}" class="section-title">
+          <a href="/{{ cat.slug }}/">{{ cat.title }}</a>
+        </h2>
+      </div>
+      <a style="font-size:0.9rem;font-weight:600;text-decoration:none;" href="/{{ cat.slug }}/">View all {{ cat_sec.pages | length }} guides in {{ cat.title }} →</a>
+    </div>
+    <div class="cards-grid cards-grid-3">
+      {% for page in cat_sec.pages %}
+      {% if loop.index <= 6 %}
+      {% include "partials/article-card.html" %}
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

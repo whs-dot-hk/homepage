@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} — {{ config.title }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block og_title %}{{ page.title }}{% endblock %}
+{% block og_description %}{{ page.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ config.extra.site_url }}/" },
+      { "@type": "ListItem", "position": 2, "name": {{ page.extra.category | default(value="Guides") | json_encode | safe }}, "item": "{{ config.extra.site_url }}/{{ page.extra.category_slug }}/" },
+      { "@type": "ListItem", "position": 3, "name": {{ page.title | json_encode | safe }} }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ page.title | json_encode | safe }},
+    "description": {{ page.description | json_encode | safe }},
+    "datePublished": {{ page.date | date(format="%Y-%m-%dT%H:%M:%SZ") | json_encode | safe }},
+    "dateModified": {{ page.updated | default(value=page.date) | date(format="%Y-%m-%dT%H:%M:%SZ") | json_encode | safe }},
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": {{ config.extra.author_name | json_encode | safe }},
+      "jobTitle": {{ config.extra.author_role | json_encode | safe }},
+      "url": "{{ config.extra.site_url }}/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "{{ config.extra.site_url }}/"
+    }
+  }
+]
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/{{ page.extra.category_slug }}/">{{ page.extra.category }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ page.title }}</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/{{ page.extra.category_slug }}/">{{ page.extra.category }}</a>
+        <h1 class="article-title">{{ page.title }}</h1>
+        <p class="article-deck">{{ page.description }}</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">{{ config.extra.author_name }}</a></strong> · <span>{{ config.extra.author_role }}</span>
+              <div class="byline-meta">
+                Published <time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %e, %Y") }}</time>
+                {% if page.updated and page.updated != page.date %}
+                · Verified <time datetime="{{ page.updated | date(format='%Y-%m-%d') }}">{{ page.updated | date(format="%b %e, %Y") }}</time>
+                {% endif %}
+                · {{ page.reading_time }} min read
+              </div>
+            </div>
+          </div>
+
+          {% if page.extra.tested_on or page.extra.stack %}
+          <div class="env-pills" aria-label="Verified test environment">
+            {% if page.extra.stack %}<span class="env-pill">{{ page.extra.stack }}</span>{% endif %}
+            {% if page.extra.tested_on %}<span class="env-pill">{{ page.extra.tested_on }}</span>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </header>
+
+      <div class="prose">
+        {{ page.content | safe }}
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">{{ config.extra.author_name }}</a></h3>
+            <p class="lab-card-role" style="margin:0;">{{ config.extra.author_role }} · {{ config.extra.author_location }}</p>
+          </div>
+        </div>
+        <p>{{ config.extra.author_bio }}</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:{{ config.extra.author_email }}">{{ config.extra.author_email }}</a>.
+        </p>
+      </footer>
+
+      {% set cat_sec = get_section(path=page.extra.category_slug ~ "/_index.md") %}
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in {{ page.extra.category }}</h2>
+        <div class="cards-grid">
+          {% set_global shown = 0 %}
+          {% for other in cat_sec.pages %}
+            {% if other.permalink != page.permalink and shown < 4 %}
+              {% set_global shown = shown + 1 %}
+              {% set card_page = other %}
+              {% include "partials/article-card.html" %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      {% if page.toc %}
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          {% for h in page.toc %}
+          <li>
+            <a href="#{{ h.id }}">{{ h.title }}</a>
+          </li>
+          {% endfor %}
+        </ol>
+      </nav>
+      {% endif %}
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

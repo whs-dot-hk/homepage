@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="wt-title wt-desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <title id="wt-title">Parallel Coding Agent Isolation with Git Worktrees and Pre-Merge Verification Gates</title>
+  <desc id="wt-desc">Workflow diagram illustrating a bare/canonical Git object store spawning three isolated git worktrees for concurrent coding agents, routing commits through deterministic lint, typecheck, and test verification gates before serialized fast-forward merge to main.</desc>
+
+  <defs>
+    <marker id="wt-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0369a1"/>
+    </marker>
+    <marker id="wt-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="820" height="320" rx="10" fill="#f8fafc"/>
+
+  <!-- Top Header Strip -->
+  <text x="20" y="28" fill="#0f172a" font-size="13" font-weight="700">Concurrent Git Worktree Topology &amp; Serialized Merge Gate Pipeline</text>
+  <line x1="20" y1="38" x2="800" y2="38" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Stage 1: Canonical Object Store -->
+  <rect x="20" y="64" width="166" height="226" rx="8" fill="#0f172a"/>
+  <text x="103" y="92" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">Shared .git Store</text>
+  <text x="103" y="109" text-anchor="middle" fill="#cbd5e1" font-size="10">Single Packfile ODB</text>
+
+  <rect x="34" y="126" width="138" height="46" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="103" y="145" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="600">refs/heads/main</text>
+  <text x="103" y="161" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">Protected HEAD</text>
+
+  <rect x="34" y="186" width="138" height="86" rx="5" fill="#1e293b"/>
+  <text x="103" y="206" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="600">Read-Only Caches</text>
+  <text x="103" y="224" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">pnpm store (reflink)</text>
+  <text x="103" y="240" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">uv wheel cache</text>
+  <text x="103" y="256" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">sccache / cargo</text>
+
+  <!-- Branch Out Arrows -->
+  <path d="M 186 110 L 228 88" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#wt-blue)"/>
+  <path d="M 186 175 L 228 175" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#wt-blue)"/>
+  <path d="M 186 240 L 228 262" fill="none" stroke="#0369a1" stroke-width="2" marker-end="url(#wt-blue)"/>
+
+  <!-- Stage 2: Ephemeral Agent Worktrees -->
+  <!-- Worktree A -->
+  <rect x="232" y="54" width="214" height="68" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="244" y="74" fill="#0f172a" font-size="11" font-weight="700">Agent A: /wt/feat-parser</text>
+  <text x="244" y="91" fill="#0369a1" font-size="9.5" font-family="monospace">branch: agent/parser-ast</text>
+  <text x="244" y="108" fill="#475569" font-size="9.5">Own index, HEAD &amp; target/ dir</text>
+
+  <!-- Worktree B -->
+  <rect x="232" y="141" width="214" height="68" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="244" y="161" fill="#0f172a" font-size="11" font-weight="700">Agent B: /wt/fix-timeout</text>
+  <text x="244" y="178" fill="#0369a1" font-size="9.5" font-family="monospace">branch: agent/http-retry</text>
+  <text x="244" y="195" fill="#475569" font-size="9.5">Own index, HEAD &amp; .venv/ dir</text>
+
+  <!-- Worktree C -->
+  <rect x="232" y="228" width="214" height="68" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="244" y="248" fill="#0f172a" font-size="11" font-weight="700">Agent C: /wt/sql-migration</text>
+  <text x="244" y="265" fill="#0369a1" font-size="9.5" font-family="monospace">branch: agent/vec-schema</text>
+  <text x="244" y="282" fill="#475569" font-size="9.5">Own index, HEAD &amp; SQLite DB</text>
+
+  <!-- Converge to Verification Gate -->
+  <path d="M 446 88 L 486 140" fill="none" stroke="#0f172a" stroke-width="1.8" marker-end="url(#wt-dark)"/>
+  <path d="M 446 175 L 486 175" fill="none" stroke="#0f172a" stroke-width="1.8" marker-end="url(#wt-dark)"/>
+  <path d="M 446 262 L 486 210" fill="none" stroke="#0f172a" stroke-width="1.8" marker-end="url(#wt-dark)"/>
+
+  <!-- Stage 3: Pre-Merge Verification Gate -->
+  <rect x="490" y="64" width="160" height="226" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+  <text x="570" y="90" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Pre-Merge Gate</text>
+  <text x="570" y="106" text-anchor="middle" fill="#0369a1" font-size="9.5" font-family="monospace">flock merge.lock</text>
+
+  <rect x="504" y="120" width="132" height="34" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1"/>
+  <text x="570" y="141" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">1. git rebase main</text>
+
+  <rect x="504" y="162" width="132" height="34" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1"/>
+  <text x="570" y="183" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">2. Diff Scope Audit</text>
+
+  <rect x="504" y="204" width="132" height="34" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1"/>
+  <text x="570" y="225" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">3. Lint + Typecheck</text>
+
+  <rect x="504" y="246" width="132" height="34" rx="4" fill="#ffffff" stroke="#0369a1" stroke-width="1"/>
+  <text x="570" y="267" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">4. Clean Test Suite</text>
+
+  <!-- Gate to Final Outcomes -->
+  <line x1="650" y1="138" x2="684" y2="138" stroke="#0369a1" stroke-width="2" marker-end="url(#wt-blue)"/>
+  <line x1="650" y1="236" x2="684" y2="236" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#wt-dark)"/>
+
+  <!-- Stage 4: Pass / Fail Boxes -->
+  <rect x="688" y="88" width="114" height="96" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="745" y="112" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">PASS -&gt; Merge</text>
+  <text x="745" y="131" text-anchor="middle" fill="#0f172a" font-size="9.5" font-family="monospace">merge --ff-only</text>
+  <text x="745" y="148" text-anchor="middle" fill="#475569" font-size="9">worktree remove</text>
+  <text x="745" y="164" text-anchor="middle" fill="#475569" font-size="9">branch -d</text>
+
+  <rect x="688" y="198" width="114" height="84" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="745" y="220" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">FAIL -&gt; Reject</text>
+  <text x="745" y="239" text-anchor="middle" fill="#334155" font-size="9">Return stderr trace</text>
+  <text x="745" y="255" text-anchor="middle" fill="#334155" font-size="9">to agent worktree;</text>
+  <text x="745" y="271" text-anchor="middle" fill="#334155" font-size="9">main untouched</text>
+</svg>

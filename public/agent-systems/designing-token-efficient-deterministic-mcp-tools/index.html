@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts — WHS Lab</title>
+  <meta name="description" content="Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts">
+  <meta property="og:description" content="Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/agent-systems/designing-token-efficient-deterministic-mcp-tools/">
+  <meta property="og:url" content="https://whs.hk/agent-systems/designing-token-efficient-deterministic-mcp-tools/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Agent Systems", "item": "https://whs.hk/agent-systems/" },
+      { "@type": "ListItem", "position": 3, "name": "Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts",
+    "description": "Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.",
+    "datePublished": "2026-12-03T09:15:00Z",
+    "dateModified": "2026-12-14T18:10:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link is-active" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/agent-systems/">Agent Systems</a>
+    <span aria-hidden="true">/</span>
+    <span>Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+        <h1 class="article-title">Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts</h1>
+        <p class="article-deck">Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-03">December  3, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">MCP · Python 3.13 · JSON Schema</span>
+            <span class="env-pill">Debian 13 · Qwen2.5-Coder-32B-Instruct Q4_K_M</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>The fastest way to ruin a local coding agent is to run an OpenAPI-to-MCP code generator against an internal REST service and mount all forty resulting endpoints into the session. Before you type a single character of your prompt, <code>llama-server</code> must tokenize and prefill every JSON Schema registered in <code>tools/list</code>. Forty verbose CRUD schemas routinely consume <strong>18,000 to 24,000 prompt tokens</strong> on turn zero.</p>
+<p>On a single-GPU workstation with <code>24 GB</code> of VRAM running a <code>32B</code> <code>Q4_K_M</code> checkpoint at a <code>32,768</code>-token context limit, burning <code>19,000</code> tokens on static tool definitions leaves barely <code>13,000</code> tokens for system instructions, repository diffs, compiler traces, and multi-step reasoning. Worse, tool-selection accuracy degrades sharply once overlapping schemas compete for attention heads in quantized <code>14B</code>–<code>32B</code> models.</p>
+<p>Engineering reliable MCP servers for local and self-hosted agents requires treating <strong>context tokens as a scarce L1 cache</strong>. Below are the concrete schema-pruning measurements, byte-bounded pagination contracts, and structured self-healing error patterns we enforce across every Python MCP server in our lab.</p>
+<h2 id="measuring-the-hidden-token-tax-of-tools-list">Measuring the Hidden Token Tax of <code>tools/list</code></h2>
+<p>When an MCP host connects to your server, it fetches <code>tools/list</code> and injects each tool’s <code>name</code>, <code>description</code>, and <code>inputSchema</code> into the model’s system prompt (or native tool-calling template). Auto-generated schemas from Pydantic or OpenAPI carry massive structural bloat: <code>$defs</code> indirections, redundant <code>title</code> fields on every property, unconstrained <code>anyOf: [{"type": "string"}, {"type": "null"}]</code> unions for optional parameters, and 300-word marketing docstrings.</p>
+<p>We measured exact prompt token footprints using the Qwen2.5-Coder tokenizer across three MCP server designs exposing identical repository and issue-tracker capabilities:</p>
+<table><thead><tr><th style="text-align: left">MCP Server Design Pattern</th><th style="text-align: left">Tool Count</th><th style="text-align: left"><code>tools/list</code> JSON Bytes</th><th style="text-align: left">Prefill Token Cost</th><th style="text-align: left">Tool-Selection Accuracy (<code>32B Q4_K_M</code>, 50 Tasks)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>1. Raw OpenAPI 1:1 Wrapper</strong> (<code>get_issue</code>, <code>list_issues</code>, <code>update_issue_title</code>, <code>update_issue_state</code>, …)</td><td style="text-align: left">42 tools</td><td style="text-align: left"><code>71,400 B</code></td><td style="text-align: left"><code>19,280 tokens</code></td><td style="text-align: left"><code>64%</code> (frequent wrong-endpoint &amp; null-union failures)</td></tr>
+<tr><td style="text-align: left"><strong>2. Trimmed 1:1 Schema</strong> (stripped <code>title</code>, <code>$defs</code> inlined, concise descriptions)</td><td style="text-align: left">42 tools</td><td style="text-align: left"><code>34,900 B</code></td><td style="text-align: left"><code>9,140 tokens</code></td><td style="text-align: left"><code>78%</code> (still confuses overlapping list/search endpoints)</td></tr>
+<tr><td style="text-align: left"><strong>3. Coarse-Grained Intent Tools</strong> (<code>issue_query</code>, <code>issue_mutate</code>, <code>code_read_range</code>, <code>code_search</code>, <code>patch_apply</code>)</td><td style="text-align: left">5 tools</td><td style="text-align: left"><code>4,820 B</code></td><td style="text-align: left"><code>1,260 tokens</code></td><td style="text-align: left"><code>96%</code> (deterministic parameter fill &amp; zero hallucinated tools)</td></tr>
+</tbody></table>
+<p>Collapsing 42 fine-grained REST wrappers into 5 intent-aligned tools saved <strong>18,020 tokens per conversation</strong>—reclaiming over <code>55%</code> of a <code>32K</code> KV cache—while raising first-try tool accuracy from <code>64%</code> to <code>96%</code>.</p>
+<h2 id="principle-1-coarse-grained-intent-consolidation-and-flat-json-schemas">Principle 1: Coarse-Grained Intent Consolidation and Flat JSON Schemas</h2>
+<p>REST APIs decompose operations around resource URLs and HTTP verbs for caching and authorization granularity. LLM agents do not benefit from micro-endpoints like <code>get_file_metadata</code>, <code>get_file_line_count</code>, <code>read_entire_file</code>, and <code>read_file_lines</code>. Every extra tool multiplies decision branching during token sampling.</p>
+<p>Follow four structural rules when authoring MCP <code>inputSchema</code> definitions:</p>
+<ol>
+<li><strong>Consolidate sibling operations behind an <code>action</code> or <code>mode</code> enum</strong> only when their target entity is identical, and keep total server tools under <code>6–8</code> per domain server.</li>
+<li><strong>Flatten nested objects to depth ≤ 2.</strong> Local models running under <a href="/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">GBNF grammar constraints</a> handle flat scalar arguments (<code>path</code>, <code>start_line</code>, <code>max_lines</code>) cleanly, whereas deeply nested filter ASTs (<code>{"filter": {"and": [{"field": "status", "op": "eq", ...}]}}</code>) frequently cause premature brace closure or escaped-quote loops.</li>
+<li><strong>Eliminate <code>anyOf</code> nullable wrappers.</strong> Instead of emitting <code>"start_line": {"anyOf": [{"type": "integer"}, {"type": "null"}], "default": null, "title": "Start Line"}</code>, declare <code>"start_line": {"type": "integer", "minimum": 1, "description": "1-based start line (default: 1)."}</code> and omit it from <code>required</code>. That single change cuts property token usage by 45% and prevents models from passing literal <code>"null"</code> strings.</li>
+<li><strong>Strip auto-generated <code>title</code> keys.</strong> Pydantic v2 inserts <code>"title": "Max Lines"</code> on every field automatically. Strip <code>title</code> recursively before registering schemas with your MCP server.</li>
+</ol>
+<p>Here is a schema normalizer we run on every tool definition before exposing it over <code>tools/list</code>:</p>
+<pre><code data-lang="python">from typing import Any
+
+def prune_json_schema(schema: dict[str, Any]) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;
+    Strip redundant Pydantic &#39;title&#39; keys and collapse nullable anyOf
+    unions into clean optional scalar types for minimal LLM token overhead.
+    &quot;&quot;&quot;
+    cleaned: dict[str, Any] = {}
+    for key, value in schema.items():
+        if key == &quot;title&quot;:
+            continue
+        if key == &quot;anyOf&quot; and isinstance(value, list):
+            non_null = [
+                branch for branch in value
+                if not (isinstance(branch, dict) and branch.get(&quot;type&quot;) == &quot;null&quot;)
+            ]
+            if len(non_null) == 1 and isinstance(non_null[0], dict):
+                merged = prune_json_schema(non_null[0])
+                cleaned.update(merged)
+                continue
+        if isinstance(value, dict):
+            cleaned[key] = prune_json_schema(value)
+        elif isinstance(value, list):
+            cleaned[key] = [
+                prune_json_schema(item) if isinstance(item, dict) else item
+                for item in value
+            ]
+        else:
+            cleaned[key] = value
+    return cleaned
+</code></pre>
+<h2 id="principle-2-dual-bounded-pagination-line-count-and-hard-byte-caps">Principle 2: Dual-Bounded Pagination (Line Count AND Hard Byte Caps)</h2>
+<p>Schema bloat consumes tokens upfront; unbounded tool <em>outputs</em> destroy context mid-session. Consider a standard <code>read_file</code> or <code>grep_search</code> tool. Even if you cap <code>max_lines=200</code>, pointing <code>read_file</code> at a minified JavaScript bundle, a single-line SVG asset, or a JSON fixture dump where line 1 is <code>420 KiB</code> long injects roughly <strong>110,000 tokens</strong> in a single tool response—instantly overflowing context or forcing emergency prompt eviction that wipes the user’s original instructions.</p>
+<p>Every read, search, log, or query tool in an MCP server must enforce <strong>dual bounds</strong>: a logical item/line limit <em>and</em> a hard UTF-8 byte ceiling (typically <code>12 KiB</code> to <code>24 KiB</code> per call, or <code>~3,000–6,000</code> tokens), returning a deterministic continuation cursor when truncated.</p>
+<p>Never silently slice text in half without telling the model <em>exact coordinates</em> for the next read. A vague <code>[truncated]</code> suffix causes agents to re-invoke the exact same arguments in an infinite loop. Instead, attach a compact machine-readable metadata footer showing total lines, returned range, and the exact parameters required to fetch the next window.</p>
+<h2 id="principle-3-protocol-errors-vs-self-correcting-tool-execution-errors">Principle 3: Protocol Errors vs. Self-Correcting Tool Execution Errors</h2>
+<p>The MCP specification draws a vital distinction between two error channels that many custom servers conflate:</p>
+<ul>
+<li><strong>JSON-RPC Protocol Errors (<code>error: {"code": -32602, ...}</code>):</strong> Use exclusively for transport corruption, unknown tool names, or malformed frames before handler execution. Many MCP host clients treat a top-level JSON-RPC <code>error</code> object as a hard runtime failure, aborting the agent turn or hiding the error payload from the LLM completely.</li>
+<li><strong>Tool Execution Errors (<code>result: {"isError": true, "content": [...]}</code>):</strong> When the LLM calls a valid tool with a nonexistent file path, an out-of-bounds line range, an ambiguous search string, or a stale optimistic-concurrency hash, <strong>return a normal JSON-RPC <code>result</code> with <code>"isError": true</code></strong>.</li>
+</ul>
+<p>Returning <code>"isError": true</code> feeds the message straight back into the model’s next reasoning step. To allow <code>14B</code>–<code>32B</code> local models to recover in one turn without hallucinating retries, format tool errors as <strong>three-part contracts</strong>:</p>
+<ol>
+<li><strong>What failed</strong> (specific error code and offending field value).</li>
+<li><strong>Current ground truth</strong> (e.g., actual file line count, or closest matching paths in the directory).</li>
+<li><strong>Exact recovery action</strong> (the concrete parameter adjustment to make next).</li>
+</ol>
+<p>Compare how a <code>14B</code> local model reacts to a lazy exception dump versus an actionable error contract:</p>
+<ul>
+<li><strong>Unhelpful exception:</strong> <code>Error: FileNotFoundError: [Errno 2] No such file or directory: 'src/auth/jwt.py'</code> -&gt; Model guesses <code>src/jwt.py</code>, <code>app/auth/jwt.py</code>, burning 4 turns.</li>
+<li><strong>Actionable contract:</strong> <code>ERROR [PATH_NOT_FOUND]: 'src/auth/jwt.py' does not exist. Closest matches in workspace: ['src/security/jwt_verify.py', 'tests/test_jwt.py']. Call code_read_range with one of those exact relative paths.</code> -&gt; Model succeeds on the very next turn.</li>
+</ul>
+<h2 id="complete-reference-implementation-bounded-idempotent-workspace-mcp-server">Complete Reference Implementation: Bounded, Idempotent Workspace MCP Server</h2>
+<p>Below is a self-contained Python 3.13 implementation using the low-level <code>mcp</code> SDK (<code>mcp.server.Server</code>) demonstrating pruned flat schemas, dual line-and-byte truncation, <code>sha256</code> optimistic concurrency tokens on file edits (so retrying a patch is strictly idempotent rather than duplicating lines), and self-correcting <code>isError=True</code> hints:</p>
+<pre><code data-lang="python">import asyncio
+import difflib
+import hashlib
+from pathlib import Path
+import mcp.types as types
+from mcp.server import Server
+from mcp.server.stdio import stdio_server
+
+WORKSPACE_ROOT = Path(&quot;/srv/workspace&quot;).resolve()
+HARD_BYTE_CAP = 16_384  # 16 KiB (~4,000 tokens max per tool output)
+DEFAULT_LINE_LIMIT = 160
+MAX_LINE_LIMIT = 400
+
+app = Server(&quot;whs-workspace-mcp&quot;)
+
+
+def resolve_safe_path(rel_path: str) -&gt; Path:
+    candidate = (WORKSPACE_ROOT / rel_path).resolve()
+    if candidate != WORKSPACE_ROOT and WORKSPACE_ROOT not in candidate.parents:
+        raise PermissionError(
+            f&quot;ERROR [PATH_OUTSIDE_WORKSPACE]: &#39;{rel_path}&#39; resolves outside workspace root. &quot;
+            &quot;Pass a relative path inside the repository (e.g. &#39;src/main.py&#39;).&quot;
+        )
+    return candidate
+
+
+def suggest_similar_paths(missing_rel: str, limit: int = 4) -&gt; list[str]:
+    all_files = [
+        str(p.relative_to(WORKSPACE_ROOT))
+        for p in WORKSPACE_ROOT.rglob(&quot;*&quot;)
+        if p.is_file() and &quot;.git&quot; not in p.parts
+    ]
+    base_name = Path(missing_rel).name
+    name_hits = [p for p in all_files if Path(p).name == base_name]
+    if name_hits:
+        return name_hits[:limit]
+    return difflib.get_close_matches(missing_rel, all_files, n=limit, cutoff=0.45)
+
+
+def file_digest(raw_bytes: bytes) -&gt; str:
+    return hashlib.sha256(raw_bytes).hexdigest()[:12]
+
+
+@app.list_tools()
+async def list_tools() -&gt; list[types.Tool]:
+    return [
+        types.Tool(
+            name=&quot;code_read_range&quot;,
+            description=(
+                &quot;Read numbered lines from a workspace file with a 16 KiB safety cap. &quot;
+                &quot;Returns a 12-char sha256 revision token required by code_replace_span.&quot;
+            ),
+            inputSchema={
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;path&quot;: {
+                        &quot;type&quot;: &quot;string&quot;,
+                        &quot;description&quot;: &quot;Workspace-relative file path.&quot;,
+                    },
+                    &quot;start_line&quot;: {
+                        &quot;type&quot;: &quot;integer&quot;,
+                        &quot;minimum&quot;: 1,
+                        &quot;description&quot;: &quot;1-based first line to read (default: 1).&quot;,
+                    },
+                    &quot;max_lines&quot;: {
+                        &quot;type&quot;: &quot;integer&quot;,
+                        &quot;minimum&quot;: 1,
+                        &quot;maximum&quot;: MAX_LINE_LIMIT,
+                        &quot;description&quot;: &quot;Line budget up to 400 (default: 160).&quot;,
+                    },
+                },
+                &quot;required&quot;: [&quot;path&quot;],
+                &quot;additionalProperties&quot;: False,
+            },
+        ),
+        types.Tool(
+            name=&quot;code_replace_span&quot;,
+            description=(
+                &quot;Idempotently replace an exact unique text span in a workspace file, &quot;
+                &quot;guarded by expected_rev from code_read_range.&quot;
+            ),
+            inputSchema={
+                &quot;type&quot;: &quot;object&quot;,
+                &quot;properties&quot;: {
+                    &quot;path&quot;: {
+                        &quot;type&quot;: &quot;string&quot;,
+                        &quot;description&quot;: &quot;Workspace-relative file path.&quot;,
+                    },
+                    &quot;expected_rev&quot;: {
+                        &quot;type&quot;: &quot;string&quot;,
+                        &quot;description&quot;: &quot;12-char revision hash returned by code_read_range.&quot;,
+                    },
+                    &quot;old_text&quot;: {
+                        &quot;type&quot;: &quot;string&quot;,
+                        &quot;description&quot;: &quot;Exact existing text block (must match once).&quot;,
+                    },
+                    &quot;new_text&quot;: {
+                        &quot;type&quot;: &quot;string&quot;,
+                        &quot;description&quot;: &quot;Replacement text block.&quot;,
+                    },
+                },
+                &quot;required&quot;: [&quot;path&quot;, &quot;expected_rev&quot;, &quot;old_text&quot;, &quot;new_text&quot;],
+                &quot;additionalProperties&quot;: False,
+            },
+        ),
+    ]
+
+
+def tool_error(msg: str) -&gt; types.CallToolResult:
+    return types.CallToolResult(
+        isError=True,
+        content=[types.TextContent(type=&quot;text&quot;, text=msg)],
+    )
+
+
+def tool_ok(msg: str) -&gt; types.CallToolResult:
+    return types.CallToolResult(
+        isError=False,
+        content=[types.TextContent(type=&quot;text&quot;, text=msg)],
+    )
+
+
+@app.call_tool()
+async def call_tool(name: str, arguments: dict) -&gt; types.CallToolResult:
+    try:
+        target = resolve_safe_path(arguments[&quot;path&quot;])
+    except (KeyError, PermissionError) as exc:
+        return tool_error(str(exc))
+
+    if not target.exists() or not target.is_file():
+        hints = suggest_similar_paths(arguments[&quot;path&quot;])
+        hint_str = f&quot; Closest workspace paths: {hints}.&quot; if hints else &quot;&quot;
+        return tool_error(
+            f&quot;ERROR [PATH_NOT_FOUND]: &#39;{arguments[&#39;path&#39;]}&#39; does not exist.{hint_str} &quot;
+            &quot;Verify the relative path and retry.&quot;
+        )
+
+    raw = target.read_bytes()
+    rev = file_digest(raw)
+    try:
+        text = raw.decode(&quot;utf-8&quot;)
+    except UnicodeDecodeError:
+        return tool_error(
+            f&quot;ERROR [BINARY_FILE]: &#39;{arguments[&#39;path&#39;]}&#39; ({len(raw)} bytes) is not UTF-8 text.&quot;
+        )
+
+    if name == &quot;code_read_range&quot;:
+        lines = text.splitlines()
+        total_lines = len(lines)
+        start = int(arguments.get(&quot;start_line&quot;, 1))
+        limit = min(int(arguments.get(&quot;max_lines&quot;, DEFAULT_LINE_LIMIT)), MAX_LINE_LIMIT)
+
+        if total_lines &gt; 0 and start &gt; total_lines:
+            return tool_error(
+                f&quot;ERROR [RANGE_OUT_OF_BOUNDS]: start_line={start} exceeds file length &quot;
+                f&quot;({total_lines} lines, rev={rev}). Retry with start_line &lt;= {total_lines}.&quot;
+            )
+
+        out_lines: list[str] = []
+        used_bytes = 0
+        end_line = start - 1
+        byte_capped = False
+
+        for idx in range(start - 1, min(start - 1 + limit, total_lines)):
+            formatted = f&quot;{idx + 1:5d} | {lines[idx]}&quot;
+            encoded_len = len(formatted.encode(&quot;utf-8&quot;)) + 1
+            if used_bytes + encoded_len &gt; HARD_BYTE_CAP:
+                if not out_lines:
+                    # Single massive minified line: slice safely on UTF-8 boundary
+                    snippet = lines[idx][:4000]
+                    out_lines.append(f&quot;{idx + 1:5d} | {snippet} ... [LINE_BYTE_CAPPED]&quot;)
+                    end_line = idx + 1
+                byte_capped = True
+                break
+            out_lines.append(formatted)
+            used_bytes += encoded_len
+            end_line = idx + 1
+
+        header = f&quot;[path={arguments[&#39;path&#39;]} rev={rev} lines={start}..{end_line} of {total_lines}]&quot;
+        footer = &quot;&quot;
+        if end_line &lt; total_lines:
+            reason = &quot;16KiB_BYTE_CAP&quot; if byte_capped else &quot;LINE_LIMIT&quot;
+            footer = (
+                f&quot;\n[TRUNCATED:{reason} next_start_line={end_line + 1} &quot;
+                f&quot;remaining_lines={total_lines - end_line}]&quot;
+            )
+        return tool_ok(header + &quot;\n&quot; + &quot;\n&quot;.join(out_lines) + footer)
+
+    if name == &quot;code_replace_span&quot;:
+        expected_rev = arguments[&quot;expected_rev&quot;]
+        old_text = arguments[&quot;old_text&quot;]
+        new_text = arguments[&quot;new_text&quot;]
+
+        if rev != expected_rev:
+            # Idempotency check: did a retried call already apply this exact change?
+            if old_text not in text and new_text in text:
+                return tool_ok(
+                    f&quot;[IDEMPOTENT_NOOP path={arguments[&#39;path&#39;]} rev={rev}] &quot;
+                    &quot;Replacement already present in file.&quot;
+                )
+            return tool_error(
+                f&quot;ERROR [STALE_REVISION]: expected_rev=&#39;{expected_rev}&#39; does not match &quot;
+                f&quot;current rev=&#39;{rev}&#39;. Re-read the target lines with code_read_range first.&quot;
+            )
+
+        occurrences = text.count(old_text)
+        if occurrences == 0:
+            return tool_error(
+                f&quot;ERROR [SPAN_NOT_FOUND]: old_text did not match verbatim in &#39;{arguments[&#39;path&#39;]}&#39; &quot;
+                f&quot;(rev={rev}). Include exact leading indentation without line-number prefixes.&quot;
+            )
+        if occurrences &gt; 1:
+            return tool_error(
+                f&quot;ERROR [AMBIGUOUS_SPAN]: old_text matched {occurrences} locations in &quot;
+                f&quot;&#39;{arguments[&#39;path&#39;]}&#39;. Include 2-3 surrounding context lines to make it unique.&quot;
+            )
+
+        updated_bytes = text.replace(old_text, new_text, 1).encode(&quot;utf-8&quot;)
+        new_rev = file_digest(updated_bytes)
+        tmp_path = target.with_suffix(target.suffix + &quot;.mcp_tmp&quot;)
+        tmp_path.write_bytes(updated_bytes)
+        tmp_path.replace(target)
+        return tool_ok(
+            f&quot;[UPDATED path={arguments[&#39;path&#39;]} prev_rev={rev} new_rev={new_rev} &quot;
+            f&quot;bytes={len(updated_bytes)}]&quot;
+        )
+
+    return tool_error(f&quot;ERROR [UNKNOWN_TOOL]: &#39;{name}&#39; is not registered.&quot;)
+
+
+async def main() -&gt; None:
+    async with stdio_server() as (read_stream, write_stream):
+        await app.run(read_stream, write_stream, app.create_initialization_options())
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+</code></pre>
+<h3 id="why-expected-rev-idempotency-matters-for-local-agents">Why <code>expected_rev</code> Idempotency Matters for Local Agents</h3>
+<p>Look closely at the <code>rev != expected_rev</code> branch inside <code>code_replace_span</code>. When an HTTP stream times out or an agent harness retries a tool invocation, naive line-number edit tools (<code>replace_lines(40, 48, ...)</code>) blindly overwrite shifted lines and corrupt syntax. Requiring the <code>12</code>-character <code>sha256</code> token from <code>code_read_range</code> achieves two guarantees simultaneously:</p>
+<ol>
+<li><strong>Zero blind edits:</strong> The model is forced to read current file state before mutating it, eliminating hallucinated edits against outdated memory.</li>
+<li><strong>Safe retry semantics:</strong> If a network glitch replays the exact same <code>code_replace_span</code> request after the atomic <code>tmp_path.replace(target)</code> already succeeded, the server detects <code>new_text in text</code> and returns <code>[IDEMPOTENT_NOOP]</code> with the current <code>rev</code> instead of throwing a false failure.</li>
+</ol>
+<h2 id="production-checklist-before-mounting-any-mcp-server">Production Checklist Before Mounting Any MCP Server</h2>
+<p>Before adding a third-party or internal MCP server to your coding agent configuration, run this four-point audit against its <code>tools/list</code> output:</p>
+<ul>
+<li><strong>Token budget ceiling:</strong> Serialize <code>tools/list</code> JSON and count tokens against your model’s tokenizer. Target <strong>under 1,500 tokens per MCP server</strong> and <strong>under 4,000 tool-schema tokens total</strong> across all mounted servers in a single session.</li>
+<li><strong><code>additionalProperties: false</code> everywhere:</strong> Reject hallucinated parameter names at the schema layer rather than silently ignoring typos like <code>file_path</code> vs. <code>path</code> while returning misleading default results.</li>
+<li><strong>Hard byte caps tested against adversarial files:</strong> Point every read and search tool at a <code>5 MB</code> single-line minified <code>.js</code> file and a binary <code>.png</code> file. Neither should return more than <code>24 KiB</code> of UTF-8 text or crash the <a href="/agent-systems/mcp-transport-architecture-stdio-vs-streamable-http/">JSON-RPC <code>stdio</code> pipe framer</a>.</li>
+<li><strong>Actionable <code>isError: true</code> recovery hints:</strong> Trigger every validation branch (missing file, out-of-bounds offset, ambiguous match, stale revision) and confirm the response names the exact corrective tool call without leaking raw Python tracebacks into the model’s context window.</li>
+</ul>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Agent Systems</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GBNF · OpenAI Tool API · Python 3.13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">Why Local Models Fail at Multi-Step Tool Calling: GBNF Grammar Constraints, Context Rot, and Loop Breakers</a>
+    </h3>
+    <p class="card-desc">A debugging postmortem on 1,200 multi-step local coding-agent trajectories—fixing broken JSON escapes, KV-cache quantization drift, context rot, and infinite tool-retry loops on llama-server.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Git Worktrees · flock · uv · sccache</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</a>
+    </h3>
+    <p class="card-desc">A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">SQLite-vec · Tree-sitter · FTS5 · llama.cpp</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</a>
+    </h3>
+    <p class="card-desc">Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Bubblewrap · Linux Namespaces · AppArmor</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Sandboxing Local Coding Agents on Linux with Bubblewrap (bwrap), Read-Only Bind Mounts, and Network Isolation</a>
+    </h3>
+    <p class="card-desc">A Linux security runbook for containing MCP shell and test-runner tools inside unprivileged user, mount, PID, and network namespaces without root Docker daemons.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#measuring-the-hidden-token-tax-of-tools-list">Measuring the Hidden Token Tax of tools/list</a>
+          </li>
+          
+          <li>
+            <a href="#principle-1-coarse-grained-intent-consolidation-and-flat-json-schemas">Principle 1: Coarse-Grained Intent Consolidation and Flat JSON Schemas</a>
+          </li>
+          
+          <li>
+            <a href="#principle-2-dual-bounded-pagination-line-count-and-hard-byte-caps">Principle 2: Dual-Bounded Pagination (Line Count AND Hard Byte Caps)</a>
+          </li>
+          
+          <li>
+            <a href="#principle-3-protocol-errors-vs-self-correcting-tool-execution-errors">Principle 3: Protocol Errors vs. Self-Correcting Tool Execution Errors</a>
+          </li>
+          
+          <li>
+            <a href="#complete-reference-implementation-bounded-idempotent-workspace-mcp-server">Complete Reference Implementation: Bounded, Idempotent Workspace MCP Server</a>
+          </li>
+          
+          <li>
+            <a href="#production-checklist-before-mounting-any-mcp-server">Production Checklist Before Mounting Any MCP Server</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

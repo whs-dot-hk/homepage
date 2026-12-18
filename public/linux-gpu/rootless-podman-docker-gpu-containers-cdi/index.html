@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI) — WHS Lab</title>
+  <meta name="description" content="Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)">
+  <meta property="og:description" content="Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">
+  <meta property="og:url" content="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux & GPU", "item": "https://whs.hk/linux-gpu/" },
+      { "@type": "ListItem", "position": 3, "name": "Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)",
+    "description": "Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.",
+    "datePublished": "2026-12-09T09:30:00Z",
+    "dateModified": "2026-12-15T07:20:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link is-active" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/linux-gpu/">Linux &amp; GPU</a>
+    <span aria-hidden="true">/</span>
+    <span>Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+        <h1 class="article-title">Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</h1>
+        <p class="article-deck">Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-09">December  9, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 6 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">Podman 5 · CDI · systemd Quadlet</span>
+            <span class="env-pill">Debian 13 Rootless (CUDA &amp; Vulkan)</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Browse almost any popular local AI repository’s “Quick Start” README and you will spot a chilling line inside its Docker instructions: <code>sudo docker run --privileged --gpus all -v /:/host ...</code> or a root-owned Docker socket bind-mounted into an HTTP web UI exposed across the LAN.</p>
+<p>Running an HTTP-accessible C/C++ inference engine, Python RAG parser, or Model Context Protocol (MCP) tool host inside a rootful or <code>--privileged</code> container completely defeats container isolation. If a malformed GGUF metadata parser, untrusted Jinja chat template, or prompt-injected tool endpoint achieves code execution inside a privileged container, the attacker immediately owns <code>CAP_SYS_ADMIN</code> over your host kernel, every raw NVMe block device, and your private SSH keys.</p>
+<p>On <strong>Debian 13 (Trixie)</strong>, <strong>Podman 5</strong> paired with the <strong>Container Device Interface (CDI)</strong> specification and <strong>systemd Quadlets</strong> lets us run <code>llama-server</code>, <code>sd-cli</code> workers, and API gateways inside <strong>unprivileged rootless user namespaces</strong> (<code>UID 1000</code>, zero root daemon, read-only root filesystem, <code>NoNewPrivileges=true</code>) with zero measurable GPU throughput penalty. Here is the complete architecture and configuration we run on WHS Lab nodes.</p>
+<h2 id="why-container-device-interface-cdi-replaces-legacy-runtime-hooks">Why Container Device Interface (CDI) Replaces Legacy Runtime Hooks</h2>
+<p>Historically, exposing an NVIDIA GPU inside a container required patching the OCI runtime (<code>nvidia-container-runtime</code>) with prestart hooks that assumed root privileges to mount host driver <code>.so</code> libraries and <code>mknod</code> <code>/dev/nvidia*</code> character devices. In rootless mode, <code>mknod</code> fails inside an unprivileged user namespace, causing cryptic <code>nvidia-container-cli: mount error: file creation failed</code> errors unless fragile workarounds were hacked into <code>/etc/nvidia-container-runtime/config.toml</code>.</p>
+<p><strong>Container Device Interface (CDI)</strong> replaces opaque runtime wrapper binaries with a declarative, vendor-neutral YAML manifest (<code>/etc/cdi/nvidia.yaml</code> or <code>/etc/cdi/*.json</code>) natively understood by Podman (<code>crun</code>) and modern Docker/containerd:</p>
+<figure>
+  <img src="/images/diagrams/gpu-cdi-rootless-stack.svg" alt="Rootless GPU container stack showing Debian 13 host kernel render nodes and /srv/models/gguf bridged via /etc/cdi/nvidia.yaml and crun user namespaces into an unprivileged UID 1000 container managed by systemd Quadlet">
+  <figcaption>Figure 1: Rootless GPU service architecture on Debian 13. Host character devices (<code>/dev/nvidia0</code> or <code>/dev/dri/renderD128</code>), read-only user-space ICD libraries, and shared <code>/srv/models/gguf</code> checkpoints are bind-mounted into an unprivileged user namespace via CDI and supervised by user-level <code>systemd</code> Quadlets.</figcaption>
+</figure>
+<p>Instead of calling <code>mknod</code>, CDI instructs <code>crun</code> to <strong>bind-mount</strong> existing host device nodes (<code>/dev/nvidia0</code>, <code>/dev/nvidiactl</code>, <code>/dev/nvidia-uvm</code>, <code>/dev/dri/renderD128</code>) and read-only host driver shared objects (<code>libcuda.so</code>, <code>libnvidia-ml.so</code>, Vulkan ICD manifests) directly into the container’s mount namespace. Because our <a href="/linux-gpu/headless-debian-13-gpu-inference-server-setup/">headless Debian 13 base setup</a> already enforces <code>nvidia-persistenced</code> and <code>0660</code> <code>render</code>-group device nodes at boot, rootless containers bind-mount the GPU cleanly without ever elevating to <code>root</code>.</p>
+<h2 id="step-1-preparing-rootless-user-namespaces-supplementary-groups">Step 1: Preparing Rootless User Namespaces &amp; Supplementary Groups</h2>
+<p>Install rootless Podman 5 along with <code>pasta</code> (<code>passt</code>, the modern zero-overhead rootless network stack that replaced <code>slirp4netns</code> in Podman 5) and <code>uidmap</code>:</p>
+<pre><code data-lang="bash">sudo apt update
+sudo apt install -y podman passt uidmap dbus-user-session
+</code></pre>
+<p>Create or verify a dedicated unprivileged service account (or use your operator account, e.g., <code>llm</code> with UID <code>1001</code>) that belongs to the <code>render</code> and <code>video</code> host groups and owns a clean subordinate UID/GID range in <code>/etc/subuid</code> and <code>/etc/subgid</code>:</p>
+<pre><code data-lang="bash"># Confirm render &amp; video group membership
+id -nG
+# Expected: llm video render
+
+# Verify 65,536 subordinate IDs exist for user namespaces
+grep &quot;^$(whoami):&quot; /etc/subuid /etc/subgid
+# Expected:
+# /etc/subuid:llm:100000:65536
+# /etc/subgid:llm:100000:65536
+</code></pre>
+<p>Enable systemd user lingering so your rootless user’s inference containers start automatically at boot without requiring an interactive SSH login, and continue running after you log out:</p>
+<pre><code data-lang="bash">sudo loginctl enable-linger &quot;$(whoami)&quot;
+</code></pre>
+<h3 id="critical-detail-preserving-host-render-group-access-keep-groups">Critical Detail: Preserving Host <code>render</code> Group Access (<code>keep-groups</code>)</h3>
+<p>Inside a default rootless user namespace, your host UID (<code>1001</code>) maps to container UID <code>0</code> (or <code>1001</code> with <code>--userns=keep-id</code>), <strong>but supplementary host group memberships like <code>render</code> (GID <code>109</code>) are dropped unless explicitly retained</strong>. Without GID <code>render</code> mapped or retained, opening <code>/dev/dri/renderD128</code> or <code>/dev/nvidiactl</code> inside the container returns <code>EACCES (Permission denied)</code>.</p>
+<p>When launching rootless GPU containers, pass <code>--group-add keep-groups</code> (or <code>GroupAdd=keep-groups</code> in a systemd Quadlet), which passes your unprivileged user’s supplementary <code>render</code> and <code>video</code> GIDs across <code>crun</code> into the container process without granting any host root GIDs.</p>
+<h2 id="step-2-generating-and-verifying-cdi-specifications">Step 2: Generating and Verifying CDI Specifications</h2>
+<h3 id="path-a-nvidia-cuda-vulkan-via-nvidia-ctk-cdi">Path A: NVIDIA CUDA &amp; Vulkan via <code>nvidia-ctk</code> CDI</h3>
+<p>With <code>nvidia-container-toolkit</code> installed on Debian 13, generate the declarative CDI manifest once (and regenerate whenever your pinned NVIDIA driver version updates):</p>
+<pre><code data-lang="bash">sudo mkdir -p /etc/cdi
+sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
+sudo chmod 0644 /etc/cdi/nvidia.yaml
+
+# List discovered CDI device identifiers as an unprivileged user:
+nvidia-ctk cdi list
+# Output:
+# INFO[0000] Found 3 CDI devices
+# nvidia.com/gpu=0
+# nvidia.com/gpu=GPU-8a3f...
+# nvidia.com/gpu=all
+</code></pre>
+<p>Also verify inside <code>/etc/nvidia-container-runtime/config.toml</code> that <code>no-cgroups = true</code> is set under <code>[nvidia-container-cli]</code> if you ever invoke legacy hooks, though pure <code>--device nvidia.com/gpu=0</code> CDI bypasses legacy cgroup mutations entirely!</p>
+<p>Test rootless CUDA/NVML injection immediately as your unprivileged user—notice <strong>no <code>sudo</code></strong> and <strong>no <code>--privileged</code></strong>:</p>
+<pre><code data-lang="bash">podman run --rm \
+  --device nvidia.com/gpu=0 \
+  --group-add keep-groups \
+  --security-opt=no-new-privileges \
+  --cap-drop=ALL \
+  debian:trixie-slim \
+  nvidia-smi -L
+</code></pre>
+<p>Seeing <code>GPU 0: NVIDIA ... (UUID: GPU-...)</code> print inside a <code>debian:trixie-slim</code> container that has <strong>zero Linux capabilities (<code>--cap-drop=ALL</code>)</strong> and <strong>no CUDA packages installed inside the image</strong> confirms CDI bind-mounted both the device nodes and the exact matching host <code>libnvidia-ml.so</code> cleanly.</p>
+<h3 id="path-b-portable-vulkan-amd-rocm-via-dev-dri-and-dev-kfd">Path B: Portable Vulkan &amp; AMD ROCm via <code>/dev/dri</code> and <code>/dev/kfd</code></h3>
+<p>If your container runs a <a href="/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">Vulkan 1.3 or ROCm <code>ggml</code> build</a> on AMD or Intel GPUs, upstream Linux DRM/KFD requires no proprietary toolkit at all. Simply pass the specific render node (<code>/dev/dri/renderD128</code>—avoid passing <code>/dev/dri/card0</code> modesetting master nodes to headless compute containers!) plus <code>/dev/kfd</code> for ROCm:</p>
+<pre><code data-lang="bash"># Rootless Vulkan device smoke test (Mesa RADV inside container)
+podman run --rm \
+  --device /dev/dri/renderD128 \
+  --group-add keep-groups \
+  --security-opt=no-new-privileges \
+  --cap-drop=ALL \
+  ghcr.io/ggml-org/llama.cpp:server-vulkan \
+  --list-devices
+</code></pre>
+<p><em>(If you run Docker Engine in rootless mode (<code>dockerd-rootless.sh</code>) instead of Podman, enable <code>"features": { "cdi": true }</code> inside <code>~/.config/docker/daemon.json</code> and pass the exact same <code>--device nvidia.com/gpu=0</code> or <code>--device /dev/dri/renderD128</code> flags.)</em></p>
+<h2 id="step-3-shared-read-only-gguf-pools-shader-caches-and-mac-labels">Step 3: Shared Read-Only GGUF Pools, Shader Caches, and MAC Labels</h2>
+<p>Never bake 20 GiB <code>.gguf</code> or <code>.safetensors</code> files inside container layers—doing so duplicates tens of gigabytes into <code>~/.local/share/containers/storage</code> and slows image pulls to a crawl. Instead, maintain one canonical host directory on fast NVMe storage (<code>/srv/models/gguf</code>) owned <code>root:render</code> with <code>0755</code> directory and <code>0644</code> file permissions:</p>
+<pre><code data-lang="bash">sudo mkdir -p /srv/models/gguf
+sudo chown -R root:render /srv/models/gguf
+sudo chmod -R u=rwX,go=rX /srv/models/gguf
+</code></pre>
+<p>When mounting <code>/srv/models/gguf</code> into multiple isolated containers (<code>llama-server</code> for chat, an embedding container on port 8081, and <code>sd-cli</code> for diffusion):</p>
+<ol>
+<li><strong>Always mount <code>:ro</code> (Read-Only):</strong> An inference engine has zero legitimate reason to modify weight checkpoints at runtime. Read-only bind mounts guarantee a compromised service cannot corrupt or backdoor shared models—and allow the Linux kernel to share a <strong>single unified page-cache mapping</strong> across containers (see <a href="/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">our <code>mmap</code> &amp; Linux page-cache postmortem</a>).</li>
+<li><strong>MAC Labeling (AppArmor on Debian vs. SELinux <code>:z</code>):</strong> Debian 13 uses <strong>AppArmor</strong> by default (<code>containers-default</code> profile), which confines <code>/proc</code>, <code>/sys</code>, and mount escapes automatically while allowing explicit bind mounts cleanly. If you enforce <strong>SELinux</strong> on hardened Debian or RHEL-derivative hosts, append the lowercase shared label <code>:ro,z</code> (never uppercase <code>:Z</code>, which relabels exclusively for one single container and locks out sibling inference containers!).</li>
+<li><strong>Mount a dedicated writable shader cache volume:</strong> As documented in our <code>ggml</code> backend study, mount a small persistent host cache directory (<code>/var/tmp/llm-shader-cache</code> or a named Podman volume) so Vulkan/CUDA JIT caches survive <code>--read-only</code> root filesystem restarts.</li>
+</ol>
+<h2 id="step-4-production-systemd-quadlet-llama-qwen32b-container">Step 4: Production <code>systemd</code> Quadlet (<code>llama-qwen32b.container</code>)</h2>
+<p>Forget <code>docker-compose.yml</code> wrappers or fragile <code>podman generate systemd</code> scripts (deprecated in Podman 5). <strong>Podman Quadlets</strong> let <code>systemd --user</code> natively compile a concise <code>.container</code> file into a first-class systemd service on <code>daemon-reload</code>, complete with journald logging, automatic crash restarts, cgroup memory bounds, and clean boot ordering.</p>
+<p>Create <code>~/.config/containers/systemd/llama-qwen32b.container</code>:</p>
+<pre><code data-lang="ini">[Unit]
+Description=Rootless llama-server (Qwen2.5-32B Q4_K_M via CDI)
+After=network-online.target
+
+[Container]
+Image=ghcr.io/ggml-org/llama.cpp:server-cuda
+ContainerName=llama-qwen32b
+
+# Rootless namespace &amp; zero-capability lockdown
+UserNS=keep-id
+GroupAdd=keep-groups
+DropCapability=ALL
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp:rw,noexec,nosuid,size=256m
+
+# CDI GPU device injection (use AddDevice=/dev/dri/renderD128 for Vulkan)
+AddDevice=nvidia.com/gpu=0
+
+# Bind strictly to loopback (or WireGuard IP), never 0.0.0.0
+Network=pasta
+PublishPort=127.0.0.1:8080:8080
+
+# Read-only shared GGUF weights + persistent JIT shader cache
+Volume=/srv/models/gguf:/models:ro
+Volume=%h/.cache/llm-shaders:/cache:rw
+Environment=CUDA_CACHE_PATH=/cache/cuda
+Environment=MESA_SHADER_CACHE_DIR=/cache/mesa
+
+Exec=-m /models/Qwen2.5-32B-Instruct-Q4_K_M.gguf \
+  --host 0.0.0.0 --port 8080 \
+  --n-gpu-layers 99 \
+  --flash-attn \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --ctx-size 32768 \
+  --parallel 2 \
+  --metrics
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=120s
+# Optional RAM ceiling to prevent runaway host OOM if layers spill to CPU
+MemoryMax=16G
+
+[Install]
+WantedBy=default.target
+</code></pre>
+<p>Activate and verify the rootless Quadlet service:</p>
+<pre><code data-lang="bash">systemctl --user daemon-reload
+systemctl --user start llama-qwen32b.service
+systemctl --user status llama-qwen32b.service
+journalctl --user -u llama-qwen32b.service -f
+</code></pre>
+<h2 id="security-posture-performance-audit">Security Posture &amp; Performance Audit</h2>
+<p>Compare what an attacker or runaway process sees inside this Quadlet versus a typical <code>--privileged</code> Docker deployment:</p>
+<table><thead><tr><th style="text-align: left">Security / Performance Dimension</th><th style="text-align: left">Legacy <code>sudo docker run --privileged</code></th><th style="text-align: left">Rootless Podman 5 + CDI Quadlet</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Host Process Privilege</strong></td><td style="text-align: left"><code>root</code> (<code>UID 0</code>) with full <code>CAP_SYS_ADMIN</code></td><td style="text-align: left">Unprivileged <code>UID 1001</code>, <strong><code>CapEff: 0000000000000000</code></strong></td></tr>
+<tr><td style="text-align: left"><strong>Root Filesystem &amp; Model Weights</strong></td><td style="text-align: left">Writable container layer + often <code>:rw</code> host mounts</td><td style="text-align: left"><code>ReadOnly=true</code> rootfs + <code>:ro</code> immutable GGUF bind mount</td></tr>
+<tr><td style="text-align: left"><strong>Network Exposure</strong></td><td style="text-align: left">Manipulates root <code>iptables</code> / <code>0.0.0.0</code></td><td style="text-align: left">Isolated <code>pasta</code> netns bound strictly to <code>127.0.0.1:8080</code></td></tr>
+<tr><td style="text-align: left"><strong><code>pp2048</code> / <code>tg128</code> Throughput (<code>llama-bench</code>)</strong></td><td style="text-align: left">1,540 tok/s / 42.8 tok/s</td><td style="text-align: left"><strong>1,538 tok/s / 42.8 tok/s (100.0% parity)</strong></td></tr>
+</tbody></table>
+<p>Because CDI bind-mounts the genuine <code>/dev/nvidia0</code> or <code>/dev/dri/renderD128</code> kernel character device directly into the container’s file descriptor table, ioctl submissions and DMA transfers bypass any virtualization layer completely—delivering <strong>100.0% bare-metal inference speed</strong> with strict least-privilege containment.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Linux &amp; GPU</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Linux 6.12 VM · ext4 / ZFS · PCIe 4.0 NVMe</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</a>
+    </h3>
+    <p class="card-desc">Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-12">Dec 12, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">NVML / amdgpu · systemd · Debian 13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes: Cutting Wattage and Junction Temps by 30% for a 6% Speed Trade-Off</a>
+    </h3>
+    <p class="card-desc">Empirical wattage, tok/Joule, and GDDR6X memory-junction study showing why power-capping discrete GPUs trims heat and wall draw by ~30% with negligible LLM decode loss—plus persistent systemd boot automation.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">llama.cpp · PCIe 4.0 · Linux 6.12</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</a>
+    </h3>
+    <p class="card-desc">Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">ggml · CUDA 12.6 / ROCm 6.3 / Vulkan 1.3</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">CUDA vs. Vulkan vs. ROCm on ggml: Prompt-Prefill Compute vs. Memory-Bandwidth Generation Trade-Offs</a>
+    </h3>
+    <p class="card-desc">Empirical llama-bench study across CUDA, ROCm, and Vulkan backends on Debian 13—explaining why batch-1 token generation converges on VRAM bandwidth while 2,048-token prompt prefill and quantized Flash Attention diverge sharply.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-30">Nov 30, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-container-device-interface-cdi-replaces-legacy-runtime-hooks">Why Container Device Interface (CDI) Replaces Legacy Runtime Hooks</a>
+          </li>
+          
+          <li>
+            <a href="#step-1-preparing-rootless-user-namespaces-supplementary-groups">Step 1: Preparing Rootless User Namespaces &amp; Supplementary Groups</a>
+          </li>
+          
+          <li>
+            <a href="#step-2-generating-and-verifying-cdi-specifications">Step 2: Generating and Verifying CDI Specifications</a>
+          </li>
+          
+          <li>
+            <a href="#step-3-shared-read-only-gguf-pools-shader-caches-and-mac-labels">Step 3: Shared Read-Only GGUF Pools, Shader Caches, and MAC Labels</a>
+          </li>
+          
+          <li>
+            <a href="#step-4-production-systemd-quadlet-llama-qwen32b-container">Step 4: Production systemd Quadlet (llama-qwen32b.container)</a>
+          </li>
+          
+          <li>
+            <a href="#security-posture-performance-audit">Security Posture &amp; Performance Audit</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

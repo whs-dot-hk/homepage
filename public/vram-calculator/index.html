@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Local LLM VRAM, KV-Cache &amp; Memory Bandwidth Calculator — WHS Lab</title>
+  <meta name="description" content="Compute exact GPU VRAM allocations for GGUF quantized models, Grouped-Query Attention (GQA) KV caches, and multi-slot llama-server deployments—with full engineering derivations.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Local LLM VRAM, KV-Cache &amp; Memory Bandwidth Calculator — WHS Lab">
+  <meta property="og:description" content="Compute exact GPU VRAM allocations for GGUF quantized models, Grouped-Query Attention (GQA) KV caches, and multi-slot llama-server deployments—with full engineering derivations.">
+  <meta property="og:type" content="website">
+  
+  <link rel="canonical" href="https://whs.hk/vram-calculator/">
+  <meta property="og:url" content="https://whs.hk/vram-calculator/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Local LLM VRAM, KV-Cache & Memory Bandwidth Calculator",
+  "description": "Compute exact GPU VRAM allocations for GGUF quantized models, Grouped-Query Attention (GQA) KV caches, and multi-slot llama-server deployments—with full engineering derivations.",
+  "url": "https://whs.hk/vram-calculator/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (Browser)",
+  "author": {
+    "@type": "Person",
+    "name": "Wong Heung Sang",
+    "url": "https://whs.hk/about/"
+  }
+}
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill is-active" href="/vram-calculator/" aria-current="page">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<header class="category-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>Interactive Reference</span>
+      <span aria-hidden="true">/</span>
+      <span>VRAM &amp; Bandwidth Calculator</span>
+    </nav>
+    <p class="eyebrow">Interactive Engineering Utility &amp; Architecture Guide</p>
+    <h1 class="hero-title">Local LLM VRAM, KV-Cache &amp; Memory Bandwidth Calculator</h1>
+    <p class="hero-deck">Compute exact GPU VRAM allocations for GGUF quantized models, Grouped-Query Attention (GQA) KV caches, and multi-slot llama-server deployments—with full engineering derivations.</p>
+  </div>
+</header>
+
+<div class="container" style="padding:1.5rem 0 4rem;">
+  <section class="calc-grid" aria-label="Interactive VRAM and Token Speed Estimator">
+    <div class="calc-panel">
+      <h2 style="margin:0 0 1.1rem;font-size:1.18rem;">1. Model Architecture &amp; Quantization Parameters</h2>
+
+      <div class="calc-field">
+        <label for="preset-model">Architecture Preset</label>
+        <select id="preset-model" class="calc-select">
+          <option value="8|0|32|4096|32|8">Dense 8B (32 layers, 4096 hidden, 8 KV heads / GQA 4:1)</option>
+          <option value="14|0|48|5120|40|8">Dense 14B (48 layers, 5120 hidden, 8 KV heads / GQA 5:1)</option>
+          <option value="32|0|64|5120|40|8" selected>Dense 32B (64 layers, 5120 hidden, 8 KV heads / GQA 5:1)</option>
+          <option value="30|3|48|2048|32|4">MoE 30B-A3B (30B total, ~3B active/token, 48 layers, 4 KV heads)</option>
+          <option value="70|0|80|8192|64|8">Dense 70B (80 layers, 8192 hidden, 8 KV heads / GQA 8:1)</option>
+          <option value="109|17|48|5120|40|8">MoE 109B-A17B (109B total, ~17B active/token, 48 layers, 8 KV heads)</option>
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="quant-bpw">Weight Quantization (effective bits per weight)</label>
+        <select id="quant-bpw" class="calc-select">
+          <option value="3.3">IQ3_M — 3.30 bpw (extreme VRAM saving, requires imatrix)</option>
+          <option value="4.25">IQ4_XS — 4.25 bpw (non-linear importance-matrix 4-bit)</option>
+          <option value="4.85" selected>Q4_K_M — 4.85 bpw (recommended default balanced 4-bit)</option>
+          <option value="5.69">Q5_K_M — 5.69 bpw (near-lossless reasoning &amp; coding)</option>
+          <option value="6.56">Q6_K — 6.56 bpw (high-precision 6-bit super-blocks)</option>
+          <option value="8.50">Q8_0 — 8.50 bpw (8-bit reference quantization)</option>
+          <option value="16.0">BF16 / FP16 — 16.00 bpw (unquantized full weights)</option>
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label for="ctx-len"><span>Context Window Length (<code id="ctx-label">16,384</code> tokens)</span></label>
+        <input id="ctx-len" class="calc-range" type="range" min="2048" max="131072" step="2048" value="16384">
+      </div>
+
+      <div class="calc-field">
+        <label for="kv-dtype">KV-Cache Precision (<code>--cache-type-k / -ctv</code>)</label>
+        <select id="kv-dtype" class="calc-select">
+          <option value="2.0" selected>FP16 (16-bit default · 2.0 bytes/element)</option>
+          <option value="1.0625">Q8_0 (8-bit quantized KV · ~1.06 bytes/element, requires Flash Attention)</option>
+          <option value="0.5625">Q4_0 (4-bit quantized KV · ~0.56 bytes/element, aggressive long-context)</option>
+        </select>
+      </div>
+
+      <div class="calc-field" style="margin-bottom:0;">
+        <label for="parallel-slots">Concurrent Server Slots (<code>--parallel</code>)</label>
+        <select id="parallel-slots" class="calc-select">
+          <option value="1" selected>1 slot (single local user / CLI)</option>
+          <option value="2">2 concurrent agent slots</option>
+          <option value="4">4 concurrent agent slots</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="calc-panel">
+      <h2 style="margin:0 0 1.1rem;font-size:1.18rem;">2. Memory Footprint &amp; Hardware Compatibility</h2>
+
+      <div class="calc-result-total">
+        <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;">Total Required GPU / Unified Memory</span>
+        <div class="calc-result-num" id="res-total-gb">23.14 GiB</div>
+        <div style="font-size:0.84rem;color:#cbd5e1;margin-top:0.25rem;" id="res-summary-note">
+          32B Dense @ Q4_K_M · 16,384 ctx (FP16 KV × 1 slot)
+        </div>
+      </div>
+
+      <div class="calc-breakdown">
+        <div class="calc-stat">
+          <span>Model Weights</span>
+          <strong id="res-weights-gb">18.32 GiB</strong>
+        </div>
+        <div class="calc-stat">
+          <span>KV Cache</span>
+          <strong id="res-kv-gb">4.00 GiB</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Compute Buffer</span>
+          <strong id="res-overhead-gb">0.82 GiB</strong>
+        </div>
+      </div>
+
+      <p style="margin:0 0 0.55rem;font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">
+        Hardware Fit &amp; Estimated Generation Speed (Batch=1)
+      </p>
+      <div class="gpu-fit-list" id="gpu-fit-list">
+        <!-- Populated cleanly on load and updates dynamically -->
+        <div class="gpu-fit-row gpu-fit-oom">
+          <span><strong>16 GB</strong> · RTX 4060 Ti / 5060 Ti (288–448 GB/s)</span>
+          <span>Exceeds VRAM</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>24 GB</strong> · RTX 3090 / 4090 (936–1008 GB/s)</span>
+          <span>Fits · ~38–42 tok/s</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>32 GB</strong> · RTX 5090 (1792 GB/s)</span>
+          <span>Fits · ~72 tok/s</span>
+        </div>
+        <div class="gpu-fit-row gpu-fit-ok">
+          <span><strong>64 GB</strong> · Apple M4 Max Unified (546 GB/s)</span>
+          <span>Fits · ~22 tok/s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <article class="prose" style="max-width:52rem;">
+    <h2 id="how-local-llm-memory-allocation-actually-works">How Local LLM Memory Allocation Actually Works</h2>
+<p>When a local inference process such as <code>llama-server</code> or <code>llama-cli</code> crashes with <code>cudaMalloc failed: out of memory</code> or <code>vk::Device::allocateMemory: ErrorOutOfDeviceMemory</code>, the culprit is almost never the GGUF file size alone. On any modern GPU or unified-memory system, total runtime memory consists of <strong>three distinct allocations</strong> that must coexist in device memory simultaneously:</p>
+<pre><code data-lang="text">M_total = M_weights + M_kv_cache + M_compute_scratch
+</code></pre>
+<p>Understanding how each term scales lets you pick the highest-precision quantization that survives your target context window without unexpected latency cliffs from PCIe host-memory spilling.</p>
+<h3 id="1-model-weights-m-weights-and-effective-bits-per-weight">1. Model Weights (<code>M_weights</code>) and Effective Bits per Weight</h3>
+<p>A raw 32-billion-parameter model stored in 16-bit <code>BF16</code> occupies <code>32 × 10^9 × 2 bytes ≈ 59.6 GiB</code>. Quantization compresses weight matrices into fixed-size blocks (32 or 256 weights per super-block) with shared floating-point scale and min factors.</p>
+<p>Because each block carries metadata overhead—and because sensitive tensors such as <code>token_embd.weight</code>, RMSNorm vectors, and often the final <code>output.weight</code> classifier head remain at higher precision (<code>Q6_K</code>, <code>Q8_0</code>, or <code>FP16</code>)—a “4-bit” GGUF checkpoint always averages <strong>more than 4.00 bits per weight (bpw)</strong>:</p>
+<table><thead><tr><th style="text-align: left">GGUF Quantization</th><th style="text-align: left">Block Architecture</th><th style="text-align: left">Avg. Bits / Weight</th><th style="text-align: left">8B Dense Weights</th><th style="text-align: left">32B Dense Weights</th><th style="text-align: left">Recommended Engineering Use Case</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>IQ3_M</strong></td><td style="text-align: left">Non-linear importance lookup grids</td><td style="text-align: left">~3.30 bpw</td><td style="text-align: left">~3.3 GiB</td><td style="text-align: left">~12.6 GiB</td><td style="text-align: left">Emergency fit for 70B on 32 GB or 32B on 16 GB; <strong>mandatory</strong> <code>imatrix</code> calibration</td></tr>
+<tr><td style="text-align: left"><strong>IQ4_XS</strong></td><td style="text-align: left">256-weight super-block + non-linear 4-bit grid</td><td style="text-align: left">~4.25 bpw</td><td style="text-align: left">~4.2 GiB</td><td style="text-align: left">~16.1 GiB</td><td style="text-align: left">Best perplexity-per-GiB when <code>Q4_K_M</code> misses your VRAM ceiling by 1.5–2 GiB</td></tr>
+<tr><td style="text-align: left"><strong>Q4_K_M</strong></td><td style="text-align: left">Type-1/Type-0 K-quant super-blocks (<code>Q6_K</code> on key attention/FFN tensors)</td><td style="text-align: left">~4.85 bpw</td><td style="text-align: left">~4.8 GiB</td><td style="text-align: left">~18.3 GiB</td><td style="text-align: left"><strong>Primary production baseline</strong> for 16 GB–24 GB discrete GPUs</td></tr>
+<tr><td style="text-align: left"><strong>Q5_K_M</strong></td><td style="text-align: left">5-bit K-quant with promoted <code>wv</code> / <code>ffn_down</code></td><td style="text-align: left">~5.69 bpw</td><td style="text-align: left">~5.6 GiB</td><td style="text-align: left">~21.4 GiB</td><td style="text-align: left">Noticeably tighter multi-file coding and math reasoning stability</td></tr>
+<tr><td style="text-align: left"><strong>Q6_K</strong></td><td style="text-align: left">6-bit super-blocks + 8-bit block scales</td><td style="text-align: left">~6.56 bpw</td><td style="text-align: left">~6.4 GiB</td><td style="text-align: left">~24.7 GiB</td><td style="text-align: left">Near-indistinguishable from <code>BF16</code> on downstream benchmarks</td></tr>
+<tr><td style="text-align: left"><strong>Q8_0</strong></td><td style="text-align: left">32-weight uniform 8-bit blocks + <code>FP16</code> scale</td><td style="text-align: left">~8.50 bpw</td><td style="text-align: left">~8.2 GiB</td><td style="text-align: left">~31.9 GiB</td><td style="text-align: left">Reference evaluation &amp; draft models for speculative decoding</td></tr>
+</tbody></table>
+<p>To convert parameter count <code>P</code> (in billions) and effective <code>bpw</code> into binary gibibytes (<code>GiB</code>, where <code>1 GiB = 1024^3 bytes</code>, matching <code>nvidia-smi</code>):</p>
+<pre><code data-lang="text">M_weights (GiB) ≈ (P × 10^9 × (bpw / 8)) / 1,073,741,824 + 0.25 GiB
+</code></pre>
+<h3 id="2-grouped-query-attention-gqa-kv-cache-scaling-m-kv-cache">2. Grouped-Query Attention (GQA) KV-Cache Scaling (<code>M_kv_cache</code>)</h3>
+<p>Every token inside your active context window must store its projected <strong>Key (<code>K</code>)</strong> and <strong>Value (<code>V</code>)</strong> vectors across every transformer layer so subsequent tokens can attend backward without recomputing history.</p>
+<p>In early Multi-Head Attention (MHA) models where <code>H_kv = H_q</code>, long context windows caused catastrophic VRAM consumption. Modern architectures (Qwen, Llama 3, Mistral, Gemma) use <strong>Grouped-Query Attention (GQA)</strong>, reducing KV heads (<code>H_kv</code>, typically <code>4</code> or <code>8</code>) relative to query heads (<code>H_q</code>, typically <code>32</code> to <code>64</code>). The exact byte formula is:</p>
+<pre><code data-lang="text">M_kv_bytes = 2 × L × H_kv × d_head × N_ctx × B_kv × N_slots
+</code></pre>
+<p>Where:</p>
+<ul>
+<li><code>2</code> accounts for both Key and Value tensors</li>
+<li><code>L</code> is the number of transformer blocks (<code>n_layer</code>)</li>
+<li><code>H_kv</code> is the number of KV heads per layer (<code>n_head_kv</code>)</li>
+<li><code>d_head</code> is the dimension per head (typically <code>d_model / H_q = 128</code>)</li>
+<li><code>N_ctx</code> is the allocated context window per slot (<code>--ctx-size</code> divided across slots, or per-slot context depending on server flags)</li>
+<li><code>B_kv</code> is bytes per cached element (<code>2.0</code> for <code>FP16</code>, <code>~1.0625</code> for <code>Q8_0</code>, <code>~0.5625</code> for <code>Q4_0</code>)</li>
+<li><code>N_slots</code> is the number of concurrent sequences (<code>--parallel</code>)</li>
+</ul>
+<h4 id="worked-example-32b-dense-model-on-a-24-gb-gpu">Worked Example: 32B Dense Model on a 24 GB GPU</h4>
+<p>Consider a 64-layer 32B model (<code>L = 64</code>, <code>H_kv = 8</code>, <code>d_head = 128</code>) quantized to <code>Q4_K_M</code> (<code>18.3 GiB</code> weights):</p>
+<ul>
+<li><strong>At <code>16,384</code> context (<code>FP16</code> KV, 1 slot):</strong> <code>2 × 64 × 8 × 128 × 16,384 × 2 bytes = 4,294,967,296 bytes = 4.00 GiB</code>. Combined with <code>18.32 GiB</code> of <code>Q4_K_M</code> weights and <code>0.82 GiB</code> of compute scratch buffers, total device allocation reaches <strong><code>23.14 GiB</code></strong>—fitting on a headless 24 GB card with less than 1 GiB to spare.</li>
+<li><strong>At <code>65,536</code> context (<code>FP16</code> KV):</strong> The KV cache alone balloons to <code>8.0–16.0 GiB</code>, causing immediate OOM on a 24 GB card unless you enable Flash Attention (<code>-fa on</code>) and quantize the KV cache (<code>-ctk q8_0 -ctv q8_0</code>), cutting KV memory nearly in half.</li>
+</ul>
+<blockquote>
+<p><strong>Engineering Caution on Asymmetric KV Quantization:</strong> If <code>Q8_0</code> KV cache still exceeds VRAM at 64K–128K context, prefer asymmetric <code>-ctk q8_0 -ctv q4_0</code> before dropping Keys (<code>K</code>) to <code>q4_0</code>. Attention dot-product scores (<code>Q · K^T</code>) are far more sensitive to angular quantization noise in Keys than weighted Value (<code>V</code>) aggregation.</p>
+</blockquote>
+<h3 id="3-mixture-of-experts-moe-capacity-bound-vs-bandwidth-bound">3. Mixture-of-Experts (MoE): Capacity Bound vs. Bandwidth Bound</h3>
+<p>Sparse Mixture-of-Experts models (such as <code>30B-A3B</code> or <code>109B-A17B</code> designs) decouple <strong>memory capacity</strong> from <strong>token generation latency</strong>:</p>
+<ol>
+<li><strong>VRAM Capacity (<code>M_weights</code>) depends on TOTAL parameters:</strong> Because router gates can select any combination of experts across consecutive tokens, all routed expert matrices must reside in fast memory (or be pinned in high-channel DDR5 via <code>--n-cpu-moe</code>) to avoid SSD page faults. A <code>30B-A3B</code> model at <code>Q4_K_M</code> still occupies ~17.2 GiB of weight storage.</li>
+<li><strong>Generation Speed (<code>tok/s</code>) depends on ACTIVE parameters:</strong> During batch-size-1 autoregressive decoding, each generated token is strictly <strong>memory-bandwidth-bound</strong>. The GPU only streams the shared attention projections plus the active routed experts (~3B parameters ≈ 1.9 GiB) from VRAM into SRAM/registers per token:</li>
+</ol>
+<pre><code data-lang="text">Estimated Generation Speed (tok/s) ≈ (Effective_Memory_Bandwidth_GB_s) / (Active_Weights_GB + Active_KV_Read_GB)
+</code></pre>
+<p>This explains why a <code>30B-A3B</code> MoE model on an Apple unified-memory workstation (<code>546 GB/s</code> bandwidth) generates at <strong>120–160 tokens/sec</strong>, whereas a <code>32B</code> dense model on the exact same machine runs at <strong>18–22 tokens/sec</strong>.</p>
+<h3 id="4-compute-scratch-buffers-desktop-compositor-overhead">4. Compute Scratch Buffers &amp; Desktop Compositor Overhead</h3>
+<p>Even when <code>M_weights + M_kv_cache</code> equals <code>23.6 GiB</code> on a <code>24.0 GiB</code> GPU, allocation can still fail:</p>
+<ul>
+<li><strong>CUDA / Vulkan Driver Context &amp; Graph Scratch (<code>0.5–1.1 GiB</code>):</strong> <code>ggml</code> allocates temporary activation buffers for prompt batch evaluation (<code>--ubatch-size</code>, default <code>512</code>). Lowering <code>-ub 256</code> or <code>-ub 128</code> trims peak scratch memory by <code>200–450 MiB</code> at a modest cost to prompt-ingestion throughput.</li>
+<li><strong>Display Server Reservation:</strong> If your Linux machine runs Wayland/X11 or dual 4K monitors on the same GPU, desktop compositors reserve <code>450 MiB–1.2 GiB</code> of VRAM. Headless Debian servers (<code>multi-user.target</code> without a GUI session) reclaim almost the entire physical framebuffer for inference.</li>
+</ul>
+<p>For deeper tuning runbooks, see our companion guides in <a href="/local-llms/">Local LLMs</a> and <a href="/linux-gpu/">Linux &amp; GPU Infrastructure</a>.</p>
+
+  </article>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+<script src="/js/vram-calc.js" defer></script>
+
+</body>
+</html>

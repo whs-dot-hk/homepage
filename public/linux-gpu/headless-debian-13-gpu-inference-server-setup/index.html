@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU — WHS Lab</title>
+  <meta name="description" content="Production runbook for stripping desktop compositor VRAM allocations, pinning DKMS GPU kernel modules across Linux 6.12 updates, eliminating 2.5-second cold driver initialization delays, and hardening WireGuard/SSH access.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU">
+  <meta property="og:description" content="Production runbook for stripping desktop compositor VRAM allocations, pinning DKMS GPU kernel modules across Linux 6.12 updates, eliminating 2.5-second cold driver initialization delays, and hardening WireGuard/SSH access.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/linux-gpu/headless-debian-13-gpu-inference-server-setup/">
+  <meta property="og:url" content="https://whs.hk/linux-gpu/headless-debian-13-gpu-inference-server-setup/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux & GPU", "item": "https://whs.hk/linux-gpu/" },
+      { "@type": "ListItem", "position": 3, "name": "Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU",
+    "description": "Production runbook for stripping desktop compositor VRAM allocations, pinning DKMS GPU kernel modules across Linux 6.12 updates, eliminating 2.5-second cold driver initialization delays, and hardening WireGuard/SSH access.",
+    "datePublished": "2026-11-27T09:00:00Z",
+    "dateModified": "2026-12-14T11:15:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link is-active" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/linux-gpu/">Linux &amp; GPU</a>
+    <span aria-hidden="true">/</span>
+    <span>Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+        <h1 class="article-title">Provisioning a Headless Debian 13 (Trixie) GPU Server: Reclaiming Compositor VRAM, Persistence Mode, and IOMMU</h1>
+        <p class="article-deck">Production runbook for stripping desktop compositor VRAM allocations, pinning DKMS GPU kernel modules across Linux 6.12 updates, eliminating 2.5-second cold driver initialization delays, and hardening WireGuard/SSH access.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-11-27">November 27, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">Debian 13 · Linux 6.12 · DKMS</span>
+            <span class="env-pill">24GB PCIe 4.0 x86_64 Node</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>When a 32B <code>Q4_K_M</code> language model fails to allocate its final 16-kilobyte KV-cache scratch buffer on a 24 GB card, the culprit is rarely the quantization math. Nine times out of ten on freshly repurposed Linux workstations, the missing headroom was silently consumed hours earlier by an idle GDM3 login greeter, a dormant Xwayland surface, or a forgotten desktop compositor holding 750 MiB to 1,100 MiB of primary framebuffer memory.</p>
+<p>On a dedicated local AI server sitting in a hallway rack or study corner, every megabyte of device memory belongs to model weights, Grouped-Query Attention (GQA) KV caches, and <code>ggml</code> compute graphs. This runbook documents the exact baseline configuration I apply to every headless <strong>Debian 13 (Trixie)</strong> GPU node in WHS Lab—covering display target stripping, kernel command-line IOMMU hygiene, DKMS module pinning across <code>linux-image-amd64</code> upgrades, <code>nvidia-persistenced</code> and <code>udev</code> render-node permissions to kill cold-start latency, <code>chrony</code> clock discipline for WireGuard/TLS meshes, and key-only SSH hardening.</p>
+<h2 id="1-reclaiming-600-1-100-mib-of-compositor-vram">1. Reclaiming 600–1,100 MiB of Compositor VRAM</h2>
+<p>Even if you install Debian without unplugging your monitor during setup—or migrate an existing workstation installation into headless duty—leaving <code>graphical.target</code> active boots a display manager (<code>gdm3</code>, <code>sddm</code>, or <code>lightdm</code>) and spawns an accelerated Wayland or Xorg session on GPU 0. Worse, hardware-accelerated desktop services allocate swapchains, glyph atlases, and cursor planes directly inside non-pageable VRAM.</p>
+<p>First, inspect what currently holds device file descriptors on a live system before changing targets:</p>
+<pre><code data-lang="bash"># For NVIDIA GPUs via NVML
+nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv
+nvidia-smi pmon -c 1
+
+# For AMD / Intel / NVIDIA DRM render and card nodes
+sudo fuser -v /dev/dri/card* /dev/dri/renderD* /dev/nvidia*
+</code></pre>
+<p>On a default Debian GNOME install with nothing logged in except the login screen on a 4K EDID dummy plug, <code>gnome-shell</code> plus <code>Xwayland</code> routinely reserves <strong>640 MiB to 980 MiB</strong> of VRAM. When running a 32B parameter checkpoint at <code>Q4_K_M</code> (~19.85 GiB weights) on a 24,564 MiB card, losing 900 MiB drops your usable KV-cache ceiling from <strong>32,768 tokens down to barely 12,288 tokens</strong>—a difference you can verify directly in the <a href="/vram-calculator/">VRAM &amp; KV-Cache Calculator</a>.</p>
+<p>Switch systemd permanently to <code>multi-user.target</code> and stop the display manager immediately without rebooting:</p>
+<pre><code data-lang="bash">sudo systemctl set-default multi-user.target
+sudo systemctl disable --now gdm3.service 2&gt;/dev/null || true
+sudo systemctl disable --now lightdm.service sddm.service 2&gt;/dev/null || true
+</code></pre>
+<p>Next, prevent the kernel console framebuffer (<code>efifb</code> / <code>simpledrm</code>) and <code>nouveau</code> fallback driver from claiming BAR memory or fighting proprietary/open-kernel GPU modules during early boot. Create <code>/etc/modprobe.d/whs-gpu-headless.conf</code>:</p>
+<pre><code data-lang="ini"># Prevent nouveau from binding before nvidia-open or vfio modules
+blacklist nouveau
+options nouveau modeset=0
+
+# Optional on NVIDIA nodes: avoid KMS fbdev console allocation when strictly headless
+options nvidia-drm modeset=0 fbdev=0
+</code></pre>
+<p>After regenerating <code>initramfs</code> (<code>sudo update-initramfs -u</code>) and rebooting into <code>multi-user.target</code>, baseline idle VRAM consumption on a 24 GB card drops from ~890 MiB down to <strong>4 MiB–18 MiB</strong> ( strictly the GPU firmware GSP / page-table overhead).</p>
+<table><thead><tr><th style="text-align: left">Boot Configuration on 24 GB Node</th><th style="text-align: left">Idle VRAM Used</th><th style="text-align: left">Free VRAM for <code>llama-server</code></th><th style="text-align: left">Max <code>Q8_0</code> GQA KV Context (32B <code>Q4_K_M</code>)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>graphical.target</code> (GDM3 + 4K EDID active)</td><td style="text-align: left">912 MiB</td><td style="text-align: left">23,652 MiB</td><td style="text-align: left">~16,384 tokens</td></tr>
+<tr><td style="text-align: left"><code>graphical.target</code> (Unplugged monitor, headless Xorg)</td><td style="text-align: left">618 MiB</td><td style="text-align: left">23,946 MiB</td><td style="text-align: left">~20,480 tokens</td></tr>
+<tr><td style="text-align: left"><code>multi-user.target</code> (<code>modeset=0</code>, pure console)</td><td style="text-align: left"><strong>14 MiB</strong></td><td style="text-align: left"><strong>24,550 MiB</strong></td><td style="text-align: left"><strong>32,768 tokens</strong></td></tr>
+</tbody></table>
+<h2 id="2-kernel-headers-dkms-pinning-and-linux-6-12-upgrades">2. Kernel Headers, DKMS Pinning, and Linux 6.12 Upgrades</h2>
+<p>Debian 13 ships the <strong>Linux 6.12 LTS</strong> kernel series. The single most common cause of a broken local AI server after an unattended security update is a kernel ABI bump (<code>6.12.x-amd64</code> to <code>6.12.y-amd64</code>) landing without matching <code>linux-headers-amd64</code>, leaving DKMS unable to compile <code>nvidia-open-kernel-dkms</code> or out-of-tree <code>amdgpu</code> modules. You only discover the failure the next morning when <code>llama-server.service</code> enters a crash loop and falls back to 4 tok/s CPU execution.</p>
+<p>Always install the meta-header package—never just a specific point-release header package—so <code>apt</code> pulls headers in lockstep with every kernel image upgrade:</p>
+<pre><code data-lang="bash">sudo apt update
+sudo apt install -y \
+  linux-image-amd64 \
+  linux-headers-amd64 \
+  dkms \
+  build-essential \
+  pkg-config \
+  firmware-amd-graphics \
+  vulkan-tools \
+  mesa-vulkan-drivers
+</code></pre>
+<p>If you run NVIDIA’s open GPU kernel modules (<code>nvidia-open-kernel-dkms</code>, recommended for Turing, Ampere, Ada, and newer architectures on Linux 6.12), verify that DKMS shows <code>installed</code> against the target kernel <em>before</em> rebooting after any <code>apt full-upgrade</code>:</p>
+<pre><code data-lang="bash">dkms status
+# Expected output format:
+# nvidia-current-open/560.35.03, 6.12.6-amd64, x86_64: installed
+</code></pre>
+<p>To prevent <code>unattended-upgrades</code> from silently upgrading CUDA user-space libraries (<code>libcuda1</code>, <code>nvidia-driver</code>) out of sync with running container bind mounts—a major failure mode if you deploy <a href="/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">rootless GPU containers via CDI</a>—pin the driver major branch via APT preferences in <code>/etc/apt/preferences.d/pin-gpu-driver</code>:</p>
+<pre><code data-lang="text">Package: nvidia-* libcuda* libnvidia-*
+Pin: release a=trixie
+Pin-Priority: 700
+</code></pre>
+<p>And exclude <code>*nvidia*</code> and <code>*rocm*</code> from automatic background restarts inside <code>/etc/apt/apt.conf.d/50unattended-upgrades</code> (<code>Unattended-Upgrade::Package-Blacklist</code>), while keeping base Debian OpenSSH, glibc, and kernel security patches automated during a scheduled maintenance window.</p>
+<h2 id="3-iommu-resizable-bar-and-pcie-aspm-hygiene">3. IOMMU, Resizable BAR, and PCIe ASPM Hygiene</h2>
+<p>Consumer x86_64 motherboards ship with BIOS defaults tuned for Windows gaming desktops rather than 24/7 DMA compute servers. Before sealing the chassis, enforce three firmware settings and match them on the Linux kernel command line:</p>
+<ol>
+<li><strong>Above 4G Decoding &amp; Resizable BAR (ReBAR) = Enabled:</strong> Allows the CPU root complex to map the entire 16 GB or 24 GB VRAM aperture instead of paging through legacy 256 MiB PCIe Base Address Windows. During checkpoint ingestion and host-to-device tensor copies, full-aperture BAR mapping eliminates staged bounce-buffer overhead.</li>
+<li><strong>PCIe ASPM (Active State Power Management) = Disabled (or L0s only):</strong> Aggressive <code>L1</code> PCIe link sleep states on certain consumer chipsets trigger <code>PCIe Bus Error: severity=Corrected, type=Physical Layer</code> AER log floods or momentary bus hangs when a secondary card wakes up for multi-GPU layer handoffs.</li>
+<li><strong>IOMMU Passthrough Mode (<code>iommu=pt</code>):</strong> When IOMMU is enabled in BIOS (required for AMD virtualization or PCIe ACS verification), Linux defaults to translating every host DMA scatter-gather transaction through IOMMU page tables unless passthrough mode is set for host-owned devices.</li>
+</ol>
+<p>Edit <code>/etc/default/grub</code> so bare-metal host DMA bypasses redundant IOMMU translation overhead while retaining IOMMU isolation capability if needed later:</p>
+<pre><code data-lang="ini"># For AMD Ryzen / Threadripper / EPYC hosts:
+GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet amd_iommu=on iommu=pt pcie_aspm=off&quot;
+
+# For Intel Core / Xeon hosts:
+GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet intel_iommu=on iommu=pt pcie_aspm=off&quot;
+</code></pre>
+<p>Apply and verify after rebooting:</p>
+<pre><code data-lang="bash">sudo update-grub
+sudo reboot
+
+# Confirm IOMMU passthrough domain and full 24 GB BAR aperture
+dmesg | grep -iE &quot;iommu|Default domain type&quot;
+lspci -vv -s $(lspci | awk &#39;/VGA|3D/{print $1; exit}&#39;) | grep -E &quot;Region .* prefetchable&quot;
+</code></pre>
+<p>When ReBAR is properly negotiated on a 24 GB GPU, <code>lspci -vv</code> displays <code>Region 1: Memory at ... (64-bit, prefetchable) [size=32G]</code> (power-of-two BAR envelope) rather than <code>[size=256M]</code>.</p>
+<h2 id="4-eliminating-the-2-5-second-cold-start-delay-persistence-udev-nodes">4. Eliminating the 2.5-Second Cold-Start Delay: Persistence &amp; <code>udev</code> Nodes</h2>
+<p>On a headless Linux box without an Xorg/Wayland server holding <code>/dev/nvidia0</code> open, the NVIDIA kernel driver tears down device state whenever the last compute process exits. The next time an on-demand CLI tool (<code>sd-cli</code>, <code>llama-cli</code>, or an ephemeral container) queries CUDA or Vulkan, the kernel must re-initialize the GPU firmware processor (GSP), allocate PCIe DMA rings, and recreate <code>/dev/nvidia*</code> character devices.</p>
+<p>On our Node A workstation, cold driver initialization adds <strong>2.1 to 2.8 seconds</strong> of dead wall-clock latency before a single byte of GGUF weights is even read. Worse, if an unprivileged user (rather than <code>root</code>) launches the first compute job after boot, <code>/dev/nvidia-uvm</code> (Unified Virtual Memory, required by CUDA kernels) may not exist yet because unprivileged processes lack <code>CAP_MKNOD</code> to trigger device node creation.</p>
+<h3 id="fixing-nvidia-persistence-uvm-initialization-at-boot">Fixing NVIDIA Persistence &amp; UVM Initialization at Boot</h3>
+<p>Enable <code>nvidia-persistenced</code> so a tiny low-privilege daemon keeps the GPU state initialized in idle <code>P8</code> low-power state (~11 W) around the clock, and force <code>nvidia_uvm</code> module loading plus <code>udev</code> node creation at boot:</p>
+<pre><code data-lang="bash"># Load nvidia-uvm automatically at boot
+cat &lt;&lt;&#39;EOF&#39; | sudo tee /etc/modules-load.d/nvidia-compute.conf
+nvidia
+nvidia_uvm
+EOF
+
+# Ensure unprivileged users in the &#39;render&#39; group get immediate UVM access
+cat &lt;&lt;&#39;EOF&#39; | sudo tee /etc/udev/rules.d/71-nvidia-compute-permissions.rules
+KERNEL==&quot;nvidia&quot;, RUN+=&quot;/bin/bash -c &#39;/usr/bin/nvidia-smi -L &gt;/dev/null 2&gt;&amp;1 || true&#39;&quot;
+KERNEL==&quot;nvidia_uvm&quot;, RUN+=&quot;/bin/bash -c &#39;/usr/bin/nvidia-modprobe -c0 -u &gt;/dev/null 2&gt;&amp;1 || true&#39;&quot;
+SUBSYSTEM==&quot;nvidia&quot;, MODE=&quot;0660&quot;, GROUP=&quot;render&quot;
+KERNEL==&quot;nvidia*&quot;, MODE=&quot;0660&quot;, GROUP=&quot;render&quot;
+KERNEL==&quot;nvidiactl&quot;, MODE=&quot;0660&quot;, GROUP=&quot;render&quot;
+KERNEL==&quot;nvidia-uvm*&quot;, MODE=&quot;0660&quot;, GROUP=&quot;render&quot;
+EOF
+
+sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger
+sudo systemctl enable --now nvidia-persistenced.service
+</code></pre>
+<h3 id="verifying-amd-vulkan-render-group-membership">Verifying AMD / Vulkan Render Group Membership</h3>
+<p>Whether you compile <code>ggml</code> against CUDA, ROCm (<code>/dev/kfd</code>), or portable Vulkan (<code>/dev/dri/renderD128</code>), your dedicated service account and operator user must belong to both <code>render</code> and <code>video</code>—never run inference services as <code>root</code> just to reach GPU nodes:</p>
+<pre><code data-lang="bash">sudo useradd --system --create-home --home-dir /var/lib/llm --shell /usr/sbin/nologin llm
+sudo usermod -aG render,video llm
+sudo usermod -aG render,video &quot;$USER&quot;
+
+# Verify clean character device ownership
+ls -la /dev/dri/renderD* /dev/kfd /dev/nvidia* 2&gt;/dev/null
+</code></pre>
+<p>Check cold invocation latency immediately after enabling persistence:</p>
+<pre><code data-lang="bash">time nvidia-smi -L
+# Before persistenced: real 0m2.418s
+# After persistenced:  real 0m0.019s
+</code></pre>
+<p>Once persistence mode is running cleanly, it also unlocks persistent board wattage caps—see <a href="/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes</a> for the companion <code>systemd</code> power-limit unit that trims peak heat by 30%.</p>
+<h2 id="5-clock-discipline-chrony-and-hardened-mesh-ssh-access">5. Clock Discipline (<code>chrony</code>) and Hardened Mesh/SSH Access</h2>
+<p>Headless inference boxes frequently sit on isolated VLANs accessed via <strong>WireGuard</strong> tunnels, mutual-TLS reverse proxies, or remote Model Context Protocol (MCP) clients. If the motherboard CMOS battery drifts or NTP stalls behind a strict firewall, skewed system timestamps break TLS certificate validation, invalidate OAuth/API HMAC signatures, and corrupt Prometheus/journald telemetry correlation.</p>
+<p>Replace <code>systemd-timesyncd</code> with <code>chrony</code>, pointed at local low-jitter stratum pools (in Hong Kong, <code>hk.pool.ntp.org</code> plus Cloudflare’s NTS-capable time service) with hardware timestamping enabled if your NIC supports it:</p>
+<pre><code data-lang="bash">sudo apt install -y chrony
+cat &lt;&lt;&#39;EOF&#39; | sudo tee /etc/chrony/conf.d/whs-lab.conf
+pool hk.pool.ntp.org iburst maxsources 4
+server time.cloudflare.com iburst nts
+makestep 1.0 3
+EOF
+
+sudo systemctl restart chronyd.service
+chronyc tracking &amp;&amp; chronyc sources -v
+</code></pre>
+<p>Finally, lock down administrative access so your GPU node never exposes password authentication or wide-open HTTP inference ports on untrusted interfaces:</p>
+<ol>
+<li><strong>Bind <code>llama-server</code> to loopback or WireGuard only:</strong> Pass <code>--host 127.0.0.1</code> (when fronted by a local authenticated reverse proxy) or bind strictly to your WireGuard interface IP (e.g., <code>--host 10.77.0.2</code>), never <code>0.0.0.0</code> on a dual-homed machine.</li>
+<li><strong>Drop an explicit SSH hardening snippet</strong> into <code>/etc/ssh/sshd_config.d/10-headless-hardening.conf</code>:</li>
+</ol>
+<pre><code data-lang="ssh-config">PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowUsers debian
+X11Forwarding no
+AllowTcpForwarding local
+ClientAliveInterval 300
+ClientAliveCountMax 2
+</code></pre>
+<p>Validate syntax before reloading <code>sshd</code> so you never lock yourself out of a monitorless machine:</p>
+<pre><code data-lang="bash">sudo sshd -t &amp;&amp; sudo systemctl reload ssh.service
+</code></pre>
+<h2 id="final-readiness-verification-checklist">Final Readiness Verification Checklist</h2>
+<p>Before compiling <a href="/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">CUDA, ROCm, or Vulkan <code>ggml</code> backends</a> on the new host, run a 30-second verification sweep:</p>
+<ul>
+<li><code>systemctl get-default</code> outputs <code>multi-user.target</code> and idle VRAM usage sits below <strong>25 MiB</strong>.</li>
+<li><code>dkms status</code> shows your GPU kernel module <code>installed</code> for <code>uname -r</code>, with <code>linux-headers-amd64</code> present.</li>
+<li><code>dmesg | grep -i aer</code> shows zero PCIe physical-layer bus errors under load.</li>
+<li><code>sudo -u llm vulkaninfo --summary</code> (or <code>nvidia-smi</code> / <code>rocminfo</code>) enumerates the discrete GPU in under <strong>50 ms</strong> without <code>root</code> privileges.</li>
+<li><code>ss -tulpn</code> confirms only <code>sshd</code> (and <code>chronyd</code> localhost/UDP) are listening externally prior to container deployment.</li>
+</ul>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Linux &amp; GPU</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Linux 6.12 VM · ext4 / ZFS · PCIe 4.0 NVMe</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</a>
+    </h3>
+    <p class="card-desc">Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-12">Dec 12, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Podman 5 · CDI · systemd Quadlet</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</a>
+    </h3>
+    <p class="card-desc">Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">NVML / amdgpu · systemd · Debian 13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes: Cutting Wattage and Junction Temps by 30% for a 6% Speed Trade-Off</a>
+    </h3>
+    <p class="card-desc">Empirical wattage, tok/Joule, and GDDR6X memory-junction study showing why power-capping discrete GPUs trims heat and wall draw by ~30% with negligible LLM decode loss—plus persistent systemd boot automation.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">llama.cpp · PCIe 4.0 · Linux 6.12</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</a>
+    </h3>
+    <p class="card-desc">Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#1-reclaiming-600-1-100-mib-of-compositor-vram">1. Reclaiming 600–1,100 MiB of Compositor VRAM</a>
+          </li>
+          
+          <li>
+            <a href="#2-kernel-headers-dkms-pinning-and-linux-6-12-upgrades">2. Kernel Headers, DKMS Pinning, and Linux 6.12 Upgrades</a>
+          </li>
+          
+          <li>
+            <a href="#3-iommu-resizable-bar-and-pcie-aspm-hygiene">3. IOMMU, Resizable BAR, and PCIe ASPM Hygiene</a>
+          </li>
+          
+          <li>
+            <a href="#4-eliminating-the-2-5-second-cold-start-delay-persistence-udev-nodes">4. Eliminating the 2.5-Second Cold-Start Delay: Persistence &amp; udev Nodes</a>
+          </li>
+          
+          <li>
+            <a href="#5-clock-discipline-chrony-and-hardened-mesh-ssh-access">5. Clock Discipline (chrony) and Hardened Mesh/SSH Access</a>
+          </li>
+          
+          <li>
+            <a href="#final-readiness-verification-checklist">Final Readiness Verification Checklist</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} Engineering Guides — {{ config.title }}{% endblock %}
+{% block description %}{{ section.description }}{% endblock %}
+{% block og_title %}{{ section.title }} — {{ config.title }}{% endblock %}
+{% block og_description %}{{ section.description }}{% endblock %}
+
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ section.title | json_encode | safe }},
+  "description": {{ section.description | json_encode | safe }},
+  "url": "{{ section.permalink | safe }}",
+  "author": {
+    "@type": "Person",
+    "name": {{ config.extra.author_name | json_encode | safe }},
+    "url": "{{ config.extra.site_url }}/about/"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<header class="category-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ section.title }}</span>
+    </nav>
+    {% if section.extra.eyebrow %}
+    <p class="eyebrow">{{ section.extra.eyebrow }}</p>
+    {% endif %}
+    <h1 class="hero-title">{{ section.title }}</h1>
+    <p class="hero-deck">{{ section.description }}</p>
+    {% if section.content %}
+    <div class="prose category-intro">
+      {{ section.content | safe }}
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<section class="container" style="padding:2.25rem 0 3rem;" aria-label="{{ section.title }} articles">
+  <div class="cards-grid cards-grid-3">
+    {% for page in section.pages %}
+      {% include "partials/article-card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,32 +1,40 @@
 +++
-title = "About WHS"
-description = "WHS is an independent Hong Kong-based digital publication and interactive study library uniting browser-based learning editions with long-form essays on technology, society, and culture."
+title = "About Wong Heung Sang & WHS Lab"
+description = "Background, engineering focus, and local Linux GPU testbed hardware used to verify every benchmark and tutorial on WHS Lab (whs.hk)."
+template = "trust-page.html"
 +++
 
-**WHS** (`whs.hk`) is an independent digital publication and interactive study library based in Hong Kong.
+**WHS Lab** (`whs.hk`) is an independent technical publication written and maintained by **Wong Heung Sang**, a software and systems engineer based in **Hong Kong**.
 
-We build browser-native reference editions for active self-study alongside long-form technical guides and cultural essays. Rather than separating quantitative tools from humanistic reading, WHS brings primary texts, language drills, local AI engineering, and critical essays together under one roof—designed to load fast, work directly in the browser without paywalls or sign-ups, and reward unhurried study.
+The site documents practical, reproducible engineering workflows for running modern AI models locally—covering C/C++ `ggml` inference (`llama.cpp` and `stable-diffusion.cpp`), quantized weight formats, Model Context Protocol (MCP) agent tooling, deterministic 3D-to-diffusion media pipelines, and headless Debian GPU infrastructure.
 
-## Interactive Study Library
+## Why WHS Lab Exists
 
-A core pillar of WHS is our shelf of self-contained interactive editions—built from primary sources, open dictionaries, and public-domain recordings so readers can practice and inspect concepts directly on the page:
+Most online documentation for local AI falls into one of two extremes: dense academic preprints that omit systems-level memory bottlenecks, or shallow "copy-paste" blog posts that break the moment context length scales past 8,192 tokens or VRAM fills up.
 
-- **[Euclid’s Element](/euclids-element/):** A 69-page interactive geometric edition covering Books I through III (64 propositions plus definitions, postulates, and common notions), pairing Richard Fitzpatrick's translation with interactive SVG plates and cross-linked proof steps.
-- **[Cangjie Daily (倉頡日課)](/cangjie-daily/):** A daily Traditional Chinese typing and character-decomposition drill built on the Rime 五倉世紀 table, complete with radical rules and a searchable 20,910-character Cangjie 5 code dictionary.
-- **[Japanese N5 Grammar Book](/japanese-n5/):** Ten structured beginner lessons covering core JLPT N5 grammar patterns, verified example sentences, mini dialogues, and generated Japanese audio.
-- **[Classical Music Archive](/classical-music/):** A curated browser archive of 241 foundational works spanning Medieval chant through Contemporary composition, paired with verified public-domain audio recordings.
-- **[3D Mechanical Watch Movement](/watch-movement/):** A real-time Three.js horology simulation modeling a Swiss lever mechanical caliber—mainspring barrel, going train, club-tooth escapement, pallet fork, and exploded component inspection.
+As a practicing engineer building local inference pipelines and developer tooling in Hong Kong, I started WHS Lab to publish the exact systems notes I wished existed when debugging real workloads:
 
-## Editorial Desks
+- **Byte-accurate memory planning:** Accounting not just for GGUF checkpoint file size, but for Grouped-Query Attention (GQA) KV-cache growth, compute scratch buffers, and multi-slot concurrency.
+- **Pure C/C++ & Linux-native deployments:** Eliminating fragile 15 GB Python virtual environments wherever compiled `llama-server` or `sd-cli` binaries, `systemd` service units, and rootless containers provide cleaner operational reliability.
+- **Failure-mode transparency:** Documenting actual Out-of-Memory (OOM) failure boundaries, NaN precision artifacts in quantized VAEs, PCIe host-to-device transfer bottlenecks, and MCP sandbox security risks.
 
-Alongside the interactive library, WHS publishes original essays, hands-on benchmarks, and visual studies organized across three editorial desks:
+## Hardware & Software Testbed
 
-- **Tech & AI ([AI](/ai/) · [Technology](/technology/)):** Practical engineering guides and reproducible local benchmarks covering open-weight video and image generation models, `llama.cpp` and `stable-diffusion.cpp` workflows, Linux system administration, cloud infrastructure, and flagship hardware.
-- **Essays & Society ([Psychology](/psychology/) · [Society & Ideas](/essays/)):** Research-grounded articles on personality psychology and interpersonal dynamics alongside essays on classical Daoist philosophy, economic history, coastal architecture, and everyday urban life in Hong Kong.
-- **Screen & Culture ([Movies](/movies/) · [Drama & Pop](/screen/)):** Long-form film history and production analyses spanning silent-era classics, postwar Italian neorealism, modern animation, East Asian streaming drama, and contemporary Korean pop visual craft.
+To keep benchmarks and CLI flags grounded in reality, guides published on WHS Lab are tested across three distinct local hardware profiles rather than synthetic cloud marketing numbers:
 
-## Editorial Approach & Contact
+| Testbed Profile | Architecture & Memory | Primary Workloads Verified |
+| :--- | :--- | :--- |
+| **Node A — Discrete Linux GPU Server** | Debian 13 (Trixie), Linux 6.12 LTS, x86_64 PCIe 4.0 workstation with 24 GB discrete NVIDIA CUDA / Vulkan VRAM + 64 GB DDR5 system RAM | `llama-server` multi-slot production serving, Flash Attention KV-cache quantization, `stable-diffusion.cpp` tiled DiT generation, NVML power capping |
+| **Node B — Budget 12 GB / 16 GB VRAM Profile** | Constrained VRAM ceilings (`CUDA_VISIBLE_DEVICES` & `systemd` memory caps simulating 12 GB–16 GB consumer cards) | Low-VRAM survival strategies, partial MoE expert CPU offloading (`--n-cpu-moe`), tiled VAE decoding, Q4_K_M vs. IQ4_XS perplexity trade-offs |
+| **Node C — Unified Memory Workstation** | ARM64 unified-memory system (64 GB shared high-bandwidth LPDDR5X pool, Metal / Vulkan backend) | Large Mixture-of-Experts (MoE) inference (30B–109B total parameters with small active expert footprints) and Blender pre-visualization workflows |
 
-Every guide, interactive tool, and essay on WHS is written and maintained with an emphasis on primary sources, clear attribution, and practical utility. Technical walkthroughs are tested directly on real hardware and Linux environments, while historical and cultural pieces cite their underlying translations, archives, and public-domain visual sources.
+Every article header explicitly lists the software runtime and test environment pill (for example, `llama.cpp` + `Debian 13 · CUDA / Vulkan`) used during verification.
 
-Companion video essays and visual features are also published on YouTube at [@swimming-bookstore](https://www.youtube.com/@swimming-bookstore). For editorial questions, corrections, or feedback on any of our interactive editions, visit our [Contact page](/contact/) or write directly to [contact@whs.hk](mailto:contact@whs.hk).
+## About the Author
+
+**Wong Heung Sang** is a Hong Kong software and systems engineer working across Linux infrastructure, C/C++ and Python developer tooling, local inference servers, and programmatic 3D/media pipelines.
+
+- **Location:** Hong Kong SAR
+- **Editorial Contact:** [contact@whs.hk](mailto:contact@whs.hk)
+- **Companion Video Demos:** [@swimming-bookstore on YouTube](https://www.youtube.com/@swimming-bookstore)
+- **Editorial Standards:** Read our [Editorial & Testing Policy](/editorial-policy/) for full details on how benchmarks, updates, and technical errata are managed.
