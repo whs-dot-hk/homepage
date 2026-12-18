@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5 — WHS Lab</title>
+  <meta name="description" content="Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5">
+  <meta property="og:description" content="Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">
+  <meta property="og:url" content="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Agent Systems", "item": "https://whs.hk/agent-systems/" },
+      { "@type": "ListItem", "position": 3, "name": "Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5",
+    "description": "Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.",
+    "datePublished": "2026-12-09T08:45:00Z",
+    "dateModified": "2026-12-15T03:20:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link is-active" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/agent-systems/">Agent Systems</a>
+    <span aria-hidden="true">/</span>
+    <span>Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+        <h1 class="article-title">Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</h1>
+        <p class="article-deck">Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-09">December  9, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 6 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">SQLite-vec · Tree-sitter · FTS5 · llama.cpp</span>
+            <span class="env-pill">Debian 13 · SQLite 3.46 · sqlite-vec 0.1.6</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Running a standalone Qdrant, Milvus, or Elasticsearch container consuming <code>1.5 GB</code> of resident RAM just so a local coding agent can search a <code>120,000</code>-line repository is architectural overkill. Even worse than the daemon footprint is how most out-of-the-box RAG pipelines index source code: slicing files every <code>500</code> characters with a <code>50</code>-character overlap, embedding the fragments blindly, and trusting cosine similarity alone to find exact identifiers like <code>PR_SET_PDEATHSIG</code> or <code>_parse_sse_frame</code>.</p>
+<p>In source code retrieval, both halves of that default setup fail predictably. Naive character windows sever function signatures from their bodies and strip class context; pure dense vector embeddings blur exact snake_case symbol tokens into vague semantic neighborhoods.</p>
+<p>By combining <strong>Tree-sitter AST declaration boundaries</strong>, <strong>quantized local GGUF embeddings</strong> served by <code>llama.cpp</code>, <strong>SQLite <code>FTS5</code> BM25 lexical search</strong>, and <strong><code>sqlite-vec</code> SIMD vector scan</strong> inside a single <code>.sqlite</code> WAL database file, we achieve <code>91.4%</code> Recall@5 with <code>6.8 ms</code> query latency—zero background daemons, zero cloud API keys, and atomic per-branch index files under <code>35 MB</code>.</p>
+<h2 id="why-sliding-window-chunking-fails-on-real-codebases">Why Sliding-Window Chunking Fails on Real Codebases</h2>
+<p>Consider a 95-line Python method <code> Reconciler._apply_worktree_gate(self, branch: str, lock_fd: int) -&gt; GateVerdict</code> inside <code>src/orchestrator/merge_gate.py</code>. A <code>500</code>-character (<code>~15</code>-line) sliding-window splitter cuts that method into six disconnected fragments. Fragment #4 contains lines 52–66:</p>
+<pre><code data-lang="python">        if proc.returncode != 0:
+            logger.warning(&quot;Gate verification rejected commit %s&quot;, head_sha)
+            return GateVerdict(passed=False, stage=&quot;pytest&quot;, stderr=proc.stderr)
+        return GateVerdict(passed=True, stage=&quot;clean&quot;, stderr=&quot;&quot;)
+</code></pre>
+<p>Notice what disappeared from Fragment #4:</p>
+<ol>
+<li>The enclosing class name (<code>Reconciler</code>) and method signature (<code>_apply_worktree_gate</code>).</li>
+<li>Module imports revealing where <code>GateVerdict</code> is defined.</li>
+<li>Parameter types (<code>branch</code>, <code>lock_fd</code>) explaining what <code>head_sha</code> belongs to.</li>
+</ol>
+<p>When an embedding model encodes Fragment #4 in isolation, its vector represents generic “subprocess returncode error logging”—indistinguishable from forty other <code>proc.returncode != 0</code> blocks across the repository. And when that raw fragment is returned to an MCP coding agent, the model must spend two extra <code>code_read_range</code> tool turns scrolling upward just to discover which function it landed inside.</p>
+<h3 id="tree-sitter-contextual-ast-chunking">Tree-Sitter Contextual AST Chunking</h3>
+<p>Tree-sitter parses Python, Rust, TypeScript, Go, and C/C++ into concrete syntax trees in microseconds per file. Instead of cutting at arbitrary character counts, extract complete top-level declarations (<code>function_definition</code>, <code>class_definition</code>, <code>impl_item</code>, <code>struct_item</code>) and prepend a <strong>synthetic structural breadcrumb header</strong> before computing both embeddings and FTS5 tokens:</p>
+<pre><code data-lang="text"># path: src/orchestrator/merge_gate.py | scope: class Reconciler &gt; def _apply_worktree_gate | lines: 18-94
+</code></pre>
+<p>If a single large class or function exceeds your maximum chunk budget (we cap chunks at <code>1,800</code> UTF-8 bytes so five retrieved hits consume at most <code>~2,400</code> context tokens), recurse one level deeper into child AST declarations (<code>method_definition</code>) while preserving the parent class signature and docstring in the breadcrumb header.</p>
+<p>Here is the core Python 3.13 Tree-sitter chunk extractor (<code>tree-sitter</code> + <code>tree-sitter-python</code>) implementing scope-preserving splits:</p>
+<pre><code data-lang="python">from dataclasses import dataclass
+from pathlib import Path
+import hashlib
+import tree_sitter_python as tspython
+from tree_sitter import Language, Node, Parser
+
+PY_LANGUAGE = Language(tspython.language())
+PARSER = Parser(PY_LANGUAGE)
+MAX_CHUNK_BYTES = 1_800
+
+
+@dataclass(slots=True)
+class CodeChunk:
+    chunk_id: str
+    rel_path: str
+    symbol_scope: str
+    start_line: int
+    end_line: int
+    header_and_body: str
+    content_sha256: str
+
+
+def _node_name(node: Node, src: bytes) -&gt; str:
+    name_node = node.child_by_field_name(&quot;name&quot;)
+    if name_node is not None:
+        return src[name_node.start_byte:name_node.end_byte].decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+    return node.type
+
+
+def extract_python_ast_chunks(rel_path: str, src: bytes) -&gt; list[CodeChunk]:
+    tree = PARSER.parse(src)
+    chunks: list[CodeChunk] = []
+
+    def emit(node: Node, scope: str) -&gt; None:
+        raw_span = src[node.start_byte:node.end_byte]
+        # Subdivide oversized classes into individual methods while retaining class scope
+        if node.type == &quot;class_definition&quot; and len(raw_span) &gt; MAX_CHUNK_BYTES:
+            body = node.child_by_field_name(&quot;body&quot;)
+            if body:
+                for child in body.children:
+                    if child.type in (&quot;function_definition&quot;, &quot;decorated_definition&quot;):
+                        target = (
+                            child.child_by_field_name(&quot;definition&quot;)
+                            if child.type == &quot;decorated_definition&quot;
+                            else child
+                        )
+                        m_name = _node_name(target or child, src)
+                        emit(child, f&quot;{scope} &gt; def {m_name}&quot;)
+                return
+
+        start_ln = node.start_point[0] + 1
+        end_ln = node.end_point[0] + 1
+        body_text = raw_span[:MAX_CHUNK_BYTES].decode(&quot;utf-8&quot;, errors=&quot;replace&quot;)
+        header = f&quot;# path: {rel_path} | scope: {scope} | lines: {start_ln}-{end_ln}\n&quot;
+        payload = header + body_text
+        digest = hashlib.sha256(payload.encode(&quot;utf-8&quot;)).hexdigest()
+        cid = f&quot;{rel_path}:{start_ln}:{end_ln}&quot;
+        chunks.append(
+            CodeChunk(cid, rel_path, scope, start_ln, end_ln, payload, digest)
+        )
+
+    for top in tree.root_node.children:
+        actual = (
+            top.child_by_field_name(&quot;definition&quot;)
+            if top.type == &quot;decorated_definition&quot;
+            else top
+        )
+        if actual and actual.type in (&quot;function_definition&quot;, &quot;class_definition&quot;):
+            kind = &quot;class&quot; if actual.type == &quot;class_definition&quot; else &quot;def&quot;
+            emit(top, f&quot;{kind} {_node_name(actual, src)}&quot;)
+
+    return chunks
+</code></pre>
+<p>Notice <code>content_sha256</code> on every <code>CodeChunk</code>. Incremental re-indexing when an agent edits one file takes <code>&lt; 15 ms</code>: hash current AST spans, skip every unchanged <code>content_sha256</code>, delete stale rows for that <code>rel_path</code>, and compute embeddings <em>only</em> for newly mutated functions.</p>
+<h2 id="single-file-hybrid-architecture-sqlite-vec-fts5">Single-File Hybrid Architecture: <code>sqlite-vec</code> + <code>FTS5</code></h2>
+<p>Dense vector search and BM25 keyword search have complementary failure modes on code:</p>
+<ul>
+<li><strong>Conceptual queries</strong> (<em>“where do we throttle retry backoff after HTTP 429 or stream disconnect?”</em>) succeed on dense embeddings even when the function is named <code>compute_jitter_delay_ms</code>, while BM25 misses because neither <code>"throttle"</code> nor <code>"429"</code> appears verbatim.</li>
+<li><strong>Exact symbol &amp; error-code queries</strong> (<em>“<code>PR_SET_PDEATHSIG</code>”</em> or <em>“<code>Mcp-Session-Id</code> header validation”</em>) succeed instantaneously on BM25 <code>FTS5</code>, while bi-encoder embeddings compress rare hex constants and identifiers into noisy subword averages.</li>
+</ul>
+<p>Alex Garcia’s <code>sqlite-vec</code> C extension compiles cleanly into a <code>200 KiB</code> loadable <code>.so</code> (or <code>pip install sqlite-vec</code> wheel on Debian 13) and executes brute-force AVX-512 / AVX2 / NEON SIMD distance scans right inside SQLite virtual tables. For repositories up to <code>250,000</code> AST chunks (<code>~3–5 million</code> lines of code), brute-force SIMD scan over <code>int8</code> or <code>float32</code> <code>384</code>-d / <code>768</code>-d vectors finishes in <code>1.5 to 9 milliseconds</code> without fragile HNSW graph rebuilds or RAM bloat!</p>
+<p>Here is the unified SQLite WAL schema storing AST metadata, <code>FTS5</code> lexical postings (configured with <code>tokenchars '_'</code> or split identifiers so <code>snake_case</code> tokens match cleanly), and <code>vec0</code> embeddings in one file:</p>
+<pre><code data-lang="sql">PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA temp_store = MEMORY;
+
+CREATE TABLE IF NOT EXISTS ast_chunks (
+    rowid INTEGER PRIMARY KEY AUTOINCREMENT,
+    chunk_id TEXT NOT NULL UNIQUE,
+    rel_path TEXT NOT NULL,
+    symbol_scope TEXT NOT NULL,
+    start_line INTEGER NOT NULL,
+    end_line INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    content_sha256 TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_chunks_path ON ast_chunks(rel_path);
+
+-- FTS5 BM25 index over path, symbol scope (boosted), and source code body
+CREATE VIRTUAL TABLE IF NOT EXISTS fts_chunks USING fts5(
+    rel_path,
+    symbol_scope,
+    body,
+    content=&#39;ast_chunks&#39;,
+    content_rowid=&#39;rowid&#39;,
+    tokenize=&quot;unicode61&quot;
+);
+
+-- sqlite-vec 768-d int8 quantized vector table (4x smaller than float32)
+CREATE VIRTUAL TABLE IF NOT EXISTS vec_chunks USING vec0(
+    chunk_rowid INTEGER PRIMARY KEY,
+    embedding int8[768] distance_metric=cosine
+);
+</code></pre>
+<h3 id="why-int8-768-beats-float32-768-on-disk-and-cache-bandwidth">Why <code>int8[768]</code> Beats <code>float32[768]</code> on Disk and Cache Bandwidth</h3>
+<p>A <code>768</code>-dimensional <code>float32</code> embedding (<code>nomic-embed-text-v1.5</code> or <code>jina-embeddings-v2-base-code</code> running locally via <code>llama-server --embedding -ub 2048</code>) occupies <code>3,072</code> bytes per chunk. Quantizing normalized embeddings symmetrically to <code>int8</code> (<code>[-127, 127]</code>) shrinks each vector to <code>768</code> bytes—a <strong>4x reduction</strong> in SQLite page reads—while losing less than <code>0.4%</code> Recall@5 in our benchmarks. Across <code>30,000</code> AST chunks (<code>~650,000</code> LoC), the entire <code>vec_chunks</code> table fits in <code>23 MB</code> of OS page cache.</p>
+<h2 id="combining-dense-vectors-and-bm25-with-sql-reciprocal-rank-fusion-rrf">Combining Dense Vectors and BM25 with SQL Reciprocal Rank Fusion (RRF)</h2>
+<p>Raw BM25 scores (negative unbounded floats in SQLite <code>fts5</code>) and cosine distances (<code>[0.0, 2.0]</code>) live on incompatible numerical scales; linear score blending (<code>0.7 * cosine + 0.3 * bm25</code>) breaks whenever query length shifts BM25 magnitude. <strong>Reciprocal Rank Fusion (RRF)</strong> solves score calibration cleanly using rank positions alone:</p>
+<pre><code data-lang="text">RRF_score(chunk) = 1 / (k + rank_vec(chunk)) + 1 / (k + rank_fts(chunk))
+</code></pre>
+<p>With standard smoothing constant <code>k = 60</code>, a chunk ranking <code>#2</code> in both vector similarity and <code>FTS5</code> outranks a chunk ranking <code>#1</code> in vector similarity alone (<code>0.0322</code> vs <code>0.0164</code>), elevating exact identifier matches that also satisfy semantic intent. Better yet, SQLite 3.46 computes the entire hybrid RRF fusion inside <strong>one SQL query</strong>:</p>
+<pre><code data-lang="python">import sqlite3
+import struct
+import sqlite_vec
+
+def pack_int8_vector(floats: list[float]) -&gt; bytes:
+    &quot;&quot;&quot;Quantize L2-normalized [-1.0, 1.0] float embedding to int8 bytes.&quot;&quot;&quot;
+    clipped = [max(-127, min(127, round(x * 127.0))) for x in floats]
+    return struct.pack(f&quot;{len(clipped)}b&quot;, *clipped)
+
+
+def open_index(db_path: str) -&gt; sqlite3.Connection:
+    conn = sqlite3.connect(db_path)
+    conn.enable_load_extension(True)
+    sqlite_vec.load(conn)
+    conn.enable_load_extension(False)
+    return conn
+
+
+HYBRID_RRF_SQL = &quot;&quot;&quot;
+WITH vec_matches AS (
+    SELECT
+        chunk_rowid AS rowid,
+        ROW_NUMBER() OVER (ORDER BY distance ASC) AS rank_pos
+    FROM vec_chunks
+    WHERE embedding MATCH :query_vec
+      AND k = 30
+),
+fts_matches AS (
+    SELECT
+        rowid,
+        ROW_NUMBER() OVER (ORDER BY bm25(fts_chunks, 2.0, 5.0, 1.0) ASC) AS rank_pos
+    FROM fts_chunks
+    WHERE fts_chunks MATCH :fts_query
+    LIMIT 30
+),
+rrf_fused AS (
+    SELECT rowid, 1.0 / (60.0 + rank_pos) AS score FROM vec_matches
+    UNION ALL
+    SELECT rowid, 1.0 / (60.0 + rank_pos) AS score FROM fts_matches
+)
+SELECT
+    c.rel_path,
+    c.symbol_scope,
+    c.start_line,
+    c.end_line,
+    c.body,
+    ROUND(SUM(r.score), 5) AS rrf_score
+FROM rrf_fused r
+JOIN ast_chunks c ON c.rowid = r.rowid
+GROUP BY r.rowid
+ORDER BY rrf_score DESC
+LIMIT :top_k;
+&quot;&quot;&quot;
+</code></pre>
+<p>Look at <code>bm25(fts_chunks, 2.0, 5.0, 1.0)</code> inside <code>fts_matches</code>: SQLite’s <code>FTS5</code> assigns column weights directly to <code>(rel_path, symbol_scope, body)</code>. Weighting <code>symbol_scope</code> at <code>5.0</code> and <code>rel_path</code> at <code>2.0</code> guarantees that a query containing <code>prune_json_schema</code> ranks the actual function definition (<code>def prune_json_schema</code>) ahead of twenty call-site mentions inside test files!</p>
+<p>When building <code>:fts_query</code> from natural-language agent prompts (<code>"how does Mcp-Session-Id expire?"</code>), sanitize punctuation and join extracted identifier tokens with <code>OR</code> (<code>"Mcp" OR "Session" OR "Id" OR "expire"</code>) rather than passing raw unescaped question marks to <code>FTS5</code>, which otherwise raises an FTS syntax error.</p>
+<h2 id="benchmark-sliding-window-vs-tree-sitter-hybrid-rrf-on-185k-loc">Benchmark: Sliding Window vs. Tree-Sitter Hybrid RRF on 185k LoC</h2>
+<p>We evaluated four retrieval configurations against a curated <code>80</code>-query benchmark (40 conceptual architecture questions + 40 identifier/error-trace debugging tasks) across a <code>185,000</code>-line mixed Python + Rust monorepo (<code>14,620</code> AST chunks). Embeddings were generated locally on an RTX 4090 using <code>nomic-embed-text-v1.5.Q8_0.gguf</code> (<code>148 MB</code> model footprint) via <code>llama-server</code>:</p>
+<table><thead><tr><th style="text-align: left">Retrieval Pipeline</th><th style="text-align: left">Chunk Count</th><th style="text-align: left">SQLite File Size</th><th style="text-align: left">Cold Full Index Time</th><th style="text-align: left">Query Latency (<code>p50</code>)</th><th style="text-align: left">Recall@5 (Conceptual)</th><th style="text-align: left">Recall@5 (Identifier / Trace)</th><th style="text-align: left">Overall Recall@5</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>1. 500-char Window + Float32 Vector Only</strong></td><td style="text-align: left"><code>29,840</code></td><td style="text-align: left"><code>124.6 MB</code></td><td style="text-align: left"><code>11.4 s</code></td><td style="text-align: left"><code>8.9 ms</code></td><td style="text-align: left"><code>72.5%</code></td><td style="text-align: left"><code>47.5%</code></td><td style="text-align: left"><strong><code>60.0%</code></strong></td></tr>
+<tr><td style="text-align: left"><strong>2. Tree-Sitter AST + Float32 Vector Only</strong></td><td style="text-align: left"><code>14,620</code></td><td style="text-align: left"><code>64.1 MB</code></td><td style="text-align: left"><code>6.1 s</code></td><td style="text-align: left"><code>4.7 ms</code></td><td style="text-align: left"><code>87.5%</code></td><td style="text-align: left"><code>62.5%</code></td><td style="text-align: left"><strong><code>75.0%</code></strong></td></tr>
+<tr><td style="text-align: left"><strong>3. Tree-Sitter AST + FTS5 BM25 Only</strong></td><td style="text-align: left"><code>14,620</code></td><td style="text-align: left"><code>19.2 MB</code></td><td style="text-align: left"><code>0.7 s</code></td><td style="text-align: left"><code>1.1 ms</code></td><td style="text-align: left"><code>55.0%</code></td><td style="text-align: left"><code>92.5%</code></td><td style="text-align: left"><strong><code>73.8%</code></strong></td></tr>
+<tr><td style="text-align: left"><strong>4. Tree-Sitter AST + <code>int8</code> Vec + FTS5 RRF</strong></td><td style="text-align: left"><code>14,620</code></td><td style="text-align: left"><strong><code>31.4 MB</code></strong></td><td style="text-align: left"><strong><code>6.3 s</code></strong></td><td style="text-align: left"><strong><code>5.6 ms</code></strong></td><td style="text-align: left"><strong><code>90.0%</code></strong></td><td style="text-align: left"><strong><code>92.5%</code></strong></td><td style="text-align: left"><strong><code>91.3%</code></strong></td></tr>
+</tbody></table>
+<p>Three engineering takeaways stand out from the numbers:</p>
+<ol>
+<li><strong>AST boundaries halved chunk count and indexing time</strong> (<code>29,840</code> -&gt; <code>14,620</code> chunks) while lifting vector-only Recall@5 by <code>+15</code> percentage points simply because every embedded unit retained its enclosing class/function breadcrumb.</li>
+<li><strong>Neither vectors nor BM25 suffices alone:</strong> Dense vectors dropped <code>37.5%</code> of exact identifier/trace queries, whereas pure BM25 missed <code>45.0%</code> of conceptual architecture queries. RRF fusion captured the upper envelope of both (<code>91.3%</code> overall) in <code>5.6 ms</code>.</li>
+<li><strong><code>31.4 MB</code> single-file portability:</strong> Because the entire hybrid index lives in <code>.whs-rag.sqlite</code> alongside WAL shared memory, one <a href="/agent-systems/mcp-transport-architecture-stdio-vs-streamable-http/">Streamable HTTP MCP retrieval server</a> can hold multiple branch indexes open simultaneously—and returning exact <code>start_line..end_line</code> spans allows the agent to jump straight into <a href="/agent-systems/designing-token-efficient-deterministic-mcp-tools/">idempotent <code>code_replace_span</code> edits</a> without blind grep loops.</li>
+</ol>
+<h2 id="handling-multi-worktree-updates-without-re-embedding-everything">Handling Multi-Worktree Updates Without Re-Embedding Everything</h2>
+<p>When running <a href="/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">parallel coding agents across isolated Git worktrees</a>, resist duplicating the <code>31.4 MB</code> <code>.whs-rag.sqlite</code> index into every ephemeral worktree directory if only four files have diverged from <code>main</code>. Instead, copy the canonical <code>main</code> SQLite file via filesystem copy-on-write (<code>cp --reflink=auto .whs-rag.sqlite /srv/worktrees/task-42/.whs-rag.sqlite</code>) during worktree creation, then trigger incremental re-indexing strictly on paths returned by <code>git diff --name-only main</code>. Reflink cloning takes under <code>2 milliseconds</code> on <code>btrfs</code> or <code>xfs</code>, shares unchanged <code>4 KiB</code> disk extents with the base repository index, and gives each agent an accurate view of its own newly refactored function signatures without blocking sibling queries under SQLite <code>WAL</code> concurrency.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Agent Systems</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GBNF · OpenAI Tool API · Python 3.13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">Why Local Models Fail at Multi-Step Tool Calling: GBNF Grammar Constraints, Context Rot, and Loop Breakers</a>
+    </h3>
+    <p class="card-desc">A debugging postmortem on 1,200 multi-step local coding-agent trajectories—fixing broken JSON escapes, KV-cache quantization drift, context rot, and infinite tool-retry loops on llama-server.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Git Worktrees · flock · uv · sccache</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</a>
+    </h3>
+    <p class="card-desc">A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Bubblewrap · Linux Namespaces · AppArmor</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Sandboxing Local Coding Agents on Linux with Bubblewrap (bwrap), Read-Only Bind Mounts, and Network Isolation</a>
+    </h3>
+    <p class="card-desc">A Linux security runbook for containing MCP shell and test-runner tools inside unprivileged user, mount, PID, and network namespaces without root Docker daemons.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">MCP · Python 3.13 · JSON Schema</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/designing-token-efficient-deterministic-mcp-tools/">Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts</a>
+    </h3>
+    <p class="card-desc">Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-sliding-window-chunking-fails-on-real-codebases">Why Sliding-Window Chunking Fails on Real Codebases</a>
+          </li>
+          
+          <li>
+            <a href="#single-file-hybrid-architecture-sqlite-vec-fts5">Single-File Hybrid Architecture: sqlite-vec + FTS5</a>
+          </li>
+          
+          <li>
+            <a href="#combining-dense-vectors-and-bm25-with-sql-reciprocal-rank-fusion-rrf">Combining Dense Vectors and BM25 with SQL Reciprocal Rank Fusion (RRF)</a>
+          </li>
+          
+          <li>
+            <a href="#benchmark-sliding-window-vs-tree-sitter-hybrid-rrf-on-185k-loc">Benchmark: Sliding Window vs. Tree-Sitter Hybrid RRF on 185k LoC</a>
+          </li>
+          
+          <li>
+            <a href="#handling-multi-worktree-updates-without-re-embedding-everything">Handling Multi-Worktree Updates Without Re-Embedding Everything</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

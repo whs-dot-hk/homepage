@@ -1,14 +1,12 @@
 base_url = "https://whs.hk"
-title = "WHS"
-description = "An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema."
-theme = "whs"
+title = "WHS Lab"
+description = "Practical systems engineering guides, memory benchmarks, and reproducible Linux workflows for local LLM inference, self-hosted generative media, and MCP coding agents."
 compile_sass = false
 generate_feeds = true
 feed_filenames = ["atom.xml"]
 build_search_index = false
 minify_html = false
 generate_sitemap = true
-taxonomies = [{ name = "collections", feed = false, render = false }]
 
 [markdown]
 smart_punctuation = true
@@ -18,77 +16,34 @@ external_links_no_referrer = true
 
 [extra]
 site_url = "https://whs.hk"
-# AdSense site verification. ads.txt at the site root is separate and required too.
-adsense_meta = '<meta name="google-adsense-account" content="ca-pub-7747712454888576">'
-# Auto ads loader. Google places the ads after the site is approved.
 adsense_client = "ca-pub-7747712454888576"
-
-[[extra.nav_groups]]
-title = "Interactive Learning"
-id = "interactive"
-items = [
-  { title = "Cangjie Daily", slug = "cangjie-daily", desc = "Daily Traditional Chinese decomposition drill & 20,910-char lookup" },
-  { title = "Japanese N5", slug = "japanese-n5", desc = "10 structured JLPT N5 grammar lessons with audio" },
-  { title = "Korean 50", slug = "korean", desc = "50 interactive Korean lessons from Hangul to TOPIK I with audio" },
-  { title = "Euclid’s Element", slug = "euclids-element", desc = "64 interactive geometric proofs across Books I–III" },
-  { title = "Classical Music", slug = "classical-music", desc = "241 essential classical works across 7 eras with audio" },
-  { title = "Watch Movement", slug = "watch-movement", desc = "Real-time 3D Swiss lever mechanical watch caliber" },
-  { title = "Mahjong Efficiency", slug = "mahjong-efficiency", desc = "Interactive tile-efficiency theory, shanten & ukeire lab, and drills" },
-  { title = "IMDb Top 250", slug = "imdb-top-250", desc = "250 highest-rated films with decade analytics & personal watchlist" },
-]
-
-[[extra.nav_groups]]
-title = "Tech & AI"
-id = "tech"
-items = [
-  { title = "AI", slug = "ai", desc = "Local LLMs, open-weight video/image models & inference benchmarks" },
-  { title = "Technology", slug = "technology", desc = "Cloud infrastructure, Linux systems & hardware reviews" },
-]
-
-[[extra.nav_groups]]
-title = "POCs"
-id = "pocs"
-items = [
-  { title = "NexusMCP Hub", slug = "agent-mesh", desc = "Unified MCP control plane for multi-agent memory profiles, skills & local AI media" },
-]
-
-[[extra.nav_groups]]
-title = "Essays & Society"
-id = "essays"
-items = [
-  { title = "Psychology", slug = "psychology", desc = "Personality science, psychometrics & interpersonal dynamics" },
-  { title = "Society & Ideas", slug = "essays", desc = "Classical philosophy, economic history & Hong Kong urban life" },
-]
-
-[[extra.nav_groups]]
-title = "Screen & Culture"
-id = "screen"
-items = [
-  { title = "Movies", slug = "movies", desc = "Classic cinema history, director craft & modern animation" },
-  { title = "Drama & Pop", slug = "screen", desc = "East Asian series, production design & contemporary pop studies" },
-]
-
-# Editorial sections rendered as horizontal story bands on the homepage
-[[extra.categories]]
-title = "AI"
-slug = "ai"
+author_name = "Wong Heung Sang"
+author_role = "Systems & Local AI Engineer"
+author_location = "Hong Kong"
+author_email = "contact@whs.hk"
+author_youtube = "https://www.youtube.com/@swimming-bookstore"
+author_bio = "Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers."
 
 [[extra.categories]]
-title = "Movies"
-slug = "movies"
+title = "Local LLMs"
+slug = "local-llms"
+eyebrow = "Inference & Quantization"
+desc = "llama.cpp internals, GGUF quantization trade-offs, KV-cache memory math, MoE offloading, and production local serving."
 
 [[extra.categories]]
-title = "Psychology"
-slug = "psychology"
+title = "Generative Media"
+slug = "generative-media"
+eyebrow = "Diffusion & 3D Pipelines"
+desc = "stable-diffusion.cpp memory tuning, quantized DiT workflows, LoRA consistency, Blender camera pre-vis, and FFmpeg mastering."
 
 [[extra.categories]]
-title = "Society & Ideas"
-slug = "essays"
+title = "Agent Systems"
+slug = "agent-systems"
+eyebrow = "MCP & Developer Workflows"
+desc = "Model Context Protocol servers, sandboxed tool execution, local SQLite vector retrieval, and Git worktree automation."
 
 [[extra.categories]]
-title = "Drama & Pop"
-slug = "screen"
-
-[[extra.categories]]
-title = "Technology"
-slug = "technology"
+title = "Linux & GPU"
+slug = "linux-gpu"
+eyebrow = "Self-Hosted Infrastructure"
+desc = "Headless Debian GPU nodes, CUDA vs. Vulkan vs. ROCm benchmarks, PCIe bandwidth bottlenecks, and 24/7 thermal/power tuning."

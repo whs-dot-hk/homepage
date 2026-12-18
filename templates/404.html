@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{# Never serve AdSense scripts on 404 error screens (AdSense policy requirement) #}
+{% block adsense %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block title %}Page Not Found (404) — {{ config.title }}{% endblock %}
+{% block description %}The requested URL could not be found on WHS Lab.{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:4rem 0 5rem;max-width:46rem;">
+  <p class="eyebrow">HTTP 404 · Not Found</p>
+  <h1 class="article-title">That page is not at this URL.</h1>
+  <p class="article-deck">
+    WHS Lab focuses exclusively on local AI inference, quantized generative media pipelines, MCP coding agents, and Linux GPU infrastructure. Browse our active technical desks below:
+  </p>
+
+  <div class="cards-grid" style="margin-top:2rem;">
+    {% for cat in config.extra.categories %}
+    <a class="pillar-box" href="/{{ cat.slug }}/">
+      <div>
+        <span class="eyebrow">{{ cat.eyebrow }}</span>
+        <h3>{{ cat.title }}</h3>
+        <p>{{ cat.desc }}</p>
+      </div>
+      <span class="pillar-foot">Browse {{ cat.title }} →</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <p style="margin-top:2rem;">
+    <a href="/">← Return to WHS Lab Homepage</a> · <a href="/vram-calculator/">Open LLM VRAM Calculator</a>
+  </p>
+</div>
+{% endblock %}

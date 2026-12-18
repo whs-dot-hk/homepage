@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="title-cdi desc-cdi">
+  <title id="title-cdi">Rootless Podman GPU Container Architecture via Container Device Interface (CDI)</title>
+  <desc id="desc-cdi">Architecture diagram showing unprivileged UID 1000 user namespace running llama-server via systemd Quadlet, mounting /etc/cdi/nvidia.yaml or /dev/dri renderD128 and read-only shared GGUF weights without root privileges.</desc>
+  <rect x="0" y="0" width="820" height="320" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="16" y="14" width="788" height="36" rx="6" fill="#0f172a"/>
+  <text x="30" y="37" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc">Rootless GPU Container Isolation: systemd Quadlet + CDI Device Injection (Zero Root Daemon)</text>
+
+  <!-- Left Column: Host Kernel & Drivers -->
+  <rect x="16" y="62" width="244" height="242" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="16" y="62" width="244" height="30" rx="6" fill="#0f172a"/>
+  <text x="28" y="81" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">Debian 13 Host Kernel Space</text>
+
+  <rect x="30" y="106" width="216" height="52" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="138" y="126" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">/dev/nvidia0 + nvidiactl</text>
+  <text x="138" y="144" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#0369a1">/dev/dri/renderD128 (0660)</text>
+
+  <rect x="30" y="170" width="216" height="52" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="138" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">Host Driver Shared Libs</text>
+  <text x="138" y="208" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">libcuda.so / libvulkan.so (ro)</text>
+
+  <rect x="30" y="234" width="216" height="54" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="138" y="254" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">/srv/models/gguf</text>
+  <text x="138" y="272" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#0369a1">Shared Model Pool (:ro,z)</text>
+
+  <!-- Middle Column: CDI Spec & Rootless Runtime -->
+  <rect x="286" y="62" width="236" height="242" rx="6" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <rect x="286" y="62" width="236" height="30" rx="6" fill="#e0f2fe"/>
+  <text x="298" y="81" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a">CDI &amp; User Namespace Bridge</text>
+
+  <rect x="300" y="106" width="208" height="56" rx="5" fill="#0369a1"/>
+  <text x="404" y="127" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#ffffff">/etc/cdi/nvidia.yaml</text>
+  <text x="404" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#e0f2fe">nvidia.com/gpu=0</text>
+
+  <rect x="300" y="174" width="208" height="54" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="404" y="194" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">crun + userns (--keep-id)</text>
+  <text x="404" y="212" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#475569">render GID mapped via subgid</text>
+
+  <rect x="300" y="240" width="208" height="48" rx="5" fill="#f8fafc" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="404" y="259" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">systemd --user Quadlet</text>
+  <text x="404" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#0369a1">~/.config/containers/systemd</text>
+
+  <!-- Arrows Left -> Middle -> Right -->
+  <line x1="248" y1="132" x2="298" y2="132" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="294,128 302,132 294,136" fill="#0369a1"/>
+  <line x1="248" y1="196" x2="298" y2="196" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="294,192 302,196 294,200" fill="#0f172a"/>
+  <line x1="248" y1="261" x2="546" y2="261" stroke="#0369a1" stroke-width="2" stroke-dasharray="4,3"/>
+  <polygon points="542,257 550,261 542,265" fill="#0369a1"/>
+
+  <line x1="510" y1="134" x2="546" y2="134" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="542,130 550,134 542,138" fill="#0369a1"/>
+  <line x1="510" y1="200" x2="546" y2="200" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="542,196 550,200 542,204" fill="#0f172a"/>
+
+  <!-- Right Column: Isolated Container -->
+  <rect x="548" y="62" width="256" height="242" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="548" y="62" width="256" height="30" rx="6" fill="#0369a1"/>
+  <text x="560" y="81" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Unprivileged AI Container (UID 1000)</text>
+
+  <rect x="562" y="106" width="228" height="62" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="676" y="126" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#0f172a">llama-server / sd-cli</text>
+  <text x="676" y="143" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#0369a1">No CAP_SYS_ADMIN · NoNewPrivs</text>
+  <text x="676" y="159" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">127.0.0.1:8080 (pasta netns)</text>
+
+  <rect x="562" y="180" width="228" height="44" rx="5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="676" y="199" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0f172a">Read-Only RootFS + tmpfs /tmp</text>
+  <text x="676" y="215" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">AppArmor / SELinux confined</text>
+
+  <rect x="562" y="236" width="228" height="52" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="676" y="256" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0f172a">/models (Mounted Read-Only)</text>
+  <text x="676" y="273" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="#0369a1">Shared page cache across services</text>
+</svg>

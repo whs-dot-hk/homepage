@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{# Disable AdSense Auto Ads on non-monetized trust, contact, and legal pages #}
+{% block adsense %}{% endblock %}
+
+{% block title %}{{ page.title }} — {{ config.title }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block og_title %}{{ page.title }} — {{ config.title }}{% endblock %}
+{% block og_description %}{{ page.description }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0 4rem;max-width:50rem;">
+  <nav class="trust-nav" aria-label="Publication policies and information">
+    <a class="trust-pill{% if current_path == '/about/' %} is-active{% endif %}" href="/about/">About &amp; Testbed</a>
+    <a class="trust-pill{% if current_path == '/editorial-policy/' %} is-active{% endif %}" href="/editorial-policy/">Editorial Policy</a>
+    <a class="trust-pill{% if current_path == '/contact/' %} is-active{% endif %}" href="/contact/">Contact</a>
+    <a class="trust-pill{% if current_path == '/privacy/' %} is-active{% endif %}" href="/privacy/">Privacy Policy</a>
+    <a class="trust-pill{% if current_path == '/terms/' %} is-active{% endif %}" href="/terms/">Terms of Use</a>
+  </nav>
+
+  <article>
+    <header class="article-header">
+      <p class="eyebrow">Publication Transparency &amp; Governance</p>
+      <h1 class="article-title">{{ page.title }}</h1>
+      <p class="article-deck">{{ page.description }}</p>
+    </header>
+
+    <div class="prose">
+      {{ page.content | safe }}
+    </div>
+  </article>
+</div>
+{% endblock %}

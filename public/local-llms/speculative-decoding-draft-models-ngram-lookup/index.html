@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution — WHS Lab</title>
+  <meta name="description" content="Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution">
+  <meta property="og:description" content="Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">
+  <meta property="og:url" content="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution",
+    "description": "Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.",
+    "datePublished": "2026-12-05T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</h1>
+        <p class="article-deck">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-05">December  5, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 6 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · Speculative Decode</span>
+            <span class="env-pill">Debian 13 · 24GB CUDA &amp; 64GB ARM64</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Single-user local inference wastes over 95% of your GPU’s arithmetic compute capacity. When a 24 GB CUDA GPU with <code>82.6 TFLOPS</code> of FP16 tensor throughput generates tokens at batch size 1 (<code>tg1</code>) on an <code>18.48 GiB</code> <code>Qwen2.5-Coder-32B-Q4_K_M</code> checkpoint, memory bandwidth (<code>1,008 GB/s</code>), not compute, dictates the wall-clock ceiling: streaming <code>18.48 GiB</code> once per token caps theoretical decoding around <code>51 tok/s</code> (<code>44.6 tok/s</code> real-world), leaving tensor cores idle while waiting on GDDR6X memory fetches.</p>
+<p><strong>Speculative execution</strong> exploits those idle FLOPs. Because evaluating <em>one</em> token and verifying <em>eight</em> candidate tokens in a single target-model forward pass read the exact same <code>18.48 GiB</code> of weights from VRAM once, verifying a small draft batch costs nearly the same wall-clock latency (<code>~23.5 ms</code> vs <code>~22.4 ms</code>) as generating a single token.</p>
+<p>Yet speculative decoding is notorious for slowing workloads <em>down</em> when configured blindly. Below is the break-even latency math, exact <code>llama-server</code> draft and n-gram lookup configurations, and empirical speedup matrices across five real engineering workloads on Node A (24 GB CUDA) and Node C (64 GB ARM64 unified memory).</p>
+<h2 id="arithmetic-intensity-and-the-speculative-break-even-equation">Arithmetic Intensity and the Speculative Break-Even Equation</h2>
+<p>In a standard speculative step of draft length <code>γ</code> (<code>--draft-max</code>):</p>
+<ol>
+<li>A lightweight drafting mechanism proposes <code>γ</code> candidate tokens sequentially in total time <code>γ · t_draft</code>.</li>
+<li>The target model evaluates all <code>γ + 1</code> positions in <strong>one parallel forward pass</strong> taking <code>t_verify(γ) = β(γ) · t_target</code>, where <code>β(γ) ≈ 1.04–1.12</code> for <code>γ &lt;= 8</code> on modern GPUs because <code>GEMM</code> arithmetic hides behind the single weight-streaming pass.</li>
+<li>Using exact rejection sampling (or greedy equality at <code>--temp 0</code>), every accepted prefix token is mathematically <strong>100% distributionally identical</strong> to running the target model alone—zero quality or perplexity loss occurs, and at least one bonus/corrected token is always emitted by the target pass itself.</li>
+</ol>
+<p>If each drafted token has average acceptance probability <code>α</code> in <code>[0, 1]</code> and we define the per-token draft overhead ratio <code>c = t_draft / t_target</code>, the expected tokens emitted per verification cycle is <code>(1 - α^(γ + 1)) / (1 - α)</code>, yielding net wall-clock speedup <code>S</code>:</p>
+<pre><code data-lang="text">S(α, γ, c) = (1 - α^(γ + 1)) / ( (1 - α) * (β(γ) + γ * c) )
+</code></pre>
+<p>Two hard operational boundaries drop straight out of this equation:</p>
+<ul>
+<li><strong>When draft overhead is high (<code>c = 0.12</code>, e.g., a 3B draft model paired with a 32B target):</strong> At <code>γ = 6</code> and <code>β = 1.08</code>, the denominator equals <code>1.80</code>. You need at least <code>1.80</code> expected accepted tokens (<code>α &gt;= 0.48</code>) just to <em>break even</em> (<code>S = 1.0×</code>). On open-ended creative prose where <code>α ≈ 0.36</code>, a 3B draft model <strong>reduces throughput by 14%</strong>.</li>
+<li><strong>When draft overhead is tiny (<code>c &lt;= 0.025</code> for a <code>0.5B–1.5B</code> draft model, or <code>c ≈ 0.001</code> for CPU n-gram prompt lookup):</strong> Even modest acceptance (<code>α = 0.35</code>) yields a net win, and structured code edits (<code>α = 0.78</code>) jump to <strong><code>2.1×–2.9×</code> wall-clock decoding speed</strong>.</li>
+</ul>
+<h2 id="strategy-1-target-q8-0-draft-model-pairing-md">Strategy 1: Target + <code>Q8_0</code> Draft Model Pairing (<code>-md</code>)</h2>
+<p>Draft-model speculation pairs a heavy target checkpoint (<code>32B</code> or <code>70B</code>) with a tiny sibling from the <strong>exact same tokenizer family</strong> (<code>0.5B</code> or <code>1.5B</code>). Three systems rules determine whether draft-model pairing succeeds in <code>llama.cpp</code>:</p>
+<ol>
+<li><strong>Vocabulary &amp; Special-Token Identity Must Match:</strong> <code>llama.cpp</code> compares token IDs directly across target and draft logits. Pairing <code>Qwen2.5-Coder-32B-Instruct</code> with <code>Qwen2.5-Coder-1.5B-Instruct</code> (or <code>0.5B-Instruct</code>) works seamlessly because both share the identical 151,936-entry BPE vocabulary and <code>&lt;|im_start|&gt;</code> control IDs. Mixing incompatible tokenizers aborts startup or yields <code>0%</code> acceptance.</li>
+<li><strong>Quantize the Draft Model to <code>Q8_0</code>, Not <code>Q4_K_M</code>:</strong> A <code>0.5B</code> model in <code>Q8_0</code> occupies only <strong><code>530 MiB</code></strong> (<code>1.62 GiB</code> for <code>1.5B Q8_0</code>). Below 2 billion parameters, 4-bit quantization degrades top-1 token alignment against the 32B teacher sharply, shaving <code>8–14</code> percentage points off <code>α</code> while saving barely 250 MiB of VRAM.</li>
+<li><strong>Gate Drafting Dynamically with <code>--draft-p-min</code>:</strong> Instead of wasting compute drafting 8 tokens after an ambiguous branching token, setting <code>--draft-p-min 0.65</code> stops the draft loop early whenever the draft model’s own top-1 confidence falls below <code>0.65</code>, automatically shrinking <code>γ</code> on uncertain tokens and stretching <code>γ</code> up to <code>--draft-max 8</code> on deterministic boilerplate.</li>
+</ol>
+<pre><code data-lang="bash"># Node A (24 GB CUDA): 32B IQ4_XS Target (16.4 GiB) + 1.5B Q8_0 Draft (1.6 GiB)
+# Leaves ~5.2 GiB VRAM for 32K asymmetric KV caches across target + draft
+/opt/llama.cpp/bin/llama-server \
+  -m /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf \
+  -md /srv/models/quant/Qwen2.5-Coder-1.5B-Instruct-Q8_0.gguf \
+  -ngl 99 \
+  -ngld 99 \
+  --ctx-size 32768 \
+  -fa on \
+  -ctk q8_0 -ctv q4_0 \
+  --draft-max 8 \
+  --draft-min 2 \
+  --draft-p-min 0.65 \
+  --temp 0.0
+</code></pre>
+<blockquote>
+<p><strong>Don’t forget <code>-ngld 99</code>:</strong> <code>llama-server</code> tracks GPU layer offloading for the draft model separately via <code>--n-gpu-layers-draft</code> (<code>-ngld</code>). Leaving the draft model accidentally on the CPU adds ~12 ms per draft step and destroys all speculative gains.</p>
+</blockquote>
+<h2 id="strategy-2-zero-vram-prompt-lookup-n-gram-decoding">Strategy 2: Zero-VRAM Prompt-Lookup (N-Gram) Decoding</h2>
+<p>What if your 24 GB card is already packed to <code>23.6 GiB</code> holding a 32B checkpoint and a 64K KV cache (as configured in our <a href="/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache guide</a>), leaving zero room for even a 530 MiB draft checkpoint?</p>
+<p><strong>Prompt-Lookup Decoding</strong> replaces the neural draft model with an associative hash/n-gram suffix scan over tokens <em>already present in the prompt and generated output so far</em>. When the last 3 or 4 generated tokens match a span inside the input context—such as an untouched function body during a git-diff refactor, field names in a JSON schema, or direct quotes in RAG summarization—the lookup engine copies the subsequent <code>--draft-max</code> tokens from the prompt in microseconds (<code>c &lt; 0.001</code>) for single-pass GPU verification.</p>
+<p>In <code>llama-cli</code> / <code>llama-speculative</code> or server endpoints supporting lookup caching (<code>--lookup-cache-dynamic</code>), zero extra VRAM is allocated:</p>
+<pre><code data-lang="bash"># Zero-VRAM n-gram prompt-lookup speculative execution for surgical file refactoring
+/opt/llama.cpp/bin/llama-speculative \
+  -m /srv/models/quant/Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf \
+  -ngl 99 \
+  -fa on \
+  --ctx-size 32768 \
+  --draft-max 12 \
+  --lookup-ngram-min 3 \
+  --temp 0.0 \
+  -f /tmp/refactor_handler_prompt.txt
+</code></pre>
+<h2 id="empirical-workload-matrix-draft-model-vs-n-gram-lookup-vs-baseline">Empirical Workload Matrix: Draft Model vs. N-Gram Lookup vs. Baseline</h2>
+<p>To show where each technique shines—and where it actively hurts—I ran five distinct 30-prompt benchmarks (<code>--temp 0 --seed 42</code> for deterministic output verification) across two hardware tiers:</p>
+<ul>
+<li><strong>Tier 1 (Node A — 24 GB CUDA, <code>1,008 GB/s</code>):</strong> <code>Qwen2.5-Coder-32B-Instruct-IQ4_XS</code> (<code>46.9 tok/s</code> baseline).</li>
+<li><strong>Tier 2 (Node C — 64 GB ARM64 Unified Memory, <code>400 GB/s</code>):</strong> <code>Llama-3.3-70B-Instruct-Q4_K_M</code> (<code>40.2 GiB</code> checkpoint, <code>8.9 tok/s</code> baseline—severely bandwidth-bound, making speculative gains even larger).</li>
+</ul>
+<table><thead><tr><th style="text-align: left">Workload Category</th><th style="text-align: left">Baseline Speed</th><th style="text-align: left">+ <code>0.5B/1B Q8_0</code> Draft (<code>α</code> / Speed)</th><th style="text-align: left">+ <code>1.5B/3B Q8_0</code> Draft (<code>α</code> / Speed)</th><th style="text-align: left">+ N-Gram Prompt Lookup (<code>α</code> / Speed)</th><th style="text-align: left">Winning Strategy</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>32B (24GB CUDA): Full-File Code Refactor</strong> <em>(85% unchanged lines)</em></td><td style="text-align: left">46.9 tok/s</td><td style="text-align: left">74% · 89.4 tok/s</td><td style="text-align: left">81% · 98.2 tok/s</td><td style="text-align: left"><strong>79% · 128.5 tok/s (2.74×)</strong></td><td style="text-align: left"><strong>N-Gram Lookup</strong> <em>(zero VRAM, instant draft)</em></td></tr>
+<tr><td style="text-align: left"><strong>32B (24GB CUDA): Greenfield Rust / SQL Synthesis</strong></td><td style="text-align: left">46.9 tok/s</td><td style="text-align: left">64% · 76.8 tok/s</td><td style="text-align: left"><strong>73% · 88.6 tok/s (1.89×)</strong></td><td style="text-align: left">14% · 43.1 tok/s <em>(0.92×)</em></td><td style="text-align: left"><strong><code>1.5B Q8_0</code> Draft</strong></td></tr>
+<tr><td style="text-align: left"><strong>32B (24GB CUDA): Strict JSON Schema Extraction</strong></td><td style="text-align: left">46.9 tok/s</td><td style="text-align: left">71% · 86.1 tok/s</td><td style="text-align: left"><strong>77% · 94.7 tok/s (2.02×)</strong></td><td style="text-align: left">58% · 83.0 tok/s</td><td style="text-align: left"><strong><code>1.5B Q8_0</code> Draft</strong> <em>(or N-Gram if VRAM full)</em></td></tr>
+<tr><td style="text-align: left"><strong>32B (24GB CUDA): High-Temp Bilingual Creative Prose</strong> <em>(<code>--temp 0.85</code>)</em></td><td style="text-align: left">46.5 tok/s</td><td style="text-align: left">33% · 47.2 tok/s</td><td style="text-align: left">39% · 45.1 tok/s <em>(0.97×)</em></td><td style="text-align: left">4% · 41.8 tok/s <em>(0.90×)</em></td><td style="text-align: left"><strong>Disable Speculation</strong></td></tr>
+<tr><td style="text-align: left"><strong>70B (64GB Unified): Multi-File Architecture Review &amp; Patch</strong></td><td style="text-align: left">8.9 tok/s</td><td style="text-align: left"><strong>69% · 19.8 tok/s (2.22×)</strong> <em>(1B Draft)</em></td><td style="text-align: left">74% · 18.6 tok/s <em>(3B Draft)</em></td><td style="text-align: left">52% · 16.4 tok/s</td><td style="text-align: left"><strong><code>1B Q8_0</code> Draft</strong> <em>(lowest <code>c</code> ratio wins)</em></td></tr>
+</tbody></table>
+<h2 id="three-operational-rules-before-deploying-speculative-execution">Three Operational Rules Before Deploying Speculative Execution</h2>
+<ol>
+<li><strong>Higher Sampling Temperature Erodes Acceptance (<code>α</code>):</strong> Greedy decoding (<code>--temp 0.0</code>) or low-temperature coding/extraction (<code>--temp 0.1–0.3</code>) aligns draft and target probability peaks tightly (<code>α = 0.65–0.82</code>). Raising <code>--temp</code> above <code>0.7</code> injects stochastic rejection events even when the draft and target distributions are fairly close, flattening net speedup toward <code>1.0×</code>.</li>
+<li><strong>Never Combine Heavy Draft Models with High Multi-Slot Concurrency (<code>--parallel &gt;= 4</code>):</strong> Speculative execution trades <em>excess GPU FLOPs</em> for memory-bandwidth savings at <strong>batch size 1</strong>. Once a busy multi-slot production <code>llama-server</code> (covered in our <a href="/local-llms/production-llama-server-systemd-nginx-multi-slot/">Multi-Slot systemd &amp; Nginx Production Runbook</a>) is already batching 4 to 8 concurrent decoding streams plus continuous-batching prefill chunks (<code>--ubatch-size 512</code>), GPU tensor cores are <em>already</em> well utilized; adding 8 speculative verification tokens per slot multiplies active batch size toward compute saturation and increases cross-slot tail latency.</li>
+<li><strong>Smaller Draft Checkpoints Beat Smart-but-Slow Draft Checkpoints on Unified Memory:</strong> Notice the bottom row on Node C (<code>70B</code> target on <code>400 GB/s</code> unified memory): a <code>1B Q8_0</code> draft (<code>1.1 GiB</code>, <code>c = 0.028</code>) outperformed a smarter <code>3B Q8_0</code> draft (<code>3.2 GiB</code>, <code>c = 0.081</code>) despite 5% lower acceptance (<code>69%</code> vs <code>74%</code>), because every extra gigabyte read by the draft model competes directly for the same shared LPDDR5X memory bus. Always verify your combined target + draft + KV footprint in the <a href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a> before pinning <code>-md</code> in production.</li>
+</ol>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama-server · systemd · Nginx</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</a>
+    </h3>
+    <p class="card-desc">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-02">Dec  2, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#arithmetic-intensity-and-the-speculative-break-even-equation">Arithmetic Intensity and the Speculative Break-Even Equation</a>
+          </li>
+          
+          <li>
+            <a href="#strategy-1-target-q8-0-draft-model-pairing-md">Strategy 1: Target + Q8_0 Draft Model Pairing (-md)</a>
+          </li>
+          
+          <li>
+            <a href="#strategy-2-zero-vram-prompt-lookup-n-gram-decoding">Strategy 2: Zero-VRAM Prompt-Lookup (N-Gram) Decoding</a>
+          </li>
+          
+          <li>
+            <a href="#empirical-workload-matrix-draft-model-vs-n-gram-lookup-vs-baseline">Empirical Workload Matrix: Draft Model vs. N-Gram Lookup vs. Baseline</a>
+          </li>
+          
+          <li>
+            <a href="#three-operational-rules-before-deploying-speculative-execution">Three Operational Rules Before Deploying Speculative Execution</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split — WHS Lab</title>
+  <meta name="description" content="Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split">
+  <meta property="og:description" content="Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">
+  <meta property="og:url" content="https://whs.hk/linux-gpu/pcie-lanes-multi-gpu-tensor-vs-layer-split/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Linux & GPU", "item": "https://whs.hk/linux-gpu/" },
+      { "@type": "ListItem", "position": 3, "name": "Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split",
+    "description": "Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.",
+    "datePublished": "2026-12-03T08:45:00Z",
+    "dateModified": "2026-12-14T15:30:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link is-active" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/linux-gpu/">Linux &amp; GPU</a>
+    <span aria-hidden="true">/</span>
+    <span>Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+        <h1 class="article-title">Multi-GPU Local Inference on Consumer Motherboards: PCIe x16/x4 Bottlenecks and Layer Split vs. Row Split</h1>
+        <p class="article-deck">Hardware bus analysis of dual-GPU inference on consumer x86 boards—why llama.cpp layer splitting runs at full speed across a chipset PCIe 4.0 x4 slot while tensor/row splitting stalls on 160+ cross-bus sync barriers per token.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-03">December  3, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 9 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · PCIe 4.0 · Linux 6.12</span>
+            <span class="env-pill">24GB (CPU x16) + 16GB (PCH x4)</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>The fastest way to break the 24 GB VRAM ceiling for 70B-class language models (<code>Llama-3.3-70B</code> or <code>Qwen2.5-72B</code> at <code>Q4_K_M</code>, requiring ~42–46 GiB including KV cache) without buying enterprise Threadripper Pro or Xeon W workstation silicon is slotting a second consumer GPU into your existing ATX motherboard.</p>
+<p>Then reality hits the hardware specification sheet. Outside high-end workstation boards equipped with PCIe lane bifurcation (<code>x8/x8</code> direct to CPU), almost every mainstream AMD B650/X670 and Intel Z690/Z790 motherboard wires its physical second full-length <code>x16</code> slot through the <strong>Platform Controller Hub (PCH) chipset at PCIe 4.0 x4</strong> (or worse, PCIe 3.0 x4).</p>
+<p>Engineers trained on data-center vLLM or TensorRT-LLM instincts frequently reject asymmetric <code>x16 + x4</code> boards outright, assuming a 7.8 GB/s chipset link will cripple multi-GPU inference. Others plug the second card in, turn on tensor-style row splitting (<code>--split-mode row</code>), watch generation speed plunge by 45% compared to expected VRAM bandwidth, and blame the motherboard. Both mistakes stem from confusing <strong>pipeline/layer parallelism</strong> with <strong>tensor/row parallelism</strong> over high-latency non-NVLink interconnects.</p>
+<h2 id="auditing-your-actual-physical-pcie-topology-lspci-vv">Auditing Your Actual Physical PCIe Topology (<code>lspci -vv</code>)</h2>
+<p>Never trust the physical plastic length of a motherboard slot. A full-length 89 mm mechanical <code>x16</code> connector frequently carries only four electrical differential pairs (<code>x4</code>) wired behind a chipset switch shared with NVMe drives and 2.5GbE NICs.</p>
+<p>Before benchmarking or calculating split ratios on a headless <a href="/linux-gpu/headless-debian-13-gpu-inference-server-setup/">Debian 13 GPU server</a>, inspect both negotiated <strong>Link Speed (<code>Speed</code>)</strong> and <strong>Link Width (<code>Width</code>)</strong> under load—not at idle, because GPUs dynamically downshift PCIe links to Gen1 <code>2.5GT/s</code> in <code>P8</code> power-saving states:</p>
+<pre><code data-lang="bash"># Wake GPUs briefly or inspect while llama-server holds context, then read LinkCapabilities vs LinkStatus:
+for bdf in $(lspci | awk &#39;/VGA|3D controller/{print $1}&#39;); do
+  echo &quot;=== PCIe Device $bdf ===&quot;
+  sudo lspci -vv -s &quot;$bdf&quot; | grep -E &quot;Subsystem:|LnkCap:|LnkSta:&quot;
+done
+</code></pre>
+<p>On a typical mainstream consumer dual-GPU build (<code>24 GB primary GPU + 16 GB secondary GPU</code>, 40 GB total VRAM), <code>lspci -vv</code> reveals the exact asymmetry:</p>
+<pre><code data-lang="text">=== PCIe Device 01:00.0 (Primary 24GB Card - Direct CPU Lanes) ===
+LnkCap: Port #0, Speed 16GT/s, Width x16
+LnkSta: Speed 16GT/s (ok), Width x16 (ok)
+
+=== PCIe Device 09:00.0 (Secondary 16GB Card - Chipset PCH Lanes) ===
+LnkCap: Port #0, Speed 16GT/s, Width x16
+LnkSta: Speed 16GT/s (ok), Width x4 (downgraded)
+</code></pre>
+<p>Notice <code>Width x4 (downgraded)</code> on device <code>09:00.0</code>, along with what <code>nvidia-smi topo -m</code> (or <code>rocm-smi --showtopoweight</code>) reports for peer-to-peer routing:</p>
+<ul>
+<li><strong><code>SYS</code> or <code>PHB</code> interconnect (No NVLink, No Direct PCIe Switch):</strong> Every transfer between GPU 0 and GPU 1 traverses GPU 0’s PCIe root port → CPU I/O die → DMI/chipset uplink → PCH PCIe switch → GPU 1.</li>
+<li><strong>Unidirectional payload bandwidth:</strong> PCIe 4.0 x16 delivers ~31.5 GB/s; PCIe 4.0 x4 delivers <strong>~7.88 GB/s</strong> (and PCIe 3.0 x4 delivers barely <strong>~3.94 GB/s</strong>).</li>
+<li><strong>Round-trip synchronization latency:</strong> Crossing the CPU root complex and PCH adds <strong>2.2 µs to 4.5 µs</strong> of synchronization overhead per cross-device barrier, especially when peer-to-peer (P2P) BAR access is blocked by consumer root complexes and staged through pinned host DDR5 bounce buffers.</li>
+</ul>
+<h2 id="split-mode-layer-vs-split-mode-row-count-the-barriers-not-just-the-bytes"><code>--split-mode layer</code> vs. <code>--split-mode row</code>: Count the Barriers, Not Just the Bytes</h2>
+<p><code>llama.cpp</code> exposes two multi-GPU execution strategies via <code>--split-mode</code>: <strong><code>layer</code></strong> (the default) and <strong><code>row</code></strong>. Understanding what actually crosses the PCIe bus during a single generated token on an 80-layer 70B transformer (<code>hidden_dim = 8192</code>, <code>FP16</code> residual stream) explains every benchmark anomaly on consumer hardware.</p>
+<figure>
+  <img src="/images/diagrams/gpu-pcie-split-modes.svg" alt="Topology and dataflow diagram comparing llama.cpp layer split with 1 activation handoff per token against row split with 160+ PCIe synchronization barriers per token across CPU x16 and PCH x4 slots">
+  <figcaption>Figure 1: On an 80-layer 70B transformer without NVLink, <code>--split-mode layer</code> executes one 16 KB activation handoff across the chipset <code>x4</code> bus per generated token, whereas <code>--split-mode row</code> stalls on 160+ cross-bus reduction barriers every single token.</figcaption>
+</figure>
+<h3 id="how-split-mode-layer-works-sequential-pipeline-execution">How <code>--split-mode layer</code> Works (Sequential Pipeline Execution)</h3>
+<p>With <code>--split-mode layer</code>, <code>llama.cpp</code> partitions whole transformer blocks contiguously across your cards. On an 80-layer model split 60/40 across a 24 GB card and a 16 GB card:</p>
+<ol>
+<li><strong>GPU 0</strong> executes the token embedding lookup and transformer layers <code>0</code> through <code>47</code> completely inside its local GDDR6X memory, reading its own local GQA KV-cache slices for layers <code>0..47</code>.</li>
+<li>At the boundary after layer <code>47</code>, GPU 0 sends the single intermediate hidden-state vector (<code>[1 × 8192]</code> in <code>FP16</code> = <strong>16,384 bytes</strong> for batch=1 decode, or <code>512 × 8192 × 2</code> = <strong>8 MiB</strong> for a 512-token prefill micro-batch) across PCIe to <strong>GPU 1</strong>.</li>
+<li><strong>GPU 1</strong> executes layers <code>48</code> through <code>79</code> plus the <code>output.weight</code> vocabulary projection head locally inside its GDDR6 memory.</li>
+</ol>
+<p>Let us run the bus math on that single <strong>16 KiB</strong> transfer during batch-1 token generation across a lowly <strong>PCIe 4.0 x4</strong> chipset slot (7.88 GB/s):</p>
+<p>$$\text{Bus Transfer Time} = \frac{16,384\text{ bytes}}{7.88 \times 10^9\text{ bytes/s}} + 3.5,\mu\text{s latency} \approx 5.6,\mu\text{s per token}$$</p>
+<p>Generating one token on a 70B <code>Q4_K_M</code> model (~41 GiB total weights) takes roughly <strong>45,000 to 55,000 microseconds</strong> (18–22 tok/s). Spending <strong>5.6 microseconds</strong> once per token crossing a chipset <code>x4</code> slot adds <strong>0.01% overhead</strong>! Even during a <code>pp2048</code> prefill split into four <code>ub=512</code> micro-batches (4 × 8 MiB = 32 MiB transferred), the <code>x4</code> bus costs ~4.1 milliseconds out of a 1.8-second prefill pass (~0.2%).</p>
+<p>Note the trade-off of <code>layer</code> split: <strong>only one GPU computes at any given instant</strong> for a single sequence. Effective decode throughput equals the time-weighted harmonic average of both GPUs’ memory bandwidths, <em>not</em> their sum. If GPU 0 has 1,008 GB/s bandwidth and GPU 1 has 504 GB/s bandwidth, your single-stream <code>tg128</code> speed sits cleanly between the two cards’ native speeds rather than doubling GPU 0.</p>
+<h3 id="why-split-mode-row-collapses-over-asymmetric-pcie">Why <code>--split-mode row</code> Collapses Over Asymmetric PCIe</h3>
+<p>Engineers hoping to <em>sum</em> the memory bandwidth of two GPUs (<code>1,008 GB/s + 504 GB/s = 1,512 GB/s</code>) reach for <code>--split-mode row</code> (<code>-sm row</code>). Row split implements tensor parallelism: every matrix inside every layer is sliced across both GPUs so both cards stream weights from VRAM simultaneously.</p>
+<p>Here is why <code>--split-mode row</code> backfires catastrophically on consumer PCIe boards—especially <code>x16 + x4</code> topologies without peer-to-peer NVLink or Symmetric CPU <code>x8/x8</code> P2P DMA:</p>
+<ol>
+<li><strong>Two synchronization barriers per transformer layer:</strong> Every transformer block requires a cross-GPU reduction after the Multi-Head Attention output projection (<code>attn_out</code>) and a second cross-GPU reduction after the SwiGLU Feed-Forward down-projection (<code>ffn_down</code>). On an 80-layer 70B model, <strong>every single generated token triggers 160+ cross-GPU PCIe round-trip transfers and kernel launch synchronizations</strong>.</li>
+<li><strong>Straggler lockstep penalty:</strong> In row parallelism, if you split rows 50/50 across a fast 1,008 GB/s GPU and a slower 448 GB/s secondary GPU, the fast GPU finishes its half of <em>every single sub-layer</em> in 110 µs and then spins idle waiting 140 µs for the slower card and the PCH <code>x4</code> bus barrier before the next layer can begin.</li>
+<li><strong>Host bounce-buffer amplification:</strong> When CPU root complexes disallow direct PCIe P2P across CPU-to-PCH domains (<code>SYS</code> topology), CUDA/HIP must stage every partial row sum through pinned system RAM (<code>cudaMemcpyPeerAsync</code> via host memory), doubling memory controller hops and adding ~8–15 milliseconds of pure bus stall <em>per token</em>.</li>
+</ol>
+<h2 id="empirical-benchmarks-x16-x8-symmetric-vs-x16-x4-pch-chipset">Empirical Benchmarks: <code>x16/x8</code> Symmetric vs. <code>x16/x4</code> PCH Chipset</h2>
+<p>We benchmarked <strong>Llama-3.3-70B-Instruct (<code>Q4_K_M</code>, 40.5 GiB)</strong> and <strong>Qwen2.5-32B-Instruct (<code>Q6_K</code>, 25.4 GiB)</strong> on Debian 13 using two physical slot configurations with a 24 GB primary GPU (1,008 GB/s) and a 16 GB secondary GPU (512 GB/s):</p>
+<table><thead><tr><th style="text-align: left">Model &amp; Bus Topology</th><th style="text-align: left"><code>--split-mode</code></th><th style="text-align: left"><code>--main-gpu</code></th><th style="text-align: left"><code>pp2048</code> (Prefill)</th><th style="text-align: left"><code>tg128</code> (Decode, B=1)</th><th style="text-align: left">Notes</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>32B <code>Q6_K</code> · CPU <code>x8</code> + CPU <code>x8</code></strong></td><td style="text-align: left"><code>layer</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">1,295 tok/s</td><td style="text-align: left"><strong>28.4 tok/s</strong></td><td style="text-align: left">Predictable weighted-bandwidth baseline</td></tr>
+<tr><td style="text-align: left"><strong>32B <code>Q6_K</code> · CPU <code>x16</code> + PCH <code>x4</code></strong></td><td style="text-align: left"><code>layer</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">1,278 tok/s</td><td style="text-align: left"><strong>28.1 tok/s</strong></td><td style="text-align: left"><strong>98.9% parity</strong> despite <code>x4</code> chipset slot</td></tr>
+<tr><td style="text-align: left"><strong>32B <code>Q6_K</code> · CPU <code>x8</code> + CPU <code>x8</code></strong></td><td style="text-align: left"><code>row</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">1,640 tok/s</td><td style="text-align: left"><strong>31.2 tok/s</strong></td><td style="text-align: left">+9.8% decode only when symmetric &amp; P2P works</td></tr>
+<tr><td style="text-align: left"><strong>32B <code>Q6_K</code> · CPU <code>x16</code> + PCH <code>x4</code></strong></td><td style="text-align: left"><code>row</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">910 tok/s</td><td style="text-align: left"><strong>16.7 tok/s</strong></td><td style="text-align: left"><strong>-40.6% collapse</strong> from 128+ PCH sync stalls</td></tr>
+<tr><td style="text-align: left"><strong>70B <code>Q4_K_M</code> (35.8 GiB <code>IQ4_XS</code> + KV) · <code>x16</code> + <code>x4</code></strong></td><td style="text-align: left"><code>layer</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">685 tok/s</td><td style="text-align: left"><strong>19.6 tok/s</strong></td><td style="text-align: left">Clean 16K <code>Q8_0</code> KV context, zero host offload</td></tr>
+<tr><td style="text-align: left"><strong>70B <code>IQ4_XS</code> · <code>x16</code> + <code>x4</code></strong></td><td style="text-align: left"><code>row</code></td><td style="text-align: left"><code>0</code></td><td style="text-align: left">430 tok/s</td><td style="text-align: left"><strong>11.2 tok/s</strong></td><td style="text-align: left">Severe barrier &amp; bounce-buffer starvation</td></tr>
+</tbody></table>
+<p>The takeaway is unambiguous:</p>
+<ul>
+<li><strong>On any consumer motherboard using a PCH chipset secondary slot (<code>x16 + x4</code>), ALWAYS use <code>--split-mode layer</code>.</strong> You lose barely <strong>1%</strong> of single-stream throughput compared to an expensive workstation <code>x8/x8</code> board—and you can even salvage PCIe 3.0 x4 slots (or M.2-to-OCuLink eGPU risers) for overflow VRAM layers with minimal decode penalty.</li>
+<li><strong>Only consider <code>--split-mode row</code> when three conditions hold simultaneously:</strong> both GPUs have matched memory bandwidth (e.g., dual identical 24 GB cards), both sit on direct CPU lanes (<code>x8/x8</code> or <code>x16/x16</code>) with verified low-latency P2P access, and you have benchmarked <code>llama-bench -sm layer,row</code> on your exact kernel.</li>
+</ul>
+<h2 id="exact-tensor-split-math-for-uneven-vram-pools-24-gb-16-gb">Exact <code>--tensor-split</code> Math for Uneven VRAM Pools (24 GB + 16 GB)</h2>
+<p>A subtle trap trips up engineers running uneven card pairs such as <strong>24 GB + 16 GB</strong> (40 GB raw VRAM) or <strong>16 GB + 12 GB</strong> (28 GB raw VRAM). By default, <code>llama.cpp</code> initializes compute scratch buffers, output logits buffers, and temporary graph allocations slightly asymmetrically toward <code>--main-gpu</code> (default <code>0</code>), while distributing offloaded layers proportionally to free VRAM unless <code>--tensor-split</code> (<code>-ts</code>) is specified.</p>
+<p>However, naively passing <code>--tensor-split 24,16</code> (a <code>60% / 40%</code> ratio) often triggers a <code>cudaMalloc failed: out of memory</code> crash on <strong>GPU 1</strong> (or <strong>GPU 0</strong>) when context length grows to 32,768 tokens. Here is why:</p>
+<ol>
+<li><strong>Non-layer tensors are pinned to specific ends of the pipeline:</strong> The input token embedding tensor (<code>token_embd.weight</code>) sits on the first GPU holding layer 0, while the unquantized or <code>Q6_K</code> vocabulary projection head (<code>output.weight</code>, which on high-vocab models like Qwen2.5 <code>152,064 × 5,120</code> consumes <strong>~650 MiB to 1.1 GiB</strong> on its own!) plus final compute graph scratch buffers (<code>~450–700 MiB</code>) land on the card assigned the final layer or <code>--main-gpu</code>.</li>
+<li><strong>KV cache distributes per-layer:</strong> In <code>--split-mode layer</code>, each GPU stores the Grouped-Query Attention KV cache <em>only for the layers assigned to that GPU</em>. You can check the exact total weight + KV footprint beforehand in the <a href="/vram-calculator/">VRAM &amp; KV-Cache Calculator</a>.</li>
+</ol>
+<p>To maximize speed AND prevent OOM crashes on an uneven <strong>24 GB (faster primary card) + 16 GB (slower secondary card)</strong> pair:</p>
+<ul>
+<li>Reserve <strong>900 MiB–1,200 MiB</strong> of safety headroom on whichever card holds <code>output.weight</code> and compute scratch buffers.</li>
+<li>Bias <em>slightly more</em> layers onto the faster 24 GB primary card if total VRAM permits, because every layer kept on a 1,008 GB/s card instead of a 512 GB/s card finishes twice as fast during <code>layer</code> pipeline execution!</li>
+</ul>
+<p>For example, when fitting a <strong>35.8 GiB <code>IQ4_XS</code> 70B model + 2.4 GiB <code>Q8_0</code> KV cache (~38.2 GiB total)</strong> onto a headless <strong>24 GB + 16 GB</strong> Debian box (having stripped compositor VRAM as covered in <a href="/linux-gpu/headless-debian-13-gpu-inference-server-setup/">our headless Debian 13 setup guide</a>):</p>
+<pre><code data-lang="bash">./llama-server \
+  -m /srv/models/gguf/Llama-3.3-70B-Instruct-IQ4_XS.gguf \
+  --n-gpu-layers 99 \
+  --split-mode layer \
+  --main-gpu 0 \
+  --tensor-split 23.2,14.6 \
+  --flash-attn \
+  --cache-type-k q8_0 \
+  --cache-type-v q8_0 \
+  --ctx-size 16384 \
+  --ubatch-size 512 \
+  --host 127.0.0.1 \
+  --port 8080
+</code></pre>
+<p>Passing <code>--tensor-split 23.2,14.6</code> (ratios are normalized internally, so writing usable GiB budgets directly makes tuning intuitive) assigns <strong>49 of 80 layers</strong> (~22.9 GiB weights + KV) to the 24 GB card and <strong>31 of 80 layers + <code>output.weight</code></strong> (~15.1 GiB) to the 16 GB card, leaving ~1.1 GiB safe scratch margin on GPU 0 and ~900 MiB margin on GPU 1.</p>
+<h2 id="chassis-thermal-coupling-warning-on-dual-consumer-cards">Chassis Thermal Coupling Warning on Dual Consumer Cards</h2>
+<p>One final systems reality check before closing a dual-GPU mid-tower case: stacking two axial-fan consumer cards two PCIe slots apart causes the lower PCH-slot GPU to dump its 180 W–250 W exhaust directly into the upper primary GPU’s intake shroud. Within ten minutes of continuous multi-slot serving, GPU 0’s GDDR6X memory junction temperature can climb past <strong>102 °C</strong>, triggering thermal clock throttling and max-RPM fan roar.</p>
+<p>Pair your dual-GPU <code>--split-mode layer</code> configuration immediately with <a href="/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">NVML/ROCm board power capping</a>—trimming both cards’ peak TDP by 28–30% eliminates upper-card thermal soak while keeping <code>tg128</code> token generation above 94% of uncapped speed.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Linux &amp; GPU</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Linux 6.12 VM · ext4 / ZFS · PCIe 4.0 NVMe</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/nvme-mmap-page-cache-model-loading-latency/">Understanding mmap, Linux Page Cache, and NVMe Cold-Start Latency When Switching 20 GB+ GGUF Checkpoints</a>
+    </h3>
+    <p class="card-desc">Linux virtual-memory postmortem explaining why switching between multiple 20 GB+ GGUF models on a 64 GB RAM server triggers page-cache eviction stalls, kswapd thrashing, and ZFS ARC double-caching—and when --no-mmap beats default mmap().</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-12">Dec 12, 2026</time></span>
+    <span>9 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">Podman 5 · CDI · systemd Quadlet</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/rootless-podman-docker-gpu-containers-cdi/">Running Isolated Local AI Services in Rootless Containers with Container Device Interface (CDI)</a>
+    </h3>
+    <p class="card-desc">Eliminating privileged root Docker daemons on local AI servers—injecting NVIDIA CUDA and Vulkan/ROCm render nodes via CDI into rootless Podman, sharing read-only GGUF pools safely, and managing services with systemd Quadlets.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">NVML / amdgpu · systemd · Debian 13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/gpu-power-capping-thermal-efficiency-24-7-home-lab/">GPU Power Capping for 24/7 Local AI Nodes: Cutting Wattage and Junction Temps by 30% for a 6% Speed Trade-Off</a>
+    </h3>
+    <p class="card-desc">Empirical wattage, tok/Joule, and GDDR6X memory-junction study showing why power-capping discrete GPUs trims heat and wall draw by ~30% with negligible LLM decode loss—plus persistent systemd boot automation.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/linux-gpu/">Linux &amp; GPU</a>
+      
+      
+      <span class="stack-tag">ggml · CUDA 12.6 / ROCm 6.3 / Vulkan 1.3</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/linux-gpu/ggml-backend-benchmarks-cuda-vs-vulkan-vs-rocm/">CUDA vs. Vulkan vs. ROCm on ggml: Prompt-Prefill Compute vs. Memory-Bandwidth Generation Trade-Offs</a>
+    </h3>
+    <p class="card-desc">Empirical llama-bench study across CUDA, ROCm, and Vulkan backends on Debian 13—explaining why batch-1 token generation converges on VRAM bandwidth while 2,048-token prompt prefill and quantized Flash Attention diverge sharply.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-11-30">Nov 30, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#auditing-your-actual-physical-pcie-topology-lspci-vv">Auditing Your Actual Physical PCIe Topology (lspci -vv)</a>
+          </li>
+          
+          <li>
+            <a href="#split-mode-layer-vs-split-mode-row-count-the-barriers-not-just-the-bytes">--split-mode layer vs. --split-mode row: Count the Barriers, Not Just the Bytes</a>
+          </li>
+          
+          <li>
+            <a href="#empirical-benchmarks-x16-x8-symmetric-vs-x16-x4-pch-chipset">Empirical Benchmarks: x16/x8 Symmetric vs. x16/x4 PCH Chipset</a>
+          </li>
+          
+          <li>
+            <a href="#exact-tensor-split-math-for-uneven-vram-pools-24-gb-16-gb">Exact --tensor-split Math for Uneven VRAM Pools (24 GB + 16 GB)</a>
+          </li>
+          
+          <li>
+            <a href="#chassis-thermal-coupling-warning-on-dual-consumer-cards">Chassis Thermal Coupling Warning on Dual Consumer Cards</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

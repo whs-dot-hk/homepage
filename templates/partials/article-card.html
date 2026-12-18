@@ -1,0 +1,21 @@
+{% set item = card_page | default(value=page) %}
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      {% if item.extra.category_slug %}
+      <a class="cat-badge" href="/{{ item.extra.category_slug }}/">{{ item.extra.category }}</a>
+      {% endif %}
+      {% if item.extra.stack %}
+      <span class="stack-tag">{{ item.extra.stack }}</span>
+      {% endif %}
+    </div>
+    <h3 class="card-title">
+      <a href="{{ item.permalink | safe }}">{{ item.title }}</a>
+    </h3>
+    <p class="card-desc">{{ item.description }}</p>
+  </div>
+  <div class="card-foot">
+    <span>By {{ config.extra.author_name }} · <time datetime="{{ item.date | date(format='%Y-%m-%d') }}">{{ item.date | date(format="%b %e, %Y") }}</time></span>
+    <span>{{ item.reading_time }} min read</span>
+  </div>
+</article>

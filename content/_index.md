@@ -1,5 +1,4 @@
 +++
-title = "WHS — Digital Publication & Interactive Study Library"
-description = "An independent digital publication and interactive study library—featuring browser-based editions for geometry, languages, classical music, and horology alongside essays on local AI, technology, psychology, society, and cinema."
-template = "index.html"
+title = "WHS Lab"
+description = "Practical systems engineering guides, memory benchmarks, and reproducible Linux workflows for local LLM inference, self-hosted generative media, and MCP coding agents."
 +++

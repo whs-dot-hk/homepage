@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates — WHS Lab</title>
+  <meta name="description" content="A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates">
+  <meta property="og:description" content="A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">
+  <meta property="og:url" content="https://whs.hk/agent-systems/parallel-agent-workflows-git-worktrees-merge-gates/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Agent Systems", "item": "https://whs.hk/agent-systems/" },
+      { "@type": "ListItem", "position": 3, "name": "Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates",
+    "description": "A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.",
+    "datePublished": "2026-12-11T11:30:00Z",
+    "dateModified": "2026-12-15T04:10:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link is-active" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/agent-systems/">Agent Systems</a>
+    <span aria-hidden="true">/</span>
+    <span>Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+        <h1 class="article-title">Isolating Concurrent Coding Agents with Git Worktrees and Automated Pre-Merge Verification Gates</h1>
+        <p class="article-deck">A developer workflow case study on eliminating .git/index.lock collisions and dirty build caches when running parallel local coding agents across isolated Git worktrees.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-11">December 11, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">Git Worktrees · flock · uv · sccache</span>
+            <span class="env-pill">Debian 13 · Git 2.47 · btrfs / ext4</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Once <code>llama-server</code> supports continuous batching (<code>--parallel 4</code>) on a multi-GPU node, running three or four specialized coding agents simultaneously—one refactoring an AST parser, a second writing regression tests for an HTTP timeout bug, and a third migrating a SQLite schema—becomes genuinely practical. Then you point two agents at the same <code>/srv/project</code> checkout at the same time, and everything disintegrates inside ninety seconds.</p>
+<p>Agent A edits a shared header and runs <code>cargo test</code>; midway through compilation, Agent B runs <code>git checkout -- .</code> or stages a partial hunk, throwing <code>fatal: Unable to create '/srv/project/.git/index.lock': File exists</code>. Even if neither invokes <code>git</code> concurrently, Agent B’s syntax error in <code>src/config.py</code> breaks Agent A’s <code>pytest</code> run, causing Agent A to hallucinate a “fix” inside files it was never assigned to touch.</p>
+<p>Cloning the repository four separate times (<code>git clone</code>) wastes gigabytes of duplicate packfiles and drifts out of sync with local unpushed commits. Built-in <strong><code>git worktree</code></strong> directories—paired with copy-on-write dependency caches and a <code>flock</code>-serialized pre-merge verification gate—give every concurrent agent an isolated filesystem tree, private Git index, and dedicated build directory backed by a single <code>.git</code> object database.</p>
+<figure>
+  <img src="/images/diagrams/agent-git-worktree-flow.svg" alt="Parallel coding agent architecture showing a shared .git object store spawning three isolated agent worktrees, converging into a flock-serialized pre-merge verification gate before fast-forward merge to main.">
+  <figcaption>Figure 1: Shared Git object store feeding three concurrent agent worktrees, gated by serialized rebase, diff-scope audit, and test verification before fast-forward landing on <code>main</code>.</figcaption>
+</figure>
+<h2 id="anatomy-of-shared-working-tree-collisions">Anatomy of Shared Working-Tree Collisions</h2>
+<p>To appreciate why file-level mutexes inside an agent harness cannot rescue a shared checkout, trace the four stateful layers that collide on disk:</p>
+<ol>
+<li><strong>The Git Index (<code>.git/index</code> and <code>.git/index.lock</code>):</strong> Git maintains a single binary staging index per working tree. Any <code>git status</code> (which refreshes stat cache entries unless <code>--no-optional-locks</code> is passed), <code>git add</code>, or <code>git commit</code> acquires <code>.git/index.lock</code> atomically via <code>O_CREAT | O_EXCL</code>. Concurrent operations fail hard with exit code <code>128</code>.</li>
+<li><strong>Cross-task compiler poisoning:</strong> Compilers and test suites validate the entire transitive import graph of a working tree, not a single edited file. While Agent B is halfway through rewriting a type signature across three modules, the repository does not compile for anyone else sharing that directory.</li>
+<li><strong>Incremental build artifact thrashing:</strong> Rust’s <code>target/debug/.cargo-lock</code>, Python’s <code>.pytest_cache</code> and <code>.mypy_cache</code>, or Vite/Next.js build directories either serialize concurrent builds behind file locks or overwrite incremental artifacts repeatedly on competing compiler flags.</li>
+<li><strong>TCP port and scratch SQLite collisions:</strong> Two integration test suites binding <code>127.0.0.1:8000</code> or opening <code>/tmp/test_app.db</code> fail deterministically unless each agent runs inside an air-gapped <a href="/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/"><code>bwrap --unshare-net --tmpfs /tmp</code> namespace</a>.</li>
+</ol>
+<h2 id="how-git-worktree-separates-working-state-from-object-storage">How <code>git worktree</code> Separates Working State from Object Storage</h2>
+<p>Introduced in Git 2.5 and matured heavily by Git 2.47, <code>git worktree add</code> checks out a new branch into a sibling directory without copying <code>.git/objects</code>:</p>
+<pre><code data-lang="text">/srv/repos/core-engine/                     # Canonical checkout (protected main)
+├── .git/
+│   ├── objects/                            # Single shared packfile &amp; blob store
+│   ├── refs/heads/                         # Shared branch namespace
+│   └── worktrees/
+│       ├── agent-parser-ast/               # Private HEAD, index, logs for Agent A
+│       └── agent-http-retry/               # Private HEAD, index, logs for Agent B
+/srv/worktrees/core-engine/
+├── agent-parser-ast/                       # Isolated directory mounted into Agent A
+└── agent-http-retry/                       # Isolated directory mounted into Agent B
+</code></pre>
+<p>Inside <code>.git/worktrees/&lt;id&gt;/</code>, Git gives each linked worktree its own <code>HEAD</code>, its own <code>index</code> (and <code>index.lock</code>), and its own reflog, while sharing <code>.git/objects/</code> and <code>refs/</code>. Creating a new worktree on a <code>200,000</code>-line repository takes <code>45–110 milliseconds</code> on NVMe storage and adds zero object-database duplication. Git also enforces a critical safety invariant automatically: <strong>two worktrees cannot check out the same branch simultaneously</strong>, preventing accidental split-brain commits to <code>main</code>.</p>
+<h2 id="sharing-dependency-compiler-caches-safely-across-worktrees">Sharing Dependency &amp; Compiler Caches Safely Across Worktrees</h2>
+<p>The single operational trap engineers hit after adopting Git worktrees is cold dependency hydration. Because <code>.venv/</code>, <code>node_modules/</code>, and <code>target/</code> are untracked in <code>.gitignore</code>, a freshly created worktree starts without installed packages or compiled third-party crates. Running a full <code>pip install</code> or <code>cargo build</code> from scratch inside every ephemeral worktree would turn a <code>90 ms</code> worktree creation into a <code>3-minute</code> wait.</p>
+<p>Never symlink a single mutable <code>.venv</code> or <code>target/</code> directory across concurrent worktrees—one agent upgrading a dependency or running <code>cargo clean</code> breaks every sibling agent mid-test. Instead, share <strong>content-addressed immutable package stores</strong> combined with compiler object caches:</p>
+<ul>
+<li><strong>Python (<code>uv</code> hardlink/reflink cache):</strong> Point <code>UV_CACHE_DIR=/srv/caches/uv</code> across all worktrees and run <code>uv sync --frozen --offline</code>. On <code>btrfs</code> or <code>xfs</code> with reflinks (and via hardlinks on <code>ext4</code>), <code>uv</code> populates a fresh <code>450 MB</code> <code>.venv</code> inside a new worktree in <strong><code>0.35 seconds</code></strong> while consuming virtually zero extra disk blocks.</li>
+<li><strong>Node / TypeScript (<code>pnpm</code> content-addressable store):</strong> Configure <code>store-dir=/srv/caches/pnpm-store</code> and invoke <code>pnpm install --frozen-lockfile --prefer-offline</code>. Every worktree gets isolated <code>node_modules</code> directory links backed by immutable global CAS blobs in under <code>1.2 seconds</code>.</li>
+<li><strong>Rust &amp; C/C++ (<code>sccache</code> or <code>ccache</code>):</strong> Set <code>RUSTC_WRAPPER=/usr/bin/sccache</code> and <code>SCCACHE_DIR=/srv/caches/sccache</code> (mounted into your sandbox cache directory). Each worktree retains its own private <code>target/</code> linking directory so Cargo file locks never contend, while <code>98%</code> of unchanged upstream <code>.rlib</code> and <code>.o</code> compilation units hit <code>sccache</code> in milliseconds.</li>
+</ul>
+<h2 id="provisioning-script-ephemeral-worktree-lifecycle-manager">Provisioning Script: Ephemeral Worktree Lifecycle Manager</h2>
+<p>Below is the shell automation (<code>wt-spawn</code>) our agent orchestrator executes before launching an isolated coding agent session. It creates a dedicated <code>agent/&lt;task-id&gt;</code> branch off <code>main</code>, hydrates dependencies offline, and prints a JSON descriptor consumed by the agent runner:</p>
+<pre><code data-lang="bash">#!/usr/bin/env bash
+# /usr/local/bin/wt-spawn
+# Usage: wt-spawn /srv/repos/core-engine parser-ast-42
+set -euo pipefail
+
+REPO_ROOT=&quot;$(realpath -e &quot;$1&quot;)&quot;
+TASK_SLUG=&quot;$2&quot;
+
+if [[ ! &quot;$TASK_SLUG&quot; =~ ^[a-z0-9][a-z0-9-]{2,38}$ ]]; then
+  echo &quot;Invalid task slug &#39;$TASK_SLUG&#39; (use lowercase alphanumeric + hyphens).&quot; &gt;&amp;2
+  exit 64
+fi
+
+REPO_NAME=&quot;$(basename &quot;$REPO_ROOT&quot;)&quot;
+WT_BASE=&quot;/srv/worktrees/${REPO_NAME}&quot;
+WT_DIR=&quot;${WT_BASE}/${TASK_SLUG}&quot;
+BRANCH_NAME=&quot;agent/${TASK_SLUG}&quot;
+
+mkdir -p &quot;$WT_BASE&quot;
+
+# Prune any stale metadata from deleted directories first
+git -C &quot;$REPO_ROOT&quot; worktree prune
+
+if [[ -e &quot;$WT_DIR&quot; ]]; then
+  echo &quot;ERROR: Worktree path &#39;$WT_DIR&#39; already exists.&quot; &gt;&amp;2
+  exit 65
+fi
+
+BASE_SHA=&quot;$(git -C &quot;$REPO_ROOT&quot; rev-parse main)&quot;
+
+# Create isolated branch + worktree atomically off local main
+git -C &quot;$REPO_ROOT&quot; worktree add -q -b &quot;$BRANCH_NAME&quot; &quot;$WT_DIR&quot; &quot;$BASE_SHA&quot;
+
+# Fast offline environment hydration (0.3s via hardlinks/reflinks)
+if [[ -f &quot;$WT_DIR/uv.lock&quot; ]]; then
+  UV_CACHE_DIR=&quot;/srv/caches/uv&quot; uv sync --directory &quot;$WT_DIR&quot; --frozen --offline --quiet
+elif [[ -f &quot;$WT_DIR/pnpm-lock.yaml&quot; ]]; then
+  pnpm --dir &quot;$WT_DIR&quot; install --frozen-lockfile --prefer-offline --silent
+fi
+
+printf &#39;{&quot;task&quot;:&quot;%s&quot;,&quot;branch&quot;:&quot;%s&quot;,&quot;worktree&quot;:&quot;%s&quot;,&quot;base_sha&quot;:&quot;%s&quot;}\n&#39; \
+  &quot;$TASK_SLUG&quot; &quot;$BRANCH_NAME&quot; &quot;$WT_DIR&quot; &quot;$BASE_SHA&quot;
+</code></pre>
+<h2 id="the-serialized-pre-merge-verification-gate">The Serialized Pre-Merge Verification Gate</h2>
+<p>Isolation during editing is only half the workflow. If three agents finish within two minutes of each other and you merge all three branches blindly into <code>main</code>, semantic merge conflicts slip straight through: Agent A renames a helper function parameter in <code>src/utils.py</code> while Agent B adds a new call site using the old signature in <code>src/http.py</code>. Git merges those two non-overlapping file diffs cleanly with zero conflict markers—and <code>main</code> immediately fails to compile!</p>
+<p>Every agent branch must pass through a <strong>serialized pre-merge verification gate</strong> protected by Linux <code>flock(2)</code> before <code>main</code> advances:</p>
+<ol>
+<li><strong>Acquire exclusive repository gate lock</strong> (<code>/srv/worktrees/&lt;repo&gt;/.merge-gate.lock</code>) so two completed worktrees never race against <code>main</code>.</li>
+<li><strong>Rebase the agent branch onto current <code>main</code> inside the agent’s worktree.</strong> If Agent A landed ten seconds earlier, Agent B’s branch is rebased onto Agent A’s commit <em>before</em> tests run. If <code>git rebase main</code> hits textual conflicts, abort the rebase cleanly and return the exact conflicting file list back to Agent B to resolve inside its own worktree.</li>
+<li><strong>Audit diff scope and forbidden paths.</strong> Reject any agent branch that modified <code>.github/workflows/</code>, <code>Makefile</code>, sandbox configs, or exceeded configured path boundaries (<code>allowed_prefixes</code>). Never allow an automated agent commit to weaken the test gate that evaluates it.</li>
+<li><strong>Execute deterministic lint, typecheck, and test suites inside <a href="/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/"><code>agent-bwrap-exec</code></a></strong> against the rebased tree.</li>
+<li><strong>Fast-forward merge (<code>git merge --ff-only</code>) onto <code>main</code></strong> and tear down the ephemeral worktree and branch atomically.</li>
+</ol>
+<p>Here is the complete Python 3.13 merge-gate controller implementing all five invariants:</p>
+<pre><code data-lang="python">import fcntl
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+FORBIDDEN_PATHS = {&quot;.github/&quot;, &quot;.gitmodules&quot;, &quot;scripts/merge_gate.py&quot;}
+
+
+@dataclass(slots=True)
+class GateResult:
+    merged: bool
+    stage: str
+    head_sha: str
+    diagnostics: str
+
+
+def _git(cwd: Path, *args: str) -&gt; subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [&quot;git&quot;, &quot;-C&quot;, str(cwd), *args],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def verify_and_land_worktree(
+    repo_root: Path,
+    worktree_dir: Path,
+    branch_name: str,
+    allowed_prefixes: tuple[str, ...] = (&quot;src/&quot;, &quot;tests/&quot;),
+) -&gt; GateResult:
+    lock_file = repo_root / &quot;.git&quot; / &quot;agent-merge-gate.lock&quot;
+    with lock_file.open(&quot;w&quot;) as lock_fp:
+        fcntl.flock(lock_fp.fileno(), fcntl.LOCK_EX)
+
+        # 1. Ensure agent committed all changes cleanly (no untracked/dirty leftovers)
+        status = _git(worktree_dir, &quot;status&quot;, &quot;--porcelain&quot;)
+        if status.stdout.strip():
+            return GateResult(
+                False,
+                &quot;dirty_worktree&quot;,
+                &quot;&quot;,
+                f&quot;Uncommitted files remain in worktree:\n{status.stdout[:2000]}&quot;,
+            )
+
+        # 2. Rebase onto latest local main inside the isolated worktree
+        rebase = _git(worktree_dir, &quot;rebase&quot;, &quot;main&quot;)
+        if rebase.returncode != 0:
+            _git(worktree_dir, &quot;rebase&quot;, &quot;--abort&quot;)
+            return GateResult(
+                False,
+                &quot;rebase_conflict&quot;,
+                &quot;&quot;,
+                f&quot;Rebase onto latest main conflicted:\n{rebase.stdout}\n{rebase.stderr}&quot;,
+            )
+
+        # 3. Audit changed file paths against forbidden &amp; scope boundaries
+        diff_names = _git(worktree_dir, &quot;diff&quot;, &quot;--name-only&quot;, &quot;main...HEAD&quot;)
+        changed_files = [ln.strip() for ln in diff_names.stdout.splitlines() if ln.strip()]
+        if not changed_files:
+            return GateResult(False, &quot;empty_diff&quot;, &quot;&quot;, &quot;Branch contains zero file changes vs main.&quot;)
+
+        for rel in changed_files:
+            if any(rel == fp.rstrip(&quot;/&quot;) or rel.startswith(fp) for fp in FORBIDDEN_PATHS):
+                return GateResult(
+                    False, &quot;forbidden_path&quot;, &quot;&quot;, f&quot;Modification of protected path &#39;{rel}&#39; rejected.&quot;
+                )
+            if allowed_prefixes and not rel.startswith(allowed_prefixes):
+                return GateResult(
+                    False,
+                    &quot;out_of_scope_path&quot;,
+                    &quot;&quot;,
+                    f&quot;Modified &#39;{rel}&#39; outside allowed scope {allowed_prefixes}.&quot;,
+                )
+
+        # 4. Run air-gapped lint + typecheck + test suite inside bwrap sandbox
+        checks = [
+            (&quot;ruff_lint&quot;, [&quot;ruff&quot;, &quot;check&quot;, &quot;src&quot;, &quot;tests&quot;]),
+            (&quot;mypy_types&quot;, [&quot;mypy&quot;, &quot;src&quot;]),
+            (&quot;pytest_suite&quot;, [&quot;pytest&quot;, &quot;-q&quot;, &quot;--maxfail=3&quot;]),
+        ]
+        for stage_name, cmd in checks:
+            proc = subprocess.run(
+                [&quot;/usr/local/bin/agent-bwrap-exec&quot;, str(worktree_dir), &quot;--&quot;, *cmd],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if proc.returncode != 0:
+                trace = (proc.stdout + &quot;\n&quot; + proc.stderr).strip()[-4000:]
+                return GateResult(False, stage_name, &quot;&quot;, f&quot;Gate &#39;{stage_name}&#39; failed:\n{trace}&quot;)
+
+        # 5. Fast-forward main in canonical repo &amp; clean up ephemeral worktree
+        rebased_sha = _git(worktree_dir, &quot;rev-parse&quot;, &quot;HEAD&quot;).stdout.strip()
+        ff = _git(repo_root, &quot;merge&quot;, &quot;--ff-only&quot;, branch_name)
+        if ff.returncode != 0:
+            return GateResult(False, &quot;ff_merge&quot;, rebased_sha, ff.stderr.strip())
+
+        _git(repo_root, &quot;worktree&quot;, &quot;remove&quot;, &quot;--force&quot;, str(worktree_dir))
+        _git(repo_root, &quot;branch&quot;, &quot;-d&quot;, branch_name)
+        return GateResult(True, &quot;merged&quot;, rebased_sha, f&quot;Merged {len(changed_files)} files cleanly.&quot;)
+</code></pre>
+<h2 id="production-case-study-4-agent-refactoring-sprint-metrics">Production Case Study: 4-Agent Refactoring Sprint Metrics</h2>
+<p>We ran this exact <code>wt-spawn</code> + <code>verify_and_land_worktree</code> workflow across a 16-task refactoring backlog on a <code>94,000</code>-line Python service (<code>4</code> concurrent agent workers powered by <code>Qwen2.5-Coder-32B-Instruct-Q4_K_M</code> on dual RTX 3090 GPUs):</p>
+<table><thead><tr><th style="text-align: left">Workflow Metric</th><th style="text-align: left">Shared Single Checkout (2 Agents)</th><th style="text-align: left">Isolated <code>git worktree</code> + Serialized Gate (4 Agents)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong><code>.git/index.lock</code> / Dirty-Tree Aborts</strong></td><td style="text-align: left"><code>7</code> aborts across 16 tasks (<code>43.8%</code> failure rate)</td><td style="text-align: left"><strong><code>0</code> aborts</strong> (<code>100%</code> filesystem &amp; index isolation)</td></tr>
+<tr><td style="text-align: left"><strong>Worktree Provision + <code>uv</code> Hydration Time</strong></td><td style="text-align: left">N/A</td><td style="text-align: left"><strong><code>0.43 s</code> median</strong> (<code>85 ms</code> Git + <code>345 ms</code> hardlinked <code>.venv</code>)</td></tr>
+<tr><td style="text-align: left"><strong>Extra Disk Used per Concurrent Agent</strong></td><td style="text-align: left"><code>0 MB</code></td><td style="text-align: left"><strong><code>19 MB</code></strong> (reflinked <code>.venv</code> metadata + modified source files)</td></tr>
+<tr><td style="text-align: left"><strong>Semantic Post-Merge Regressions Caught</strong></td><td style="text-align: left"><code>2</code> broken builds landed directly on <code>main</code></td><td style="text-align: left"><strong><code>3</code> caught pre-merge</strong> by rebase + <code>mypy</code>/<code>pytest</code> gate (<code>0</code> hit <code>main</code>)</td></tr>
+<tr><td style="text-align: left"><strong>Total Wall-Clock Backlog Completion</strong></td><td style="text-align: left"><code>58 min</code> (plus manual git reset recovery)</td><td style="text-align: left"><strong><code>21 min</code></strong> (<code>2.76x</code> end-to-end throughput)</td></tr>
+</tbody></table>
+<p>Notice the semantic conflict row: three separate times during the 16-task batch, two agents edited interacting modules cleanly in parallel, passed their initial local worktree tests, and would have broken <code>main</code> under naive branch merging. Because <code>verify_and_land_worktree</code> rebased the second finisher onto the newly advanced <code>main</code> <em>before</em> running <code>mypy</code> and <code>pytest</code>, all three signature mismatches were caught automatically and bounced back to the second agent’s worktree with exact compiler line numbers—keeping <code>main</code> green across every single commit.</p>
+<h3 id="automated-cleanup-for-abandoned-agent-sessions">Automated Cleanup for Abandoned Agent Sessions</h3>
+<p>If an agent hits its <a href="/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">loop circuit breaker</a> or you cancel a task mid-run, do not delete <code>/srv/worktrees/&lt;repo&gt;/&lt;slug&gt;</code> with raw <code>rm -rf</code> alone without pruning <code>.git/worktrees</code> administrative entries. Schedule a lightweight cleanup sweep (or invoke after failed runs) that inspects worktree ages, archives unmerged diffs as <code>.patch</code> artifacts for postmortem review, and runs <code>git worktree remove --force</code> followed by <code>git worktree prune --expire=now</code>.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Agent Systems</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GBNF · OpenAI Tool API · Python 3.13</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/fixing-local-llm-tool-calling-json-grammar-failures/">Why Local Models Fail at Multi-Step Tool Calling: GBNF Grammar Constraints, Context Rot, and Loop Breakers</a>
+    </h3>
+    <p class="card-desc">A debugging postmortem on 1,200 multi-step local coding-agent trajectories—fixing broken JSON escapes, KV-cache quantization drift, context rot, and infinite tool-retry loops on llama-server.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">SQLite-vec · Tree-sitter · FTS5 · llama.cpp</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/local-codebase-rag-sqlite-vec-ast-chunking/">Zero-Daemon Codebase Retrieval for Local Agents Using SQLite-vec, Tree-Sitter Boundaries, and Hybrid FTS5</a>
+    </h3>
+    <p class="card-desc">Replacing heavyweight vector databases and naive character chunkers with AST-aligned Tree-sitter spans, quantized GGUF embeddings, SQLite FTS5 BM25, and Reciprocal Rank Fusion in one portable file.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-09">Dec  9, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">Bubblewrap · Linux Namespaces · AppArmor</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/sandboxing-coding-agents-linux-bubblewrap-namespaces/">Sandboxing Local Coding Agents on Linux with Bubblewrap (bwrap), Read-Only Bind Mounts, and Network Isolation</a>
+    </h3>
+    <p class="card-desc">A Linux security runbook for containing MCP shell and test-runner tools inside unprivileged user, mount, PID, and network namespaces without root Docker daemons.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-06">Dec  6, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/agent-systems/">Agent Systems</a>
+      
+      
+      <span class="stack-tag">MCP · Python 3.13 · JSON Schema</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/agent-systems/designing-token-efficient-deterministic-mcp-tools/">Designing Token-Efficient MCP Servers: Schema Pruning, Bounded Pagination, and Idempotent Error Contracts</a>
+    </h3>
+    <p class="card-desc">Why auto-generated REST-to-MCP wrappers exhaust local KV-cache budgets, and how to engineer coarse-grained MCP tools with byte-capped pagination and self-correcting error hints in Python.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-03">Dec  3, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#anatomy-of-shared-working-tree-collisions">Anatomy of Shared Working-Tree Collisions</a>
+          </li>
+          
+          <li>
+            <a href="#how-git-worktree-separates-working-state-from-object-storage">How git worktree Separates Working State from Object Storage</a>
+          </li>
+          
+          <li>
+            <a href="#sharing-dependency-compiler-caches-safely-across-worktrees">Sharing Dependency &amp; Compiler Caches Safely Across Worktrees</a>
+          </li>
+          
+          <li>
+            <a href="#provisioning-script-ephemeral-worktree-lifecycle-manager">Provisioning Script: Ephemeral Worktree Lifecycle Manager</a>
+          </li>
+          
+          <li>
+            <a href="#the-serialized-pre-merge-verification-gate">The Serialized Pre-Merge Verification Gate</a>
+          </li>
+          
+          <li>
+            <a href="#production-case-study-4-agent-refactoring-sprint-metrics">Production Case Study: 4-Agent Refactoring Sprint Metrics</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

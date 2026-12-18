@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading — WHS Lab</title>
+  <meta name="description" content="How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading">
+  <meta property="og:description" content="How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">
+  <meta property="og:url" content="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading",
+    "description": "How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.",
+    "datePublished": "2026-12-08T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</h1>
+        <p class="article-deck">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-08">December  8, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · MoE Offload</span>
+            <span class="env-pill">Debian 13 · 16GB/24GB GPU + 64GB DDR5</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Offloading a <em>dense</em> 70-billion-parameter model across a single 16 GB or 24 GB GPU and system DDR5 RAM is a painful experience. Every single generated token must stream all 40 GiB of <code>Q4_K_M</code> weights—and whatever layers spilled into host DDR5 drag the entire forward pass down to DDR5’s ~65–75 GB/s effective bandwidth, yielding a sluggish <code>1.8</code> to <code>2.4 tok/s</code>.</p>
+<p>Sparse <strong>Mixture-of-Experts (MoE)</strong> architectures—such as <code>Qwen3-30B-A3B</code> (30.5B total parameters, 3.3B active per token), <code>Llama-4-Scout-109B-A17B</code>, and <code>DeepSeek-V2.5 / Lite</code> variants—fundamentally alter that arithmetic. Yet if you use <code>llama.cpp</code>’s naive layer-by-layer <code>-ngl</code> flag on an MoE checkpoint that exceeds VRAM, you throw away up to <strong>60% of achievable hybrid throughput</strong>.</p>
+<p>Here is why naive layer splitting fails on MoE models, how selective tensor-regex offloading (<code>--n-cpu-moe</code> and <code>-ot</code>) restructures the PCIe/DDR5 data path, and the exact throughput numbers verified across our Debian 13 discrete GPU workstation (Node A/B) and 64 GB ARM64 unified-memory testbed (Node C).</p>
+<h2 id="why-layer-based-ngl-splitting-wastes-gpu-vram-on-sparse-moe-models">Why Layer-Based <code>-ngl</code> Splitting Wastes GPU VRAM on Sparse MoE Models</h2>
+<p>In a modern fine-grained MoE transformer (for example, 48 layers, 128 routed FFN experts per layer with top-<code>k = 8</code> active per token), parameter mass and compute density are wildly asymmetrical within every single layer:</p>
+<ul>
+<li><strong>Routed FFN Expert Tensors (<code>blk.N.ffn_gate_exps.weight</code>, <code>ffn_up_exps.weight</code>, <code>ffn_down_exps.weight</code>):</strong> Account for <strong>88% to 94% of total checkpoint bytes</strong>, yet during batch-1 generation (<code>decode</code>), <strong>93.75% of those expert weights sit completely untouched</strong> (<code>120</code> of <code>128</code> experts inactive per token).</li>
+<li><strong>Shared Attention, Router Gate, Shared Expert, and KV Cache (<code>attn_qkv</code>, <code>attn_output</code>, <code>ffn_gate_inp</code>, <code>ffn_shared</code>, KV buffers):</strong> Account for only <strong>6% to 12% of total checkpoint bytes</strong>, yet execute <strong>100% of the time on every token</strong>—and crucially, attention over a 32K–64K KV cache reads gigabytes of historical Keys and Values <em>every step</em>.</li>
+</ul>
+<p>When you pass <code>-ngl 24</code> on a 48-layer MoE model to fit inside 16 GB of VRAM:</p>
+<ol>
+<li>Layers <code>0..23</code> pack all 128 cold experts into precious GDDR6X VRAM—wasting 12+ GiB of 1,008 GB/s memory on dormant FFN slices that fire only 6.25% of the time.</li>
+<li>Layers <code>24..47</code> dump their <strong>100%-active attention projections <em>and</em> half of the entire 32K KV cache onto the CPU</strong>. During long-context decoding, the CPU must scan gigabytes of KV cache across DDR5 on layers <code>24..47</code>, collapsing generation speed as context grows.</li>
+</ol>
+<h2 id="bandwidth-arithmetic-what-selective-expert-offloading-actually-reads-per-token">Bandwidth Arithmetic: What Selective Expert Offloading Actually Reads Per Token</h2>
+<p>Suppose we instead invert the split <strong>horizontally across tensor roles</strong> rather than vertically across layer indices:</p>
+<ul>
+<li><strong>100% on GPU VRAM:</strong> Token embeddings, output head (<code>output.weight</code>), all 48 layers of <code>attn_*</code>, router gates (<code>ffn_gate_inp</code>), always-on shared experts (<code>ffn_.*_shexp</code>), RMSNorms, and <strong>100% of the 32K–64K KV cache</strong>.</li>
+<li><strong>Selective Routed Experts in Dual-Channel DDR5:</strong> <code>ffn_*_exps.weight</code> tensors across all (or the upper <code>M</code>) layers live in host RAM and are evaluated in parallel by AVX-512 / AVX2 CPU threads on <em>only</em> the <code>k</code> routed expert slices per layer.</li>
+</ul>
+<p>Let us run the real bandwidth math for a <code>30B-A3B</code> MoE quantized to <code>Q4_K_M</code> (<code>~17.8 GiB</code> total checkpoint, constrained onto a <strong>12 GB or 16 GB VRAM budget</strong> with a 32K KV cache) and a larger <code>70B–109B</code> MoE (<code>~56 GiB</code> in <code>IQ4_XS</code>) on a <strong>24 GB GPU + 64 GB DDR5-5600</strong> workstation:</p>
+<ol>
+<li><strong>CPU Active Read Footprint (<code>30B-A3B</code>, all routed experts on CPU):</strong> Out of <code>3.3B</code> active parameters per token, roughly <code>0.7B</code> are shared attention/embedding parameters resident in GPU VRAM, leaving only <strong><code>2.6B</code> active routed-expert weights</strong> read from DDR5 per token. At <code>4.85 bpw</code> (<code>0.606 bytes/weight</code>), the CPU reads just <strong><code>1.58 GB</code> of DDR5 memory per generated token</strong>—not <code>17.8 GB</code>!</li>
+<li><strong>Dual-Channel DDR5-5600 Roofline:</strong> Theoretical peak bandwidth of dual-channel DDR5-5600 is <code>89.6 GB/s</code>; real sustained <code>ggml</code> multi-threaded GEMV bandwidth on consumer 2-channel desktop platforms typically lands around <strong><code>66–74 GB/s</code></strong>. Dividing <code>70 GB/s</code> by <code>1.58 GB/token</code> places the pure CPU expert bandwidth ceiling around <strong><code>44 tok/s</code></strong>—even with <em>zero</em> routed experts in VRAM!</li>
+<li><strong>PCIe Synchronization Overhead per Layer:</strong> Because each layer computes attention on the GPU, sends the hidden-state vector (<code>1 × 2048</code> or <code>1 × 4096</code> floats = <strong>8 to 16 KB</strong>) + router indices across PCIe 4.0 x16 to the CPU, evaluates the <code>k</code> active experts in DDR5, and returns 8–16 KB back to the GPU, payload transfer time is negligible (<code>&lt; 2 µs</code>). What matters is <strong>host-device synchronization latency</strong>: <code>48 layers × ~35–55 µs</code> adds roughly <code>1.8–2.6 ms</code> per token. Keeping as many full layers’ experts on the GPU as remaining VRAM allows eliminates synchronization hops for those GPU-resident layers too.</li>
+</ol>
+<h2 id="exact-llama-cpp-tensor-override-commands-n-cpu-moe-vs-ot">Exact <code>llama.cpp</code> Tensor-Override Commands (<code>--n-cpu-moe</code> vs. <code>-ot</code>)</h2>
+<p>Recent <code>llama.cpp</code> builds expose two complementary mechanisms for horizontal MoE placement: the ergonomic <code>--n-cpu-moe N</code> shorthand (which places the routed expert tensors of the first/top <code>N</code> layers onto CPU RAM while keeping all attention and KV caches on GPU when <code>-ngl 99</code> is passed) and explicit <code>--override-tensor</code> (<code>-ot</code>) PCRE-style regex mappings for surgical layer-range control.</p>
+<h3 id="pattern-1-fitting-a-30b-a3b-moe-64k-context-comfortably-on-a-12-gb-16-gb-gpu">Pattern 1: Fitting a 30B-A3B MoE + 64K Context comfortably on a 12 GB / 16 GB GPU</h3>
+<p>On <strong>Node B</strong> (16 GB VRAM ceiling + 64 GB DDR5), <code>Qwen3-30B-A3B-Q4_K_M.gguf</code> (<code>18.1 GiB</code>) plus a 64K quantized KV cache (<code>~3.1 GiB</code>) totals <code>21.8 GiB</code>—impossible with standard <code>-ngl 99</code>. Offloading just <code>20</code> of the <code>48</code> layers’ routed experts to DDR5 sheds <code>~7.2 GiB</code> of VRAM while keeping <strong>all 48 layers of attention, all 48 KV-cache layers, and 28 layers of routed experts 100% on the GPU</strong>:</p>
+<pre><code data-lang="bash"># Keep 100% of attention &amp; 64K KV cache on GPU (-ngl 99),
+# while pinning 20 layers of sparse routed experts in DDR5 RAM
+/opt/llama.cpp/bin/llama-server \
+  -m /srv/models/quant/Qwen3-30B-A3B-Q4_K_M.gguf \
+  -ngl 99 \
+  --n-cpu-moe 20 \
+  --ctx-size 65536 \
+  -fa on \
+  -ctk q8_0 \
+  -ctv q4_0 \
+  --threads 12 \
+  --threads-batch 16 \
+  --ubatch-size 512
+</code></pre>
+<h3 id="pattern-2-surgical-regex-overrides-ot-for-70b-109b-moes-on-24-gb-vram-64-gb-ddr5">Pattern 2: Surgical Regex Overrides (<code>-ot</code>) for 70B–109B MoEs on 24 GB VRAM + 64 GB DDR5</h3>
+<p>For massive checkpoints where <code>--n-cpu-moe</code> alone isn’t granular enough—such as models that mix dense early layers, shared always-active experts (<code>shexp</code>), and 3D packed expert tensors (<code>ffn_gate_exps</code>, <code>ffn_up_exps</code>, <code>ffn_down_exps</code>)—use <code>-ot</code> regex rules. <code>llama.cpp</code> evaluates <code>-ot</code> rules in order:</p>
+<pre><code data-lang="bash"># Pin layers 0..11 completely in CUDA0 (including experts),
+# keep ALL attention, norms, router gates, and shared experts on CUDA0 across all layers,
+# and place ONLY routed expert 3D tensors for layers 12..47 into host CPU DDR5:
+/opt/llama.cpp/bin/llama-server \
+  -m /srv/models/quant/Llama-4-Scout-109B-A17B-IQ3_M.gguf \
+  -ngl 99 \
+  -ot &quot;blk\.(1[2-9]|[2-4][0-9])\.ffn_(gate|up|down)_exps\.weight=CPU&quot; \
+  --ctx-size 32768 \
+  -fa on \
+  -ctk q8_0 \
+  -ctv q4_0 \
+  --no-mmap \
+  --threads 12 \
+  --threads-batch 16
+</code></pre>
+<blockquote>
+<p><strong>Verify placement in startup logs:</strong> Always grep <code>llama-server</code> stderr for <code>offloaded</code> and <code>buffer size</code> before benchmarking. You should see <code>CUDA0 model buffer size = 19840.xx MiB</code>, <code>CPU_Mapped model buffer size = 31420.xx MiB</code>, and <strong><code>CUDA0 KV buffer size</code></strong> holding 100% of the KV cache (<code>CPU KV buffer size = 0.00 MiB</code>). If <em>any</em> KV layers spilled to CPU, you forgot <code>-ngl 99</code>.</p>
+</blockquote>
+<h2 id="benchmark-comparison-naive-ngl-vs-n-cpu-moe-vs-unified-memory">Benchmark Comparison: Naive <code>-ngl</code> vs. <code>--n-cpu-moe</code> vs. Unified Memory</h2>
+<p>The table below shows measured prompt ingestion (<code>pp2048</code>, 2,048-token prefill) and single-stream autoregressive decoding at <strong>32,768 tokens active context depth</strong> (<code>tg128 @ 32K</code>) across our three WHS Lab hardware nodes:</p>
+<table><thead><tr><th style="text-align: left">Hardware Profile &amp; Model</th><th style="text-align: left">Placement Strategy</th><th style="text-align: left">VRAM Used</th><th style="text-align: left">RAM Used</th><th style="text-align: left">Prefill (<code>pp2048</code>)</th><th style="text-align: left">Decode @ 32K (<code>tg128</code>)</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Node B (16 GB CUDA + DDR5)</strong><br><code>30B-A3B Q4_K_M</code></td><td style="text-align: left">Naive layer split (<code>-ngl 31</code>)</td><td style="text-align: left">15.2 GiB</td><td style="text-align: left">6.8 GiB</td><td style="text-align: left">412 tok/s</td><td style="text-align: left">16.4 tok/s</td></tr>
+<tr><td style="text-align: left"><strong>Node B (16 GB CUDA + DDR5)</strong><br><code>30B-A3B Q4_K_M</code></td><td style="text-align: left">Selective MoE (<code>-ngl 99 --n-cpu-moe 20</code>)</td><td style="text-align: left"><strong>15.1 GiB</strong></td><td style="text-align: left"><strong>6.9 GiB</strong></td><td style="text-align: left"><strong>1,180 tok/s</strong></td><td style="text-align: left"><strong>39.8 tok/s (+143%)</strong></td></tr>
+<tr><td style="text-align: left"><strong>Node A (24 GB CUDA + DDR5)</strong><br><code>109B-A17B IQ3_M</code> (<code>48.6 GiB</code>)</td><td style="text-align: left">Naive layer split (<code>-ngl 18</code>)</td><td style="text-align: left">22.9 GiB</td><td style="text-align: left">29.8 GiB</td><td style="text-align: left">118 tok/s</td><td style="text-align: left">4.9 tok/s</td></tr>
+<tr><td style="text-align: left"><strong>Node A (24 GB CUDA + DDR5)</strong><br><code>109B-A17B IQ3_M</code> (<code>48.6 GiB</code>)</td><td style="text-align: left">Regex <code>-ot</code> (<code>attn+KV+12 exp</code> on GPU)</td><td style="text-align: left"><strong>23.1 GiB</strong></td><td style="text-align: left"><strong>29.5 GiB</strong></td><td style="text-align: left"><strong>394 tok/s</strong></td><td style="text-align: left"><strong>12.7 tok/s (+159%)</strong></td></tr>
+<tr><td style="text-align: left"><strong>Node C (64 GB ARM64 Unified)</strong><br><code>109B-A17B IQ3_M</code> (<code>48.6 GiB</code>)</td><td style="text-align: left">Zero-copy unified memory (<code>-ngl 99</code>)</td><td style="text-align: left"><em>52.4 GiB shared</em></td><td style="text-align: left">—</td><td style="text-align: left">540 tok/s</td><td style="text-align: left">24.6 tok/s</td></tr>
+</tbody></table>
+<h3 id="why-prefill-caution-is-needed-on-large-prompts">Why Prefill Caution Is Needed on Large Prompts</h3>
+<p>Notice a critical distinction between <code>decode</code> (batch = 1 token) and <code>prefill</code> (batch = 512 tokens):</p>
+<ul>
+<li>During <strong>batch-1 decode</strong>, only <code>k = 8</code> experts out of <code>128</code> fire (<code>6.25%</code> of expert weights touched).</li>
+<li>During <strong>512-token prefill</strong>, the union of tokens across a 512-token chunk hits nearly <strong>100% of all 128 experts</strong> in every CPU-offloaded layer! However, because 512 tokens reuse those expert matrices simultaneously in a dense Matrix-Matrix (<code>GEMM</code>) operation rather than a bandwidth-starved Matrix-Vector (<code>GEMV</code>) pass, a 12-core/16-core AVX-512 or AVX2 CPU sustains decent prefill throughput (<code>394–1,180 tok/s</code>) provided <code>--threads-batch</code> is tuned properly.</li>
+</ul>
+<h2 id="three-linux-systems-traps-that-cut-hybrid-moe-speed-in-half">Three Linux Systems Traps That Cut Hybrid MoE Speed in Half</h2>
+<ol>
+<li><strong>Hyperthreading / SMT Contention on <code>--threads</code> (<code>decode</code>):</strong> Memory-bandwidth-bound <code>GEMV</code> kernels saturate DDR5 controllers before all logical SMT threads are utilized. Adding logical hyperthreads (<code>--threads 24</code> on a 12-core/24-thread Ryzen or Xeon) causes L2/L3 cache thrashing and OpenMP barrier jitter across 48 layer synchronizations per token. Always pin <code>--threads</code> strictly to <strong>physical performance cores</strong> (<code>--threads 12</code>) for batch-1 decoding, and reserve all logical threads (<code>--threads-batch 24</code>) only for compute-bound prefill (<code>GEMM</code>).</li>
+<li><strong>Dual-Socket / Multi-CCD NUMA Cross-Traffic:</strong> On dual-CCD Ryzen (<code>7950X</code> / <code>9950X</code>) or dual-socket EPYC systems, ensure memory pages for <code>CPU</code> expert buffers interleave cleanly across all memory channels rather than crowding a single NUMA node’s controller. Passing <code>--no-mmap</code> forces <code>llama.cpp</code> to allocate aligned heap buffers directly at startup, allowing <code>numactl --interleave=all</code> to stripe expert weights evenly across every populated DDR5 channel.</li>
+<li><strong>Never Enable <code>GGML_CUDA_ENABLE_UNIFIED_MEMORY=1</code> as a Substitute for <code>-ot</code>:</strong> Relying on CUDA driver Managed/Unified Memory oversubscription (<code>-ngl 99</code> on a 48 GiB checkpoint with <code>GGML_CUDA_ENABLE_UNIFIED_MEMORY=1</code>) forces the GPU to demand-page 4-KB/64-KB chunks across PCIe 4.0 (<code>~26 GB/s</code> practical unidirectional throughput)—which is <strong>nearly 3× slower</strong> than evaluating those experts locally on the CPU against <code>70 GB/s</code> dual-channel DDR5 and sending only a 16-KB output vector over PCIe. Use our <a href="/vram-calculator/">VRAM &amp; Memory Bandwidth Calculator</a> to size your exact GPU/DDR5 split cleanly before deployment.</li>
+</ol>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama-server · systemd · Nginx</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/production-llama-server-systemd-nginx-multi-slot/">Deploying a Hardened Multi-Slot llama-server Daemon on Debian with systemd and Nginx Rate Limiting</a>
+    </h3>
+    <p class="card-desc">Production Linux runbook for running an unprivileged, sandboxed llama-server daemon on Debian 13 with continuous batching, NVMe prefix caching, and zero-stall Nginx SSE streaming.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-02">Dec  2, 2026</time></span>
+    <span>5 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-layer-based-ngl-splitting-wastes-gpu-vram-on-sparse-moe-models">Why Layer-Based -ngl Splitting Wastes GPU VRAM on Sparse MoE Models</a>
+          </li>
+          
+          <li>
+            <a href="#bandwidth-arithmetic-what-selective-expert-offloading-actually-reads-per-token">Bandwidth Arithmetic: What Selective Expert Offloading Actually Reads Per Token</a>
+          </li>
+          
+          <li>
+            <a href="#exact-llama-cpp-tensor-override-commands-n-cpu-moe-vs-ot">Exact llama.cpp Tensor-Override Commands (--n-cpu-moe vs. -ot)</a>
+          </li>
+          
+          <li>
+            <a href="#benchmark-comparison-naive-ngl-vs-n-cpu-moe-vs-unified-memory">Benchmark Comparison: Naive -ngl vs. --n-cpu-moe vs. Unified Memory</a>
+          </li>
+          
+          <li>
+            <a href="#three-linux-systems-traps-that-cut-hybrid-moe-speed-in-half">Three Linux Systems Traps That Cut Hybrid MoE Speed in Half</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

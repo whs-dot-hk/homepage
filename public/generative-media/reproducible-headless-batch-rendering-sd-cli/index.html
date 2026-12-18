@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles — WHS Lab</title>
+  <meta name="description" content="A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles">
+  <meta property="og:description" content="A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/generative-media/reproducible-headless-batch-rendering-sd-cli/">
+  <meta property="og:url" content="https://whs.hk/generative-media/reproducible-headless-batch-rendering-sd-cli/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Generative Media", "item": "https://whs.hk/generative-media/" },
+      { "@type": "ListItem", "position": 3, "name": "Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles",
+    "description": "A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.",
+    "datePublished": "2026-12-01T13:20:00Z",
+    "dateModified": "2026-12-14T14:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link is-active" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/generative-media/">Generative Media</a>
+    <span aria-hidden="true">/</span>
+    <span>Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/generative-media/">Generative Media</a>
+        <h1 class="article-title">Building a Deterministic, Metadata-Tracked Batch Generation Pipeline on Linux with sd-cli and Makefiles</h1>
+        <p class="article-deck">A systems runbook for replacing fragile browser node graphs with reproducible GNU Make targets, cryptographic JSON sidecar manifests, RNG pinning, and GPU thermal duty-cycle guards on Debian 13.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-12-01">December  1, 2026</time>
+                
+                · Verified <time datetime="2026-12-14">Dec 14, 2026</time>
+                
+                · 5 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">sd-cli · GNU Make · jq · exiftool</span>
+            <span class="env-pill">Debian 13 (Linux 6.12) · Headless Node A</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Visual browser node-graph UIs are helpful for 20-minute interactive prototyping, and an operational liability the moment you manage a 40-shot storyboard over multiple weeks. Every engineer who has maintained a Python web UI stack on Linux recognizes the failure pattern: an automatic custom-node <code>git pull</code> updates a <code>transformers</code> or <code>torch</code> dependency, breaks an attention custom kernel, silently changes the default noise RNG from CPU to GPU, and renders last Tuesday’s approved hero frame impossible to reproduce—even when you still have the original PNG dragged onto your canvas.</p>
+<p>When an image or keyframes sequence is part of a real software or media build, generative assets deserve the exact same systems discipline as compiled C++ binaries: <strong>declarative text specifications under Git control, cryptographic SHA-256 verification of model weights, dependency-aware incremental rebuilds via <code>GNU Make</code>, and unattended thermal protection during overnight batch runs.</strong></p>
+<p>Here is the zero-Python headless batch pipeline we run on Node A (Debian 13 Trixie, Linux 6.12 LTS) around a statically linked <code>sd-cli</code> (<code>stable-diffusion.cpp</code>) binary.</p>
+<h2 id="why-same-seed-same-prompt-still-drifts-across-runs">Why “Same Seed + Same Prompt” Still Drifts Across Runs</h2>
+<p>Before automating batch jobs, you must close the four hidden sources of numerical non-determinism that cause identical seeds (<code>--seed 42081</code>) to produce noticeably different compositions across sessions:</p>
+<ol>
+<li><strong>PRNG Algorithm Mismatch (<code>--rng std_default</code> vs. <code>--rng cuda</code>):</strong> Initial Gaussian latent tensors $x_T \sim \mathcal{N}(0, I)$ are populated using a pseudo-random generator. <code>stable-diffusion.cpp</code> supports both C++ <code>std::mt19937</code> (<code>std_default</code>) and NVIDIA Philox/cuRAND (<code>cuda</code>, matching PyTorch CUDA generator sequences). Always lock <code>--rng cuda</code> (or <code>--rng std_default</code> on portable Vulkan rigs) explicitly in your build flags rather than relying on compile-time defaults.</li>
+<li><strong>Silent GGUF Checkpoint Swaps:</strong> Two files named <code>flux1-dev-Q5_K.gguf</code> downloaded from different Hugging Face repositories can differ in mixed-precision tensor overrides (<code>img_in</code> in <code>F16</code> vs. <code>Q8_0</code>, as detailed in our <a href="/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">DiT GGUF Quantization Study</a>). Filename recording is worthless; your sidecar manifest must record the <strong>SHA-256 digest</strong> of the backbone, text encoders, VAE, and every active LoRA file.</li>
+<li><strong>Thread-Count Reduction Order on CPU Offload:</strong> While <code>--clip-on-cpu</code> floating-point reductions across <code>--threads 8</code> vs. <code>--threads 16</code> vary by less than $10^{-6}$ in <code>T5-XXL</code> hidden states, pinning <code>--threads</code> in batch scripts guarantees consistent host memory bandwidth and deterministic execution timing.</li>
+<li><strong>Compiled Binary Drift:</strong> Record <code>sd-cli --version</code> (or the exact <code>git rev-parse --short HEAD</code> commit hash of <code>/usr/local/bin/sd-cli</code>) alongside every output artifact.</li>
+</ol>
+<h2 id="project-directory-layout-shot-specs-as-source-code">Project Directory Layout: Shot Specs as Source Code</h2>
+<p>Treat each shot as a tiny declarative <code>.json</code> specification file (<code>shots/shot_01.json</code>, <code>shots/shot_02.json</code>). Unlike 3,000-line serialized browser workflow graphs cluttered with X/Y node canvas coordinates, a clean shot spec stays under 20 lines and diffs cleanly in <code>git log -p</code>:</p>
+<pre><code>/srv/projects/tramway-short/
+├── Makefile
+├── scripts/
+│   ├── render_shot.sh          # Wrapper executing sd-cli + writing .manifest.json
+│   └── gpu_thermal_guard.sh    # NVML temperature &amp; power throttle gate
+├── shots/
+│   ├── shot_01_establishing.json
+│   ├── shot_02_booth_twoshot.json
+│   └── shot_03_alley_dolly.json
+└── build/
+    ├── shot_01_establishing.png
+    └── shot_01_establishing.manifest.json
+</code></pre>
+<p>Here is a representative declarative shot file (<code>shots/shot_01_establishing.json</code>):</p>
+<pre><code data-lang="json">{
+  &quot;shot_id&quot;: &quot;shot_01_establishing&quot;,
+  &quot;width&quot;: 1344,
+  &quot;height&quot;: 768,
+  &quot;seed&quot;: 519042,
+  &quot;steps&quot;: 26,
+  &quot;sampler&quot;: &quot;euler&quot;,
+  &quot;guidance&quot;: 3.2,
+  &quot;cfg_scale&quot;: 1.0,
+  &quot;rng&quot;: &quot;cuda&quot;,
+  &quot;backbone&quot;: &quot;/srv/models/dit/flux1-dev-Q5_K.gguf&quot;,
+  &quot;vae&quot;: &quot;/srv/models/vae/ae-f32.safetensors&quot;,
+  &quot;clip_l&quot;: &quot;/srv/models/clip/clip_l-f16.safetensors&quot;,
+  &quot;t5xxl&quot;: &quot;/srv/models/t5/t5xxl-Q8_0.gguf&quot;,
+  &quot;lora_dir&quot;: &quot;/srv/models/loras&quot;,
+  &quot;prompt&quot;: &quot;wide architectural shot of Kennedy Town waterfront tram terminus at blue hour, wet granite cobblestones, warm upper-deck tungsten windows &lt;lora:kodak5219_grain_r16:0.55&gt;&quot;,
+  &quot;negative_prompt&quot;: &quot;&quot;
+}
+</code></pre>
+<h2 id="thermal-duty-cycle-guard-scripts-gpu-thermal-guard-sh">Thermal Duty-Cycle Guard (<code>scripts/gpu_thermal_guard.sh</code>)</h2>
+<p>Running 80 consecutive <code>1344x768</code> DiT renders back-to-back pins a 24 GB consumer GPU at 300W–350W continuous board power for hours. Inside compact workstation towers—especially during humid 32°C Hong Kong summers—unthrottled back-to-back batches push VRAM junction temperatures past <code>96°C</code> and core hotspots past <code>84°C</code>, triggering driver clock-stretching or premature fan bearing wear.</p>
+<p>Instead of blindly sleeping <code>30s</code> after every image, <code>gpu_thermal_guard.sh</code> queries hardware telemetry directly via <code>nvidia-smi</code> (or <code>/sys/class/drm/card0/device/hwmon/hwmon*/temp1_input</code> on AMD <code>amdgpu</code> Linux kernels) and pauses <strong>only</strong> when core temperature exceeds a safe threshold (<code>74°C</code>), resuming automatically once the heatsink sheds thermal soak down to <code>62°C</code>:</p>
+<pre><code data-lang="bash">#!/usr/bin/env bash
+# scripts/gpu_thermal_guard.sh — Hysteresis cooldown gate + persistent power cap check
+set -euo pipefail
+
+MAX_TEMP_C=&quot;${MAX_TEMP_C:-74}&quot;
+RESUME_TEMP_C=&quot;${RESUME_TEMP_C:-62}&quot;
+GPU_INDEX=&quot;${GPU_INDEX:-0}&quot;
+
+read_gpu_temp() {
+  if command -v nvidia-smi &gt;/dev/null 2&gt;&amp;1; then
+    nvidia-smi -i &quot;$GPU_INDEX&quot; --query-gpu=temperature.gpu --format=csv,noheader,nounits | tr -d &#39; &#39;
+  elif [ -r /sys/class/drm/card0/device/hwmon/hwmon0/temp1_input ]; then
+    awk &#39;{ printf &quot;%d\n&quot;, $1 / 1000 }&#39; /sys/class/drm/card0/device/hwmon/hwmon0/temp1_input
+  else
+    echo 0
+  fi
+}
+
+cur_temp=&quot;$(read_gpu_temp)&quot;
+if [ &quot;$cur_temp&quot; -ge &quot;$MAX_TEMP_C&quot; ]; then
+  printf &#39;[thermal-guard] GPU%s at %sC (&gt;= %sC ceiling); cooling to %sC...\n&#39; \
+    &quot;$GPU_INDEX&quot; &quot;$cur_temp&quot; &quot;$MAX_TEMP_C&quot; &quot;$RESUME_TEMP_C&quot; &gt;&amp;2
+  while [ &quot;$cur_temp&quot; -gt &quot;$RESUME_TEMP_C&quot; ]; do
+    sleep 4
+    cur_temp=&quot;$(read_gpu_temp)&quot;
+  done
+  printf &#39;[thermal-guard] GPU%s cooled to %sC; resuming queue.\n&#39; &quot;$GPU_INDEX&quot; &quot;$cur_temp&quot; &gt;&amp;2
+fi
+</code></pre>
+<blockquote>
+<p><strong>Pro tip on Debian headless nodes:</strong> Pair this script with a system-level <code>nvidia-smi -pl 240</code> (capping a 350W card to 240W). Across our DiT benchmarks, a 30% power cap reduces GDDR6X junction temperatures by <code>11°C</code> while costing less than <code>7%</code> in Euler step throughput.</p>
+</blockquote>
+<h2 id="atomic-render-cryptographic-manifest-wrapper-scripts-render-shot-sh">Atomic Render &amp; Cryptographic Manifest Wrapper (<code>scripts/render_shot.sh</code>)</h2>
+<p>The render worker parses the JSON shot file with <code>jq</code>, checks cached <code>.sha256</code> model digests (so we don’t re-hash an 8 GB GGUF on every frame unless its <code>mtime</code> changed), invokes <code>sd-cli</code> into a temporary file so interrupted renders never leave corrupt half-written PNGs in <code>build/</code>, embeds XMP/PNG text metadata, and writes an auditable <code>.manifest.json</code> sidecar:</p>
+<pre><code data-lang="bash">#!/usr/bin/env bash
+# scripts/render_shot.sh &lt;shot_spec.json&gt; &lt;output.png&gt;
+set -euo pipefail
+
+SPEC_JSON=&quot;$1&quot;
+OUT_PNG=&quot;$2&quot;
+MANIFEST_JSON=&quot;${OUT_PNG%.png}.manifest.json&quot;
+TMP_PNG=&quot;${OUT_PNG}.tmp.png&quot;
+
+mkdir -p &quot;$(dirname &quot;$OUT_PNG&quot;)&quot;
+&quot;$(dirname &quot;$0&quot;)/gpu_thermal_guard.sh&quot;
+
+# Fast mtime-cached SHA-256 helper for multi-GB GGUF checkpoints
+cached_sha256() {
+  local file=&quot;$1&quot;
+  local stamp=&quot;${file}.sha256.cache&quot;
+  if [ ! -f &quot;$stamp&quot; ] || [ &quot;$file&quot; -nt &quot;$stamp&quot; ]; then
+    sha256sum &quot;$file&quot; | awk &#39;{print $1}&#39; &gt; &quot;$stamp&quot;
+  fi
+  cat &quot;$stamp&quot;
+}
+
+SHOT_ID=&quot;$(jq -r &#39;.shot_id&#39; &quot;$SPEC_JSON&quot;)&quot;
+WIDTH=&quot;$(jq -r &#39;.width&#39; &quot;$SPEC_JSON&quot;)&quot;
+HEIGHT=&quot;$(jq -r &#39;.height&#39; &quot;$SPEC_JSON&quot;)&quot;
+SEED=&quot;$(jq -r &#39;.seed&#39; &quot;$SPEC_JSON&quot;)&quot;
+STEPS=&quot;$(jq -r &#39;.steps&#39; &quot;$SPEC_JSON&quot;)&quot;
+SAMPLER=&quot;$(jq -r &#39;.sampler&#39; &quot;$SPEC_JSON&quot;)&quot;
+GUIDANCE=&quot;$(jq -r &#39;.guidance&#39; &quot;$SPEC_JSON&quot;)&quot;
+CFG=&quot;$(jq -r &#39;.cfg_scale&#39; &quot;$SPEC_JSON&quot;)&quot;
+RNG=&quot;$(jq -r &#39;.rng&#39; &quot;$SPEC_JSON&quot;)&quot;
+BACKBONE=&quot;$(jq -r &#39;.backbone&#39; &quot;$SPEC_JSON&quot;)&quot;
+VAE=&quot;$(jq -r &#39;.vae&#39; &quot;$SPEC_JSON&quot;)&quot;
+CLIP_L=&quot;$(jq -r &#39;.clip_l&#39; &quot;$SPEC_JSON&quot;)&quot;
+T5XXL=&quot;$(jq -r &#39;.t5xxl&#39; &quot;$SPEC_JSON&quot;)&quot;
+LORA_DIR=&quot;$(jq -r &#39;.lora_dir&#39; &quot;$SPEC_JSON&quot;)&quot;
+PROMPT=&quot;$(jq -r &#39;.prompt&#39; &quot;$SPEC_JSON&quot;)&quot;
+NEG_PROMPT=&quot;$(jq -r &#39;.negative_prompt&#39; &quot;$SPEC_JSON&quot;)&quot;
+
+START_EPOCH=&quot;$(date +%s)&quot;
+
+/usr/local/bin/sd-cli \
+  --diffusion-model &quot;$BACKBONE&quot; \
+  --vae &quot;$VAE&quot; \
+  --clip_l &quot;$CLIP_L&quot; \
+  --t5xxl &quot;$T5XXL&quot; \
+  --lora-model-dir &quot;$LORA_DIR&quot; \
+  --clip-on-cpu \
+  --diffusion-fa \
+  --vae-tiling \
+  --sampling-method &quot;$SAMPLER&quot; \
+  --guidance &quot;$GUIDANCE&quot; \
+  --cfg-scale &quot;$CFG&quot; \
+  --steps &quot;$STEPS&quot; \
+  -W &quot;$WIDTH&quot; -H &quot;$HEIGHT&quot; \
+  --seed &quot;$SEED&quot; \
+  --rng &quot;$RNG&quot; \
+  --threads 8 \
+  -p &quot;$PROMPT&quot; \
+  -n &quot;$NEG_PROMPT&quot; \
+  -o &quot;$TMP_PNG&quot;
+
+END_EPOCH=&quot;$(date +%s)&quot;
+ELAPSED=&quot;$((END_EPOCH - START_EPOCH))&quot;
+
+BACKBONE_SHA=&quot;$(cached_sha256 &quot;$BACKBONE&quot;)&quot;
+SD_BIN_SHA=&quot;$(sha256sum /usr/local/bin/sd-cli | awk &#39;{print $1}&#39;)&quot;
+PNG_SHA=&quot;$(sha256sum &quot;$TMP_PNG&quot; | awk &#39;{print $1}&#39;)&quot;
+
+# Embed self-contained provenance inside PNG tEXt chunk via exiftool if installed
+if command -v exiftool &gt;/dev/null 2&gt;&amp;1; then
+  exiftool -overwrite_original -q \
+    -PNG:Comment=&quot;shot=${SHOT_ID};seed=${SEED};rng=${RNG};steps=${STEPS};guidance=${GUIDANCE};backbone_sha256=${BACKBONE_SHA}&quot; \
+    &quot;$TMP_PNG&quot;
+fi
+
+mv -f &quot;$TMP_PNG&quot; &quot;$OUT_PNG&quot;
+
+jq -n \
+  --arg shot_id &quot;$SHOT_ID&quot; \
+  --arg rendered_at &quot;$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot; \
+  --argjson elapsed_sec &quot;$ELAPSED&quot; \
+  --arg sd_cli_sha256 &quot;$SD_BIN_SHA&quot; \
+  --arg backbone_path &quot;$BACKBONE&quot; \
+  --arg backbone_sha256 &quot;$BACKBONE_SHA&quot; \
+  --arg output_png_sha256 &quot;$PNG_SHA&quot; \
+  --slurpfile spec &quot;$SPEC_JSON&quot; \
+  &#39;{
+    shot_id: $shot_id,
+    rendered_at: $rendered_at,
+    elapsed_seconds: $elapsed_sec,
+    provenance: {
+      sd_cli_sha256: $sd_cli_sha256,
+      backbone_path: $backbone_path,
+      backbone_sha256: $backbone_sha256,
+      output_png_sha256: $output_png_sha256
+    },
+    parameters: $spec[0]
+  }&#39; &gt; &quot;$MANIFEST_JSON&quot;
+</code></pre>
+<h2 id="driving-incremental-rebuilds-with-gnu-make">Driving Incremental Rebuilds with <code>GNU Make</code></h2>
+<p>Why wrap <code>render_shot.sh</code> inside a <code>Makefile</code> instead of a naive <code>for f in shots/*.json</code> loop? Because <strong>incremental dependency tracking saves hours</strong>. If you edit the lighting prompt or LoRA multiplier inside <code>shots/shot_02_booth_twoshot.json</code> (using our calibrated weights from <a href="/generative-media/character-consistency-lora-weight-stacking-pitfalls/">Fixing LoRA Oversaturation and Rank Collisions</a>), running <code>make</code> re-renders <strong>only</strong> <code>shot_02</code> while leaving untouched approved shots intact:</p>
+<pre><code data-lang="makefile"># Makefile — Strictly serialized (-j1) GPU render graph for deterministic VRAM safety
+SHELL := /bin/bash
+.NOTPARALLEL:
+
+SHOT_SPECS := $(sort $(wildcard shots/*.json))
+RENDER_PNGS := $(patsubst shots/%.json,build/%.png,$(SHOT_SPECS))
+
+.PHONY: all verify clean
+
+all: $(RENDER_PNGS)
+
+build/%.png: shots/%.json scripts/render_shot.sh
+	@printf &quot;==&gt; Rendering target $@ from $&lt;\n&quot;
+	./scripts/render_shot.sh &quot;$&lt;&quot; &quot;$@&quot;
+
+verify:
+	@for m in build/*.manifest.json; do \
+	  jq -r &#39;[.shot_id, (.elapsed_seconds|tostring)+&quot;s&quot;, .provenance.backbone_sha256[0:12], .parameters.seed] | @tsv&#39; &quot;$$m&quot;; \
+	done | column -t
+
+clean:
+	rm -rf build/*.png build/*.manifest.json build/*.tmp.png
+</code></pre>
+<p>Notice <code>.NOTPARALLEL:</code> at the top of the <code>Makefile</code>. Even if an engineer muscle-memories <code>make -j8</code> on a Linux terminal, <code>.NOTPARALLEL:</code> prevents GNU Make from spawning eight concurrent <code>sd-cli</code> processes that would instantly thrash a 16 GB or 24 GB GPU into Out-of-Memory failure (see <a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Surviving 12 GB–16 GB VRAM in stable-diffusion.cpp</a>).</p>
+<h2 id="auditing-embedded-png-provenance-six-months-later">Auditing Embedded PNG Provenance Six Months Later</h2>
+<p>When a client or editor pulls a loose PNG frame out of a shared folder months later and asks how to generate a wider camera angle of that exact look, you no longer have to hunt through browser tabs. Inspecting either the PNG header or its sidecar manifest takes one command on Debian:</p>
+<pre><code data-lang="bash"># Read embedded provenance directly from the PNG tEXt chunk
+exiftool -s -s -s -PNG:Comment build/shot_01_establishing.png
+# Output: shot=shot_01_establishing;seed=519042;rng=cuda;steps=26;guidance=3.2;backbone_sha256=9f84c2e1...
+</code></pre>
+<p>Once your <code>build/</code> directory outputs deterministic image sequences or multi-frame raw video PNG strips, the final engineering step is encoding them into archival and web delivery containers without corrupting sRGB gamma or introducing interpolation ghosting—covered in <a href="/generative-media/ffmpeg-color-space-temporal-mastering-local-video/">Post-Processing Local AI Video with FFmpeg</a>.</p>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Generative Media</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · GGUF · CUDA/Vulkan</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Surviving 12 GB–16 GB VRAM in stable-diffusion.cpp: Tiled VAE Decoding, Text-Encoder Offloading, and Flash Diffusion</a>
+    </h3>
+    <p class="card-desc">A byte-level memory budget guide for running 12B–14B quantized Diffusion Transformers on 12 GB and 16 GB Linux GPUs using --clip-on-cpu, --diffusion-fa, and --vae-tiling without seam artifacts.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-13">Dec 13, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">ggml · Flux / Wan DiT · GGUF Q4_K–Q8_0</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/quantizing-diffusion-transformers-dit-gguf-quality/">Quantizing Diffusion Transformers (DiT) to GGUF: Where 4-Bit Weights Hold Up and Where Typography Breaks</a>
+    </h3>
+    <p class="card-desc">An empirical layer-sensitivity study comparing BF16, Q8_0, Q5_K, and Q4_K GGUF checkpoints across modern flow-matching image and video DiTs—covering AdaLN timestep modulation drift, kerning collapse, and mixed-precision tensor rules.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-10">Dec 10, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">Blender 4.3 CLI · OpenEXR · Structure DiT</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/blender-previs-camera-depth-control-diffusion/">Deterministic Shot Blocking with Blender Workbench Passes to Eliminate Generative Video Prompt Drift</a>
+    </h3>
+    <p class="card-desc">Case study on replacing generative camera-prompt guesswork with 2-second headless Blender 4.x Mist/Z-depth and silhouette passes to cut local GPU video retries by 80%.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-07">Dec  7, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/generative-media/">Generative Media</a>
+      
+      
+      <span class="stack-tag">stable-diffusion.cpp · Safetensors LoRA</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/generative-media/character-consistency-lora-weight-stacking-pitfalls/">Fixing LoRA Oversaturation, Identity Drift, and Rank Collisions in Local Character Pipelines</a>
+    </h3>
+    <p class="card-desc">A field troubleshooting guide for diagnosing fried high-contrast latent burn, guidance-distilled LoRA clipping, multi-subject trigger-token bleed, and GGUF runtime vs. static merge drift.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-04">Dec  4, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#why-same-seed-same-prompt-still-drifts-across-runs">Why “Same Seed + Same Prompt” Still Drifts Across Runs</a>
+          </li>
+          
+          <li>
+            <a href="#project-directory-layout-shot-specs-as-source-code">Project Directory Layout: Shot Specs as Source Code</a>
+          </li>
+          
+          <li>
+            <a href="#thermal-duty-cycle-guard-scripts-gpu-thermal-guard-sh">Thermal Duty-Cycle Guard (scripts/gpu_thermal_guard.sh)</a>
+          </li>
+          
+          <li>
+            <a href="#atomic-render-cryptographic-manifest-wrapper-scripts-render-shot-sh">Atomic Render &amp; Cryptographic Manifest Wrapper (scripts/render_shot.sh)</a>
+          </li>
+          
+          <li>
+            <a href="#driving-incremental-rebuilds-with-gnu-make">Driving Incremental Rebuilds with GNU Make</a>
+          </li>
+          
+          <li>
+            <a href="#auditing-embedded-png-provenance-six-months-later">Auditing Embedded PNG Provenance Six Months Later</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

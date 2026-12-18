@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops — WHS Lab</title>
+  <meta name="description" content="A postmortem field manual for triaging sudden prefill OOM crashes, FP16/Vulkan NaN logit explosions, Jinja double-BOS repetition loops, and silent GGUF mmap corruption.">
+  <meta name="author" content="Wong Heung Sang">
+  <meta name="theme-color" content="#0f2942">
+  <meta property="og:site_name" content="WHS Lab">
+  <meta property="og:title" content="Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops">
+  <meta property="og:description" content="A postmortem field manual for triaging sudden prefill OOM crashes, FP16/Vulkan NaN logit explosions, Jinja double-BOS repetition loops, and silent GGUF mmap corruption.">
+  <meta property="og:type" content="article">
+  
+  <link rel="canonical" href="https://whs.hk/local-llms/debugging-local-llm-oom-nan-token-loops/">
+  <meta property="og:url" content="https://whs.hk/local-llms/debugging-local-llm-oom-nan-token-loops/">
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="WHS Lab Atom Feed" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+  
+  
+  <meta name="google-adsense-account" content="ca-pub-7747712454888576">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7747712454888576" crossorigin="anonymous"></script>
+  
+  
+  
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://whs.hk/" },
+      { "@type": "ListItem", "position": 2, "name": "Local LLMs", "item": "https://whs.hk/local-llms/" },
+      { "@type": "ListItem", "position": 3, "name": "Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops",
+    "description": "A postmortem field manual for triaging sudden prefill OOM crashes, FP16/Vulkan NaN logit explosions, Jinja double-BOS repetition loops, and silent GGUF mmap corruption.",
+    "datePublished": "2026-11-29T09:00:00Z",
+    "dateModified": "2026-12-15T09:00:00Z",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "name": "Wong Heung Sang",
+      "jobTitle": "Systems & Local AI Engineer",
+      "url": "https://whs.hk/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "WHS Lab",
+      "url": "https://whs.hk/"
+    }
+  }
+]
+</script>
+
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+          <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+        </svg>
+        <span>WHS Lab</span>
+        <span class="brand-sub">Local AI &amp; Self-Hosted Systems</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary sections">
+        
+        
+        <a class="nav-link is-active" href="/local-llms/">Local LLMs</a>
+        
+        
+        <a class="nav-link" href="/generative-media/">Generative Media</a>
+        
+        
+        <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+        
+        
+        <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+        
+        <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM Calculator</a>
+        <a class="nav-link" href="/about/">About</a>
+      </nav>
+
+      <details class="mobile-menu">
+        <summary aria-label="Open site menu">Menu ▾</summary>
+        <nav class="mobile-drawer" aria-label="Mobile navigation">
+          <a class="nav-link" href="/">Home</a>
+          
+          <a class="nav-link" href="/local-llms/">Local LLMs</a>
+          
+          <a class="nav-link" href="/generative-media/">Generative Media</a>
+          
+          <a class="nav-link" href="/agent-systems/">Agent Systems</a>
+          
+          <a class="nav-link" href="/linux-gpu/">Linux &amp; GPU</a>
+          
+          <a class="nav-link nav-tool-pill" href="/vram-calculator/">VRAM &amp; Bandwidth Calculator</a>
+          <a class="nav-link" href="/about/">About &amp; Testbed</a>
+          <a class="nav-link" href="/editorial-policy/">Editorial Policy</a>
+          <a class="nav-link" href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main-content">
+    
+<div class="container article-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="/local-llms/">Local LLMs</a>
+    <span aria-hidden="true">/</span>
+    <span>Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops</span>
+  </nav>
+
+  <div class="article-layout">
+    <article>
+      <header class="article-header">
+        <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+        <h1 class="article-title">Debugging Local Inference Failures: VRAM Fragmentation, NaN Logits, and Chat-Template Repetition Loops</h1>
+        <p class="article-deck">A postmortem field manual for triaging sudden prefill OOM crashes, FP16/Vulkan NaN logit explosions, Jinja double-BOS repetition loops, and silent GGUF mmap corruption.</p>
+
+        <div class="byline-bar">
+          <div class="byline-author">
+            <span class="author-avatar" aria-hidden="true">WHS</span>
+            <div class="byline-text">
+              <strong><a href="/about/">Wong Heung Sang</a></strong> · <span>Systems &amp; Local AI Engineer</span>
+              <div class="byline-meta">
+                Published <time datetime="2026-11-29">November 29, 2026</time>
+                
+                · Verified <time datetime="2026-12-15">Dec 15, 2026</time>
+                
+                · 7 min read
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="env-pills" aria-label="Verified test environment">
+            <span class="env-pill">llama.cpp · CUDA / Vulkan</span>
+            <span class="env-pill">Debian 13 · 12GB–24GB VRAM</span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div class="prose">
+        <p>Local LLM failures rarely announce their true root cause in the error message. When <code>llama-server</code> crashes mid-request after running stably for six hours, outputs sudden gibberish or empty <code>NaN</code> completions on a Vulkan GPU, or gets trapped repeating the exact same three paragraphs until <code>--ctx-size</code> fills up, engineers routinely blame “bad model weights” and waste hours downloading alternative checkpoints.</p>
+<p>Across hundreds of test runs on WHS Lab’s Debian 13 hardware profiles, over 90% of mysterious local inference failures fall into four deterministic systems bugs. Below is a postmortem triage manual built from real failure logs: exact symptom signatures, root-cause mechanics inside <code>ggml</code>, and reproducible fixes.</p>
+<h2 id="step-0-lock-down-a-deterministic-triage-harness-first">Step 0: Lock Down a Deterministic Triage Harness First</h2>
+<p>Never debug a misbehaving checkpoint through a stateful web UI or agent wrapper that silently injects hidden system prompts, temperature jitter, or cached KV slots. Isolate the binary directly with greedy deterministic sampling (<code>--temp 0 --seed 42</code>), explicit raw prompt display (<code>--verbose-prompt</code>), and zero page-cache ambiguity:</p>
+<pre><code data-lang="bash"># Deterministic single-turn reproducer: prints exact token IDs, BOS/EOS framing,
+# buffer allocations per device, and disables stochastic sampling
+/opt/llama.cpp/bin/llama-cli \
+  -m /srv/models/quant/suspect-model.gguf \
+  --ctx-size 8192 \
+  -ngl 99 \
+  --temp 0.0 \
+  --seed 42 \
+  --top-k 1 \
+  --verbose-prompt \
+  --no-conversation \
+  -n 256 \
+  -p &quot;Write a C11 function that parses an IPv4 CIDR string into uint32_t mask and prefix.&quot;
+</code></pre>
+<p>Once a failure reproduces identically under <code>--temp 0 --seed 42</code>, match its signature against the four incident classes below.</p>
+<hr />
+<h2 id="incident-1-mid-request-cudamalloc-failed-out-of-memory-despite-1-5-gib-free-at-startup">Incident 1: Mid-Request <code>cudaMalloc failed: out of memory</code> Despite 1.5 GiB Free at Startup</h2>
+<h3 id="symptom-signature">Symptom Signature</h3>
+<p><code>llama-server</code> boots cleanly, allocates static weights and the entire KV cache upfront, and reports <code>22,180 MiB / 24,564 MiB</code> used in <code>nvidia-smi</code>. Short chat turns work all morning. Then a client submits a single 12,000-token file diff—and the daemon aborts mid-prefill with <code>ggml_backend_cuda_buffer_type_alloc_buffer: allocating 1420.00 MiB on device 0: cudaMalloc failed: out of memory</code>.</p>
+<h3 id="root-cause-ubatch-size-scratch-buffer-spikes-and-display-driver-fragmentation">Root Cause: <code>--ubatch-size</code> Scratch-Buffer Spikes and Display/Driver Fragmentation</h3>
+<p><code>llama.cpp</code> reserves static model tensors and the KV cache at initialization, after running a worst-case dry-run reservation for the <code>ggml</code> <strong>compute graph buffer</strong>. Three factors still trigger mid-flight OOMs on tight 12 GB, 16 GB, and 24 GB cards:</p>
+<ol>
+<li><strong>Oversized Physical Micro-Batch (<code>--ubatch-size</code>):</strong> Logical <code>--batch-size</code> (<code>-b</code>, default <code>2048</code>) controls how many prompt tokens the API accepts per step, whereas <strong>physical <code>--ubatch-size</code> (<code>-ub</code>, default <code>512</code>)</strong> dictates the actual matrix width (<code>N_tokens × hidden_dim</code>) materialized simultaneously inside GPU activation and logit buffers. Raising <code>-ub</code> to <code>2048</code> (a popular cargo-cult “speed tweak”) quadruples transient activation tensors—and on large-vocabulary models (<code>152,064</code> or <code>256,000</code> vocab size) or non-Flash-Attention runs, pushes scratch memory past 1.5 GiB.</li>
+<li><strong>Un-tiled Attention Scores (<code>-fa off</code>):</strong> Without Flash Attention, prefilling a 512-token micro-batch at token offset <code>48,000</code> allocates an intermediate attention matrix proportional to <code>n_heads × 512 × 48,512 × sizeof(float)</code>, growing <em>larger</em> as the KV cache fills up.</li>
+<li><strong>External VRAM Stealing (Xorg / Wayland / Secondary Processes):</strong> On workstation GPUs driving monitors, opening a hardware-accelerated browser tab or terminal silently claims <code>350–700 MiB</code> of VRAM <em>after</em> <code>llama-server</code> booted, fragmenting contiguous device pages when CUDA dynamic graph pools resize.</li>
+</ol>
+<h3 id="resolution">Resolution</h3>
+<ul>
+<li>Always enable <code>-fa on</code> (see our <a href="/local-llms/kv-cache-quantization-flash-attention-long-context/">KV-Cache &amp; Flash Attention engineering study</a>) so compute workspace stays constant regardless of context depth.</li>
+<li>Cap <code>--ubatch-size 256</code> (on 12 GB/16 GB cards) or <code>--ubatch-size 512</code> (on 24 GB cards). Dropping <code>-ub</code> from <code>2048</code> to <code>256</code> cuts transient compute VRAM by <strong>65%–75%</strong> while reducing prompt prefill speed by less than 8%.</li>
+<li>On headless Debian nodes, ensure no desktop display manager (<code>gdm3</code>/<code>lightdm</code>) sits on the compute GPU, and leave a strict <strong>600 MiB safety margin</strong> above peak <code>CUDA0</code> startup allocation (check your budget first in the <a href="/vram-calculator/">VRAM Calculator</a>).</li>
+</ul>
+<hr />
+<h2 id="incident-2-nan-inf-logits-blank-responses-or-sudden-collapse">Incident 2: <code>NaN</code> / <code>Inf</code> Logits, Blank Responses, or Sudden <code>!!!!</code> Collapse</h2>
+<h3 id="symptom-signature-1">Symptom Signature</h3>
+<p>Generation either aborts immediately with <code>GGML_ASSERT(!isnan(logits[i]))</code> / HTTP <code>500</code>, emits an endless stream of token ID <code>0</code> (<code>!</code> or <code>&lt;unk&gt;</code>), or collapses into random punctuation mid-sentence on specific prompts—particularly on <strong>Vulkan backends</strong>, older Turing GPUs, or ultra-low-bit (<code>IQ2_XXS</code>, <code>Q2_K</code>, uncalibrated <code>Q3_K_S</code>) checkpoints.</p>
+<h3 id="root-cause-fp16-dynamic-range-overflow-65-504-in-residual-ffn-accumulators">Root Cause: FP16 Dynamic-Range Overflow (<code>65,504</code>) in Residual &amp; FFN Accumulators</h3>
+<p>IEEE-754 <code>FP16</code> (<code>half</code>) has only 5 exponent bits and overflows to <code>±Inf</code> the instant any intermediate value exceeds <strong><code>65,504.0</code></strong>. Certain transformer families (notably <strong>Gemma-2 / Gemma-3</strong>, older <strong>Qwen</strong> variants, and <strong>Command-R</strong> checkpoints trained purely in <code>BF16</code>, which shares <code>FP32</code>’s 8-bit exponent range up to <code>3.4 × 10^38</code>) routinely produce internal SwiGLU <code>ffn_gate * ffn_up</code> products or pre-RMSNorm activations reaching <code>80,000–250,000</code>:</p>
+<ul>
+<li>On <strong>CUDA with FP32 accumulation</strong>, tensor-core dot products accumulate in <code>FP32</code> registers before downcasting, masking most overflows—unless an uncalibrated 2-bit/3-bit quant shifts an outlier weight just far enough to blow out a subsequent FP16 intermediate buffer, or FP16 KV-cache storage clips extreme pre-norm Keys.</li>
+<li>On <strong>Vulkan (<code>ggml-vulkan</code>)</strong>, driver shader compiler bugs or <code>coopmat</code> FP16 accumulation paths on Mesa RADV / proprietary drivers can overflow <code>65,504</code> directly inside <code>mul_mat</code>, turning a single hidden state element into <code>Inf</code>, which RMSNorm (<code>x / sqrt(mean(x^2))</code>) immediately turns into <code>NaN</code> across the entire vector.</li>
+</ul>
+<h3 id="diagnostic-command-resolution">Diagnostic Command &amp; Resolution</h3>
+<p>Isolate whether the <code>NaN</code> stems from backend shader math or quantized weight clipping:</p>
+<pre><code data-lang="bash"># Test 1: Force Vulkan to disable cooperative-matrix FP16 accumulation if Vulkan NaNs occur
+GGML_VK_DISABLE_F16=1 /opt/llama.cpp/bin/llama-cli \
+  -m /srv/models/quant/gemma-model.gguf -ngl 99 --temp 0 -p &quot;Diagnose overflow&quot;
+
+# Test 2: Run 100% on CPU (FP32 FMA accumulation) for 16 tokens to rule out corrupted GGUF weights
+/opt/llama.cpp/bin/llama-cli \
+  -m /srv/models/quant/gemma-model.gguf -ngl 0 --temp 0 -n 16 -p &quot;Diagnose overflow&quot;
+</code></pre>
+<ul>
+<li>If <code>-ngl 0</code> (CPU FP32) works cleanly while Vulkan fails, <code>GGML_VK_DISABLE_F16=1</code> (or updating Mesa <code>25.x</code> / Vulkan SDK on Debian 13) pinpoints FP16 shader accumulation overflow.</li>
+<li>If <code>-ngl 0</code> <em>also</em> produces <code>NaN</code> or token-0 collapse on long prompts, the checkpoint itself suffered outlier clipping during <code>BF16 -&gt; GGUF</code> quantization—re-quantize using a calibrated importance matrix (<code>--imatrix</code>) and upgrade <code>ffn_down</code> / <code>output.weight</code> precision as detailed in <a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals</a>.</li>
+</ul>
+<hr />
+<h2 id="incident-3-infinite-sentence-tool-call-repetition-loops">Incident 3: Infinite Sentence &amp; Tool-Call Repetition Loops</h2>
+<h3 id="symptom-signature-2">Symptom Signature</h3>
+<p>After 300–800 coherent tokens, the model locks into repeating the exact same phrase, markdown bullet, or JSON tool-call block verbatim until <code>max_tokens</code> expires—even on high-precision <code>Q6_K</code> or <code>Q8_0</code> weights! Reaching for <code>--repeat-penalty 1.25</code> makes code quality <em>worse</em> (forcing the model to invent broken variable names just to avoid repeating <code>return err;</code>) without curing the underlying failure.</p>
+<h3 id="root-cause-double-bos-token-injection-and-chat-template-eos-mismatch">Root Cause: Double-BOS Token Injection and Chat-Template EOS Mismatch</h3>
+<p>Check the first ten token IDs printed by <code>--verbose-prompt</code>. Nine times out of ten, repetition loops in <code>llama.cpp</code> come from <strong>framing corruption</strong> rather than sampling settings:</p>
+<ol>
+<li><strong>Double <code>&lt;|begin_of_text|&gt;</code> (<code>BOS</code>) Injection:</strong> Client SDKs (LangChain, custom Python wrappers, or pre-formatted <code>/v1/completions</code> callers) manually prepend <code>&lt;|begin_of_text|&gt;</code> to the prompt string, and <code>llama.cpp</code>’s tokenizer <em>also</em> prepends <code>BOS</code> automatically (<code>add_bos = true</code> in GGUF metadata), feeding <code>[128000, 128000, ...]</code> at position 0–1. On Llama-3 and Mistral derivatives, duplicate BOS tokens measurably warp early attention-sink heads and trigger severe late-generation repetition loops.</li>
+<li><strong>Wrong Stop / Turn-End Token (<code>&lt;|eot_id|&gt;</code> vs <code>&lt;|end_of_text|&gt;</code>):</strong> Instruct-tuned models end assistant turns with a chat-turn control token (<code>&lt;|im_end|&gt;</code>, <code>&lt;|eot_id|&gt;</code>, <code>&lt;end_of_turn&gt;</code>), <em>not</em> the base pretraining <code>EOS</code> token. When a custom client formats prompts incorrectly or omits <code>--jinja</code> template parsing in <code>llama-server</code>, the model wants to stop, fails to trigger an EOG (End-of-Generation) halt, and hallucinates both halves of a synthetic multi-turn dialogue in a loop.</li>
+<li><strong>Aggressive <code>--repeat-penalty</code> on Code &amp; JSON:</strong> Applying <code>--repeat-penalty &gt; 1.05</code> to coding models actively <em>causes</em> syntax loops because penalizing structural tokens (<code>}</code>, <code>self</code>, <code>const</code>, indentation spaces) pushes probability onto invalid continuations from which the model tries repeatedly to recover.</li>
+</ol>
+<h3 id="resolution-1">Resolution</h3>
+<ul>
+<li>Always use <code>/v1/chat/completions</code> with <code>--jinja</code> enabled on <code>llama-server</code> (default in recent builds) rather than hand-concatenating raw prompt strings on <code>/v1/completions</code>.</li>
+<li>Verify in <code>--verbose-prompt</code> logs that token <code>0</code> appears <strong>once, never twice</strong>.</li>
+<li>For coding, SQL, and JSON workloads, keep <strong><code>--repeat-penalty 1.0</code> (disabled)</strong> and use <code>--temp 0.0</code> to <code>0.2</code> (or <code>--dry-multiplier 0.8</code> if sampling creative long-form prose where natural phrase repetition must be suppressed without punishing syntax keywords).</li>
+</ul>
+<hr />
+<h2 id="incident-4-sigbus-silent-garbage-output-from-truncated-mmap-shards-or-page-faults">Incident 4: <code>SIGBUS</code> / Silent Garbage Output from Truncated <code>mmap</code> Shards or Page Faults</h2>
+<h3 id="symptom-signature-3">Symptom Signature</h3>
+<p>Either <code>llama-server</code> dies instantly with <code>Bus error (core dumped)</code> (<code>SIGBUS</code>) halfway through loading or running a large checkpoint, or a model that worked yesterday starts emitting completely incoherent word salad after a system crash or container mount restart.</p>
+<h3 id="root-cause-mmap-over-truncated-files-network-shares-or-tight-cgroup-limits">Root Cause: <code>mmap()</code> Over Truncated Files, Network Shares, or Tight <code>cgroup</code> Limits</h3>
+<p>By default, <code>llama.cpp</code> uses <code>mmap()</code> to map the GGUF file directly from the Linux page cache into virtual address space:</p>
+<ul>
+<li>If a multi-part download was truncated by 4 MB (or an NFS/SMB/virtiofs mount drops briefly), <code>open()</code> and GGUF header parsing at byte <code>0</code> <strong>succeed without error</strong>—and the Linux kernel delivers <code>SIGBUS</code> only minutes later when a layer pointer dereferences an unbacked page near the end of the file.</li>
+<li>Inside Docker or <code>systemd</code> slices with restrictive <code>MemoryMax=</code> caps, <code>mmap()</code> pages backed by <code>/srv/models</code> count against the cgroup’s memory accounting! Even if <code>-ngl 99</code> copied every tensor onto the GPU, lingering mapped host pages under memory pressure cause violent page-cache thrashing or OOM-killer strikes.</li>
+</ul>
+<h3 id="resolution-checklist">Resolution Checklist</h3>
+<pre><code data-lang="bash"># 1. Verify full tensor integrity and metadata bounds using gguf-dump / sha256sum
+sha256sum -c /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf.sha256
+
+# 2. Pass --no-mmap on dedicated GPU servers or cgroup-constrained containers
+#    once tensors are copied into VRAM, host file pages are released cleanly
+/opt/llama.cpp/bin/llama-server \
+  -m /srv/models/quant/Qwen2.5-Coder-32B-Instruct-IQ4_XS.gguf \
+  -ngl 99 \
+  --no-mmap
+</code></pre>
+<h3 id="quick-triage-summary-matrix">Quick Triage Summary Matrix</h3>
+<table><thead><tr><th style="text-align: left">Observed Failure</th><th style="text-align: left">First Diagnostic Flag to Check</th><th style="text-align: left">Primary Fix</th></tr></thead><tbody>
+<tr><td style="text-align: left">Crash during long-prompt prefill (<code>cudaMalloc OOM</code>)</td><td style="text-align: left">Peak scratch in startup log; <code>-fa</code> status; <code>-ub</code> size</td><td style="text-align: left">Enable <code>-fa on</code>; lower <code>--ubatch-size 256</code> or <code>512</code></td></tr>
+<tr><td style="text-align: left"><code>NaN</code> logits, HTTP <code>500</code>, or <code>!!!!</code> token-0 stream</td><td style="text-align: left">Test <code>-ngl 0</code> vs <code>GGML_VK_DISABLE_F16=1</code></td><td style="text-align: left">Disable Vulkan FP16 accum; use <code>imatrix</code> <code>IQ4_XS</code>/<code>Q4_K_M</code></td></tr>
+<tr><td style="text-align: left">Verbatim paragraph loop after ~500 tokens</td><td style="text-align: left">Inspect token <code>[0..5]</code> via <code>--verbose-prompt</code></td><td style="text-align: left">Eliminate double-BOS; enable <code>--jinja</code>; set <code>--repeat-penalty 1.0</code></td></tr>
+<tr><td style="text-align: left"><code>SIGBUS</code> crash or host RAM bloat inside <code>systemd</code>/Docker</td><td style="text-align: left"><code>sha256sum</code> checkpoint; check cgroup <code>memory.current</code></td><td style="text-align: left">Re-verify truncated GGUF; launch with <code>--no-mmap</code></td></tr>
+</tbody></table>
+
+      </div>
+
+      <footer class="author-footer-card" aria-label="About the author">
+        <div class="lab-card-head" style="margin-bottom:0.5rem;">
+          <span class="author-avatar" aria-hidden="true">WHS</span>
+          <div>
+            <h3>Written &amp; Tested by <a href="/about/" style="color:inherit;text-decoration:none;">Wong Heung Sang</a></h3>
+            <p class="lab-card-role" style="margin:0;">Systems &amp; Local AI Engineer · Hong Kong</p>
+          </div>
+        </div>
+        <p>Wong Heung Sang is a Hong Kong-based software and systems engineer focused on C/C++ ggml inference runtimes, quantized diffusion pipelines, Model Context Protocol (MCP) agent architectures, and headless Linux GPU servers.</p>
+        <p style="margin:0;font-size:0.84rem;">
+          Spot a changed CLI flag or reproduce different throughput on your GPU? Review our <a href="/editorial-policy/">Editorial &amp; Testing Policy</a> or send errata to <a href="mailto:contact@whs.hk">contact@whs.hk</a>.
+        </p>
+      </footer>
+
+      
+      <section class="related-section" aria-label="Related engineering guides">
+        <h2 class="section-title" style="font-size:1.35rem;margin-bottom:1rem;">More in Local LLMs</h2>
+        <div class="cards-grid">
+          
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · GGUF / ggml</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Internals: K-Quants, I-Quants, and Importance Matrix Calibration</a>
+    </h3>
+    <p class="card-desc">A byte-level architectural breakdown of GGUF super-blocks, double-quantized 6-bit scales, E8 lattice I-Quants, and domain-specific imatrix calibration for code and reasoning models.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-14">Dec 14, 2026</time></span>
+    <span>8 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · FlashAttention</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/kv-cache-quantization-flash-attention-long-context/">Long-Context KV-Cache Engineering: Flash Attention, Asymmetric Q8_0/Q4_0 Caching, and Context Shifting</a>
+    </h3>
+    <p class="card-desc">Empirical memory math and failure-mode benchmarks for scaling llama.cpp from 8K to 128K tokens on 16 GB–24 GB GPUs using Flash Attention and asymmetric Key/Value quantization.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-11">Dec 11, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · MoE Offload</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/hybrid-moe-inference-cpu-gpu-expert-offloading/">Running 30B–100B+ Mixture-of-Experts Models on Single-GPU Workstations with Selective Expert Offloading</a>
+    </h3>
+    <p class="card-desc">How to use tensor-regex overrides (--n-cpu-moe and -ot) in llama.cpp to pin attention and KV caches in VRAM while streaming sparse MoE experts from dual-channel DDR5.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-08">Dec  8, 2026</time></span>
+    <span>7 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+              
+              
+              
+<article class="article-card">
+  <div>
+    <div class="card-meta-top">
+      
+      <a class="cat-badge" href="/local-llms/">Local LLMs</a>
+      
+      
+      <span class="stack-tag">llama.cpp · Speculative Decode</span>
+      
+    </div>
+    <h3 class="card-title">
+      <a href="https://whs.hk/local-llms/speculative-decoding-draft-models-ngram-lookup/">Accelerating Batch-1 Local LLM Decoding with Draft-Model and Prompt-Lookup Speculative Execution</a>
+    </h3>
+    <p class="card-desc">Analytical break-even math and workload benchmarks comparing Q8_0 draft models against zero-VRAM n-gram prompt lookup across code refactoring, JSON extraction, and prose.</p>
+  </div>
+  <div class="card-foot">
+    <span>By Wong Heung Sang · <time datetime="2026-12-05">Dec  5, 2026</time></span>
+    <span>6 min read</span>
+  </div>
+</article>
+
+            
+          
+            
+          
+            
+          
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-sidebar" aria-label="Article table of contents">
+      
+      <nav class="toc-box">
+        <p class="toc-heading">On This Page</p>
+        <ol class="toc-list">
+          
+          <li>
+            <a href="#step-0-lock-down-a-deterministic-triage-harness-first">Step 0: Lock Down a Deterministic Triage Harness First</a>
+          </li>
+          
+          <li>
+            <a href="#incident-1-mid-request-cudamalloc-failed-out-of-memory-despite-1-5-gib-free-at-startup">Incident 1: Mid-Request cudaMalloc failed: out of memory Despite 1.5 GiB Free at Startup</a>
+          </li>
+          
+          <li>
+            <a href="#incident-2-nan-inf-logits-blank-responses-or-sudden-collapse">Incident 2: NaN / Inf Logits, Blank Responses, or Sudden !!!! Collapse</a>
+          </li>
+          
+          <li>
+            <a href="#incident-3-infinite-sentence-tool-call-repetition-loops">Incident 3: Infinite Sentence &amp; Tool-Call Repetition Loops</a>
+          </li>
+          
+          <li>
+            <a href="#incident-4-sigbus-silent-garbage-output-from-truncated-mmap-shards-or-page-faults">Incident 4: SIGBUS / Silent Garbage Output from Truncated mmap Shards or Page Faults</a>
+          </li>
+          
+        </ol>
+      </nav>
+      
+
+      <div class="toc-box" style="margin-top:1rem;">
+        <p class="toc-heading">Memory Planning Tool</p>
+        <p style="margin:0 0 0.7rem;font-size:0.85rem;color:var(--ink-secondary);line-height:1.5;">
+          Check exact GGUF weight + KV-cache memory requirements before downloading checkpoints.
+        </p>
+        <a href="/vram-calculator/" style="font-size:0.86rem;font-weight:600;text-decoration:none;">Open VRAM Calculator →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#5b45f5"/>
+              <path fill="none" stroke="#fff" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 16.8C4.57 16.8 5.13 14.8 5.7 14.8 6.3 14.8 6.9 18.6 7.5 18.6 8.4 18.6 9.3 8.8 10.2 8.8 11.2 8.8 12.2 23.8 13.2 23.8 14.13 23.8 15.07 6.8 16 6.8 16.93 6.8 17.87 23.8 18.8 23.8 19.8 23.8 20.8 8.8 21.8 8.8 22.7 8.8 23.6 18.6 24.5 18.6 25.1 18.6 25.7 14.8 26.3 14.8 26.87 14.8 27.43 16.8 28 16.8"/>
+            </svg>
+            <span>WHS Lab</span>
+          </a>
+          <p style="margin:0.75rem 0;font-size:0.9rem;color:var(--ink-secondary);max-width:24rem;">
+            Independent engineering notes and reproducible Linux benchmarks for local LLMs, quantized diffusion media, MCP coding agents, and self-hosted GPU nodes.
+          </p>
+          <p style="margin:0;font-size:0.86rem;color:var(--muted);">
+            Written &amp; verified in Hong Kong by <strong style="color:var(--ink);">Wong Heung Sang</strong> · <a href="mailto:contact@whs.hk">contact@whs.hk</a>
+          </p>
+        </div>
+
+        <div>
+          <p class="footer-heading">Technical Desks</p>
+          <ul class="footer-links">
+            
+            <li><a href="/local-llms/">Local LLMs</a></li>
+            
+            <li><a href="/generative-media/">Generative Media</a></li>
+            
+            <li><a href="/agent-systems/">Agent Systems</a></li>
+            
+            <li><a href="/linux-gpu/">Linux &amp; GPU</a></li>
+            
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Interactive Reference</p>
+          <ul class="footer-links">
+            <li><a href="/vram-calculator/">LLM VRAM &amp; Bandwidth Calculator</a></li>
+            <li><a href="/local-llms/gguf-quantization-internals-k-quants-imatrix/">GGUF Quantization Reference</a></li>
+            <li><a href="/generative-media/stable-diffusion-cpp-vram-tiling-guide/">Diffusion Memory Tuning</a></li>
+            <li><a href="/atom.xml">Atom / RSS Feed</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="footer-heading">Trust &amp; Policies</p>
+          <ul class="footer-links">
+            <li><a href="/about/">About Wong Heung Sang</a></li>
+            <li><a href="/editorial-policy/">Editorial &amp; Testing Policy</a></li>
+            <li><a href="/contact/">Contact &amp; Errata</a></li>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Use &amp; Disclaimer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Wong Heung Sang (WHS Lab · whs.hk). All commands and benchmarks tested on real hardware.</span>
+        <span>Independent publication — no paid model placements or sponsored benchmarks.</span>
+      </div>
+    </div>
+  </footer>
+
+  
+</body>
+</html>

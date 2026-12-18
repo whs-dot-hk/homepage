@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="blender-title blender-desc">
+  <title id="blender-title">Deterministic Blender 4.x Workbench Pre-Vis to Local Diffusion Pipeline</title>
+  <desc id="blender-desc">Four-stage deterministic pipeline: Blender 4.x headless proxy camera blocking, multi-pass Z-depth and line-art extraction, structural diffusion conditioning, and temporal locked video output.</desc>
+  <rect x="0" y="0" width="820" height="320" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="24" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Deterministic 3D Pre-Vis Conditioning Pipeline (Blender 4.3 Headless -&gt; Local DiT)</text>
+  <text x="24" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#475569">Separating spatial camera kinematics from surface texture synthesis eliminates 80% of prompt-drift retries</text>
+
+  <!-- Node 1: Blender Proxy Scene -->
+  <rect x="22" y="72" width="176" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="22" y="72" width="176" height="32" rx="8" fill="#0f172a"/>
+  <rect x="22" y="92" width="176" height="12" fill="#0f172a"/>
+  <text x="34" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">1. Proxy Scene (.blend)</text>
+
+  <text x="34" y="122" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0369a1">blender -b shot04.blend</text>
+  <text x="34" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Low-poly primitive volumes</text>
+  <text x="34" y="159" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Exact 35mm / 50mm lens FOV</text>
+  <text x="34" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Keyframed dolly &amp; pan curves</text>
+  <text x="34" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Zero UV or shader overhead</text>
+
+  <rect x="34" y="212" width="152" height="42" rx="5" fill="#f1f5f9"/>
+  <text x="44" y="230" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">Render Time: 1.4s / 49f</text>
+  <text x="44" y="245" font-family="ui-monospace, monospace" font-size="9.5" fill="#475569">Engine: BLENDER_WORKBENCH</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="198" y1="170" x2="216" y2="170" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="220,170 212,165 212,175" fill="#0369a1"/>
+
+  <!-- Node 2: Geometric Control Passes -->
+  <rect x="220" y="72" width="184" height="196" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.4"/>
+  <rect x="220" y="72" width="184" height="32" rx="8" fill="#0369a1"/>
+  <rect x="220" y="92" width="184" height="12" fill="#0369a1"/>
+  <text x="232" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2. Control Buffers (16-bit)</text>
+
+  <rect x="232" y="116" width="160" height="42" rx="5" fill="#e0f2fe"/>
+  <text x="242" y="132" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0f172a">Normalized Mist / Z-Depth</text>
+  <text x="242" y="148" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#475569">Linear [0.5m - 18.0m] -&gt; [1..0]</text>
+
+  <rect x="232" y="166" width="160" height="42" rx="5" fill="#e0f2fe"/>
+  <text x="242" y="182" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0f172a">Silhouette &amp; Cavity Edges</text>
+  <text x="242" y="198" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#475569">Crease threshold 125° Canny</text>
+
+  <rect x="232" y="216" width="160" height="40" rx="5" fill="#f1f5f9"/>
+  <text x="242" y="232" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0f172a">Keyframe Anchor Plate</text>
+  <text x="242" y="247" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#475569">Frame 0001 lighting reference</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="404" y1="170" x2="422" y2="170" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="426,170 418,165 418,175" fill="#0369a1"/>
+
+  <!-- Node 3: Conditioned DiT Inference -->
+  <rect x="426" y="72" width="186" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="426" y="72" width="186" height="32" rx="8" fill="#0f172a"/>
+  <rect x="426" y="92" width="186" height="12" fill="#0f172a"/>
+  <text x="438" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">3. Structure-Guided DiT</text>
+
+  <text x="438" y="122" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0369a1">sd-cli / Local Video DiT</text>
+  <text x="438" y="142" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Depth weight: 0.72 (steps 0-70%)</text>
+  <text x="438" y="159" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Edge weight: 0.45 (steps 0-45%)</text>
+  <text x="438" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Prompt handles materials only</text>
+  <text x="438" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#0f172a">• Fixed seed + Q5_K backbone</text>
+
+  <rect x="438" y="212" width="162" height="42" rx="5" fill="#e0f2fe"/>
+  <text x="448" y="230" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#0369a1">Late-Step Unbinding</text>
+  <text x="448" y="245" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#0f172a">Frees final 30% steps for micro-detail</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="612" y1="170" x2="630" y2="170" stroke="#0369a1" stroke-width="2"/>
+  <polygon points="634,170 626,165 626,175" fill="#0369a1"/>
+
+  <!-- Node 4: Deterministic Shot Output -->
+  <rect x="634" y="72" width="164" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="634" y="72" width="164" height="32" rx="8" fill="#0f172a"/>
+  <rect x="634" y="92" width="164" height="12" fill="#0f172a"/>
+  <text x="646" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">4. Locked Output</text>
+
+  <text x="646" y="124" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Parallax &amp; Scale Preserved</text>
+  <text x="646" y="143" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#475569">• Zero focal-length breathing</text>
+  <text x="646" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#475569">• Occlusion order respected</text>
+  <text x="646" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#475569">• Repeatable lighting swaps</text>
+
+  <rect x="646" y="200" width="140" height="54" rx="6" fill="#0f172a"/>
+  <text x="656" y="220" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#e0f2fe">1.8 Takes / Shot</text>
+  <text x="656" y="238" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#cbd5e1">vs. 9-14 pure text takes</text>
+
+  <!-- Bottom note -->
+  <text x="24" y="296" font-family="ui-monospace, monospace" font-size="10.5" fill="#475569">Pipeline Rule: Never use 8-bit auto-leveled depth PNGs for camera dollies; clamp Mist start/depth in world meters to prevent frame-to-frame depth pulsing.</text>
+</svg>
